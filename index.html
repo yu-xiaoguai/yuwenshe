@@ -481,16 +481,22 @@
         <span class="brand-dot">余</span>
         <strong style="font-size:18px;">余温社</strong>
       </div>
-      <p class="muted" style="margin:0;">先登记一个匿名昵称，系统将为你分配无符号编号（如 YW7831）。</p>
-      <div style="margin-top:12px;">
-        <input type="text" id="nickInput" maxlength="16" placeholder="输入匿名昵称（例如：66）" />
+      <p class="muted" style="margin:0;">用 QQ 号或手机号注册，系统会给你一个专属编号（如 YW002）。账号只用于登录，聊天和树洞里只显示编号，依然匿名。</p>
+      <div class="tabs" style="margin-top:12px;">
+        <button type="button" class="tab active" id="tabRegister" onclick="switchAuthTab('register')">注册</button>
+        <button type="button" class="tab" id="tabLogin" onclick="switchAuthTab('login')">登录</button>
+      </div>
+      <div style="margin-top:12px;display:grid;gap:10px;">
+        <input type="text" id="accountInput" inputmode="numeric" maxlength="11" placeholder="QQ号或手机号" />
+        <input type="password" id="passwordInput" maxlength="32" placeholder="设置密码（至少6位）" />
+        <input type="text" id="nickInput" maxlength="16" placeholder="匿名昵称（例如：66）" />
       </div>
       <label class="agree-row" id="agreeRow">
         <input type="checkbox" id="agreeBox" />
         <span>我已满 18 岁并知晓：这里是同辈匿名陪伴空间，不替代专业心理治疗与危机干预。</span>
       </label>
       <div class="err-tip" id="gateErr"></div>
-      <button type="button" class="cta-main" style="margin-top:8px;" onclick="enterSociety()">注册并进入余温社</button>
+      <button type="button" class="cta-main" id="gateBtn" style="margin-top:8px;" onclick="enterSociety()">注册并进入余温社</button>
     </div>
   </div>
 
@@ -545,14 +551,11 @@
         </button>
       </div>
 
-      <div class="card">
-        <div class="meta"><span>YW1028 · 树洞预览</span><span>14 分钟前</span></div>
-        <p class="safe-text" style="margin:0;font-size:14px;line-height:1.68;">今天什么错都没犯，但从傍晚开始就一直觉得好累，不想发朋友圈，就悄悄放在树洞里吧。</p>
-        <div class="row" style="justify-content:space-between;">
-          <div class="hug-wrap">
-            <button type="button" class="hug-btn" id="homeHugBtn" onclick="hugHome(this)">抱抱 · <span>17</span></button>
-          </div>
-          <button type="button" class="btn" onclick="go(1)">去树洞看回信</button>
+      <div class="card" id="homeLatestHole">
+        <div class="meta"><span id="homeHoleMeta">树洞 · 最新纸条</span><span id="homeHoleTime"></span></div>
+        <p class="safe-text" id="homeHoleText" style="margin:0;font-size:14px;line-height:1.68;">树洞里还没有纸条，来放下第一句没处说的话吧。</p>
+        <div class="row" style="justify-content:flex-end;">
+          <button type="button" class="btn" onclick="go(1)">去树洞看看</button>
         </div>
       </div>
     </section>
@@ -830,20 +833,7 @@
       }
     ];
 
-    const defaultHoles = [
-      {
-        id: 1, tag: 'tired', code: 'YW1028', time: '14 分钟前', mine: false,
-        text: '今天什么错都没犯，但从傍晚开始就一直觉得好累，不想发朋友圈，就悄悄放在树洞里吧。',
-        hugs: 17,
-        replies: [{ author: 'YW0012', time: '10 分钟前', text: '树洞在呢，不用解释为什么累，今天先到这里就好。' }]
-      },
-      {
-        id: 2, tag: 'quiet', code: 'YW2104', time: '48 分钟前', mine: false,
-        text: '其实没有想要什么大道理，只想有人说一句“你没错”。',
-        hugs: 23,
-        replies: [{ author: 'YW0049', time: '32 分钟前', text: '你没有错，先歇一会儿。' }]
-      }
-    ];
+    const defaultHoles = [];
 
     const visitorsPool = [
       { code: 'YW3409', tag: '疲惫', opening: '最近总是觉得怎么睡都不够，也不想和身边人解释，就想安静待一会儿。' },
@@ -1054,8 +1044,18 @@
     }
 
     /* 登录与守则弹窗 */
-    function enterSociety() {
-      // TODO 待后端实现：年龄仅复选框勾选，无实质校验 → 需后端合规风控或实名/年龄校验策略
+    let authMode = 'register';
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('nickInput').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('passwordInput').placeholder = mode === 'register' ? '设置密码（至少6位）' : '输入密码';
+      document.getElementById('gateBtn').textContent = mode === 'register' ? '注册并进入余温社' : '登录进入余温社';
+      document.getElementById('gateErr').textContent = '';
+    }
+
+    async function enterSociety() {
       const agree = document.getElementById('agreeBox');
       const err = document.getElementById('gateErr');
       const row = document.getElementById('agreeRow');
@@ -1064,18 +1064,30 @@
         if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
         return;
       }
-      if (err) err.textContent = '';
+      const account = document.getElementById('accountInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
       const nick = clampText(document.getElementById('nickInput').value, LIMITS.nick) || '66';
-      userNick = nick;
-      if (!userCode) {
-        const rand = String(Math.floor(1000 + Math.random() * 9000));
-        userCode = `YW${rand}`;
+      if (!account || !password) { err.textContent = '请填写账号和密码'; return; }
+      err.textContent = '正在处理…';
+      try {
+        const res = await fetch(API_BASE + '/auth/' + authMode, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ account, password, nick })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { err.textContent = data.error || '出了点问题，请重试'; return; }
+        userNick = data.nick;
+        userCode = data.code;
+        safeStorageSet(USER_KEY, { nick: userNick, code: userCode, account });
+        document.getElementById('badge').textContent = `${userNick} ${userCode}`;
+        document.getElementById('gate').classList.add('hidden');
+        err.textContent = '';
+        syncProfileUI();
+        loadHolesFromServer();
+        if (authMode === 'register') openUserLetter();
+      } catch (e) {
+        err.textContent = '网络连接失败，请检查网络后重试';
       }
-      safeStorageSet(USER_KEY, { nick: userNick, code: userCode });
-      document.getElementById('badge').textContent = `${userNick} ${userCode}`;
-      document.getElementById('gate').classList.add('hidden');
-      syncProfileUI();
-      openUserLetter();
     }
 
     function openUserLetter() {
@@ -1133,7 +1145,7 @@
     /* 初始化读取本地存储 */
     function loadAllState() {
       const savedUser = safeStorageGet(USER_KEY, null);
-      if (savedUser && typeof savedUser === 'object' && savedUser.code) {
+      if (savedUser && typeof savedUser === 'object' && savedUser.code && savedUser.account) {
         userCode = String(savedUser.code);
         userNick = clampText(savedUser.nick || '66', LIMITS.nick) || '66';
         document.getElementById('badge').textContent = `${userNick} ${userCode}`;
@@ -1144,7 +1156,7 @@
 
       const savedMyHoles = safeStorageGet(MY_HOLES_KEY, []);
       if (Array.isArray(savedMyHoles) && savedMyHoles.length > 0) {
-        holes = [...savedMyHoles, ...defaultHoles.map(h => ({ ...h, replies: [...h.replies] }))];
+        holes = [...savedMyHoles];
       }
 
       const savedHugs = safeStorageGet(HUG_STATE_KEY, null);
@@ -1173,10 +1185,7 @@
       if (Array.isArray(savedNotifs)) {
         notifications = savedNotifs;
       } else {
-        notifications = [
-          { id: 1001, type: 'reply', holeId: 1, title: 'YW0012 回信了树洞纸条', snippet: '树洞在呢，不用解释为什么累，今天先到这里就好。', time: '10 分钟前', read: false },
-          { id: 1002, type: 'hug', holeId: 2, title: '有人轻轻抱了抱纸条', snippet: '「其实没有想要什么大道理，只想有人说一句“你没错”。」', time: '25 分钟前', read: false }
-        ];
+        notifications = [];
         persistNotifs();
       }
     }
@@ -1416,7 +1425,12 @@
         if (!Array.isArray(data.holes)) return;
         const myIds = new Set(holes.filter(x => x.mine).map(x => x.id));
         holes = data.holes.map(x => ({ ...x, mine: myIds.has(x.id) }));
-        if (holes.length === 0) holes = defaultHoles.map(x => ({ ...x, replies: [...x.replies] }));
+        const latest = holes[0];
+        if (latest) {
+          document.getElementById('homeHoleMeta').textContent = latest.code + ' · 树洞最新纸条';
+          document.getElementById('homeHoleTime').textContent = latest.time;
+          document.getElementById('homeHoleText').textContent = latest.text;
+        }
         renderHoles();
       } catch (e) { /* 网络失败时保留本地演示数据 */ }
     }
@@ -1716,6 +1730,7 @@
     syncNotifBadge();
     renderHoles();
     syncNavThumb(currentNavIdx);
+    loadHolesFromServer();
     window.addEventListener('resize', () => syncNavThumb(currentNavIdx));
   </script>
 </body>
