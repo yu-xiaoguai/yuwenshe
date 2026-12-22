@@ -691,6 +691,10 @@
         <input type="password" id="passwordInput" maxlength="32" placeholder="设置密码（至少6位）" />
         <input type="text" id="nickInput" maxlength="16" placeholder="匿名昵称（例如：66）" />
       </div>
+      <div id="regTagBox" style="margin-top:12px;">
+        <p class="muted" style="margin:0 0 8px;font-size:12.5px;">选几个你的标签（可跳过，之后在个人页点标签随时改）</p>
+        <div id="regTagPicker"></div>
+      </div>
       <label class="agree-row" id="agreeRow">
         <input type="checkbox" id="agreeBox" />
         <span>我已满 18 岁并知晓：这里是同辈匿名陪伴空间，不替代专业心理治疗与危机干预。</span>
@@ -967,7 +971,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:14px;">
           <div class="my-avatar" id="myAvatar" role="button" tabindex="0" title="点头像换头像" style="cursor:pointer;" onclick="openAvatarPicker()">🌙</div>
-          <div><strong id="profileNick" style="font-size:19px;">未登录</strong><div class="muted" style="font-size:11px;margin-top:2px;">点头像可以换头像</div></div>
+          <div style="flex:1;min-width:0;"><strong id="profileNick" style="font-size:19px;">未登录</strong><div class="muted" style="font-size:11px;margin-top:2px;">点头像换头像 · 点标签改标签</div><div id="profileTags" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;cursor:pointer;" onclick="openTagModal()"></div></div>
         </div>
         <div class="stat-grid">
           <div class="stat-card"><strong id="statTodayServed">0 / 3</strong><span>今日接待</span></div>
@@ -985,10 +989,6 @@
         <div id="adminReports" style="margin-top:10px;"></div>
       </div>
 
-      <div class="card">
-        <div class="meta"><span>我的标签</span><span>匹配时优先遇到相似的人</span></div>
-        <div id="tagPicker"></div>
-      </div>
 
       <div class="card">
         <div class="meta">
@@ -1362,7 +1362,21 @@
       if (el) el.textContent = '“' + q[0] + '”';
       if (au) au.textContent = '—— ' + q[1];
     }
+    function openTagModal() { renderTagPicker(); document.getElementById('tagModal').style.display = 'flex'; }
+    function closeTagModal() { document.getElementById('tagModal').style.display = 'none'; syncProfileUI(); }
+    function renderProfileTags() {
+      const box = document.getElementById('profileTags'); if (!box) return;
+      box.innerHTML = (myTags.length
+        ? myTags.map(t => '<span class="peer-tag">' + esc(t) + '</span>').join('')
+        : '<span class="peer-tag" style="opacity:.6;">+ 选标签</span>');
+    }
     function renderTagPicker() {
+      renderProfileTags();
+      const rbox = document.getElementById('regTagPicker');
+      if (rbox) rbox.innerHTML = TAG_GROUPS.map(g =>
+        '<div class="tag-group"><div class="tag-group-title">' + g[0] + (g[0]==='MBTI' ? '（单选）' : '') + '</div><div class="tag-chips">' +
+        g[1].map(t => '<button type="button" class="tag-chip' + (myTags.includes(t) ? ' on' : '') + '" onclick="toggleMyTag(\'' + t + '\',\'' + g[0] + '\')">' + t + '</button>').join('') +
+        '</div></div>').join('');
       const box = document.getElementById('tagPicker'); if (!box) return;
       box.innerHTML = TAG_GROUPS.map(g =>
         '<div class="tag-group"><div class="tag-group-title">' + g[0] + (g[0]==='MBTI' ? '（单选）' : '') + '</div><div class="tag-chips">' +
@@ -1448,6 +1462,7 @@
       document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
       document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
       document.getElementById('nickInput').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('regTagBox').style.display = mode === 'register' ? 'block' : 'none';
       document.getElementById('accountInput').placeholder = mode === 'register' ? 'QQ号' : '你的编号（如 YW002）';
       document.getElementById('codeRow').style.display = mode === 'register' ? 'flex' : 'none';
       document.getElementById('accountInput').removeAttribute('inputmode');
@@ -2339,7 +2354,7 @@
       if (el) el.textContent = phases[p];
     }, 3000);
 
-    ['chatBox','volChatCard','avatarModal','rateModal','resumeBanner','exitModal'].forEach(id => {
+    ['chatBox','volChatCard','avatarModal','rateModal','resumeBanner','exitModal','tagModal'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.parentNode !== document.body) document.body.appendChild(el);
     });
