@@ -965,6 +965,11 @@
         </div>
       </div>
 
+      <div class="card" id="badgeCard">
+        <div class="meta"><span>我的徽章</span><span>自己决定戴不戴</span></div>
+        <div id="badgeToggles"></div>
+        <p class="muted" style="margin:8px 0 0;font-size:12px;">关掉后，聊天顶部、树洞纸条和个人页都不再显示这个标，别人也看不到。</p>
+      </div>
       <div class="card" id="adminCard" style="display:none;border:1px solid #EFD3D9;">
         <div class="meta"><span>✦ 管理员</span><span>仅创始人可见</span></div>
         <p class="muted" id="adminStats" style="margin:0 0 12px;">点下面查看余温社数据；在树洞里你能看到删除按钮，可清理违规纸条。</p>
@@ -1287,6 +1292,27 @@
       ['想聊的', ['学业','工作','感情','家庭','失眠','孤独','焦虑','日常闲聊']],
       ['MBTI', ['INFP','INFJ','INTP','INTJ','ENFP','ENFJ','ENTP','ENTJ','ISFP','ISFJ','ISTP','ISTJ','ESFP','ESFJ','ESTP','ESTJ']],
     ];
+    let badgePref = { founder: true, vol: true };
+    try { badgePref = { ...badgePref, ...JSON.parse(localStorage.getItem('yuwen_badge_pref') || '{}') }; } catch(e) {}
+    function toggleBadge(kind) {
+      badgePref[kind] = !badgePref[kind];
+      try { localStorage.setItem('yuwen_badge_pref', JSON.stringify(badgePref)); } catch(e) {}
+      syncProfileUI(); renderHoles();
+    }
+    function renderBadgeToggles() {
+      const box = document.getElementById('badgeToggles');
+      if (!box) return;
+      const isFounder = (userCode === 'YW001' || userCode === 'YW002');
+      const items = [];
+      if (isFounder) items.push(['founder', 'avatars/founder.png', '创始人']);
+      if (volState.isVolunteer || isFounder) items.push(['vol', 'avatars/volunteer.png', '余温传递者']);
+      document.getElementById('badgeCard').style.display = items.length ? 'block' : 'none';
+      box.innerHTML = items.map(([kind, img, name]) =>
+        '<button type="button" class="menu-item" onclick="toggleBadge(\'' + kind + '\')">' +
+        '<span style="display:flex;align-items:center;gap:8px;"><img src="' + img + '" alt="" style="width:22px;height:22px;border-radius:50%;">' + name + '</span>' +
+        '<span style="color:' + (badgePref[kind] ? '#5E84A6' : 'var(--muted)') + ';font-weight:600;">' + (badgePref[kind] ? '佩戴中' : '已摘下') + '</span></button>'
+      ).join('');
+    }
     let myTags = safeStorageGet('yuwen_my_tags') || [];
     if (!Array.isArray(myTags)) myTags = [];
     let wantTags = safeStorageGet('yuwen_want_tags') || [];
@@ -1972,6 +1998,7 @@
       return '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>';
     }
     function founderMini(code) {
+      if (code && code === userCode && !badgePref.founder) return '';
       return (code === 'YW001' || code === 'YW002' || code === 'YW0001' || code === 'YW7165')
         ? '<span class="founder-mini"><img src="avatars/founder.png" alt="">创始人</span>' : '';
     }
@@ -2101,7 +2128,7 @@
       if (!item) return;
       if (!Array.isArray(item.replies)) item.replies = [];
       const author = userNick || '匿名同伴';
-      item.replies.push({ author, time: '刚刚', text, code: userCode || '', avatar: myAvatarKey(), vol: volState.isVolunteer ? 1 : 0 });
+      item.replies.push({ author, time: '刚刚', text, code: userCode || '', avatar: myAvatarKey(), vol: (volState.isVolunteer && badgePref.vol) ? 1 : 0 });
       inp.value = '';
       openDrawerIds.add(id);
       persistReplies();
@@ -2109,7 +2136,7 @@
       renderHoles();
       fetch(API_BASE + '/holes/' + id + '/reply', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ author, text, code: userCode || '', avatar: myAvatarKey(), vol: volState.isVolunteer ? 1 : 0 })
+        body: JSON.stringify({ author, text, code: userCode || '', avatar: myAvatarKey(), vol: (volState.isVolunteer && badgePref.vol) ? 1 : 0 })
       }).catch(() => {});
       if (item.mine) {
         addNotification({ type: 'reply', holeId: item.id, title: `${author} 回复了你的树洞`, snippet: text });
@@ -2132,7 +2159,7 @@
       syncProfileUI();
       fetch(API_BASE + '/holes', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: userCode || 'YW7831', nick: userNick || '', avatar: myAvatarKey(), vol: volState.isVolunteer ? 1 : 0, tag: 'tired', text })
+        body: JSON.stringify({ code: userCode || 'YW7831', nick: userNick || '', avatar: myAvatarKey(), vol: (volState.isVolunteer && badgePref.vol) ? 1 : 0, tag: 'tired', text })
       }).then(r => r.json()).then(d => {
         if (d && d.id) {
           const item = holes.find(x => x.id === newId);
@@ -2282,9 +2309,15 @@
       const isFounder = (userCode === 'YW001' || userCode === 'YW002');
       badge.classList.toggle('founder', isFounder);
       badge.classList.toggle('volunteer', !isFounder && volState.isVolunteer);
-      if (isFounder) badge.innerHTML = '<img src="avatars/founder.png" alt="">创始人 · 管理员';
-      else if (volState.isVolunteer) badge.innerHTML = '<img src="avatars/volunteer.png" alt="">余温传递者';
+      const showF = isFounder && badgePref.founder;
+      const showV = (volState.isVolunteer || isFounder) && badgePref.vol;
+      badge.classList.toggle('founder', showF);
+      badge.classList.toggle('volunteer', !showF && showV);
+      if (showF && showV) badge.innerHTML = '<img src="avatars/founder.png" alt="">创始人 · 管理员 <img src="avatars/volunteer.png" alt="">余温传递者';
+      else if (showF) badge.innerHTML = '<img src="avatars/founder.png" alt="">创始人 · 管理员';
+      else if (showV) badge.innerHTML = '<img src="avatars/volunteer.png" alt="">余温传递者';
       else badge.textContent = '普通成员';
+      renderBadgeToggles();
       const adminCard = document.getElementById('adminCard');
       if (adminCard) adminCard.style.display = (userCode === 'YW001' || userCode === 'YW002') ? 'block' : 'none';
       badge.classList.toggle('vol', volState.isVolunteer);
