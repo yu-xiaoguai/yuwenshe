@@ -1968,6 +1968,21 @@
       closeRate();
       loadVolWall();
     }
+    async function openHoleProfile(code, nick, avatar, vol) {
+      let extra = '';
+      try {
+        const d = await (await fetch(API_BASE + '/volunteers')).json();
+        const v = (d.volunteers || []).find(x => x.code === code);
+        if (v) extra = '<div style="color:#D9A441;font-weight:700;margin-top:6px;">★ ' + v.avg + ' · 已陪伴 ' + v.count + ' 次</div>' +
+          '<h4 style="margin:18px 0 8px;color:#46617A;">💌 大家的话</h4>' +
+          ((v.comments || []).length ? v.comments.map(c => '<div class="reply-box" style="margin:0 0 8px;"><span class="stars">' + '★'.repeat(c.stars) + '</span> ' + esc(c.text) + ' <span class="hole-code">' + esc(c.time) + ' · 匿名</span></div>').join('') : '<p class="muted">还没有文字评价。</p>');
+      } catch(e) {}
+      document.getElementById('volProfileBody').innerHTML =
+        '<div style="text-align:center;">' + avatarHtml(code, avatar) +
+        '<div style="font-size:19px;font-weight:700;margin-top:8px;">' + esc(nick) + '</div>' +
+        '<div style="margin:6px 0;">' + founderMini(code) + volMini(vol, code) + ' <span class="hole-code">' + esc(code) + '</span></div></div>' + extra;
+      document.getElementById('volProfileModal').style.display = 'flex';
+    }
     function openVolProfile(vi) {
       const v = (window._volWallList || [])[vi]; if (!v) return;
       const medal = v.count >= 100 ? '🏆 余温守护者' : v.count >= 50 ? '☀️ 暖阳' : v.count >= 10 ? '🌅 初光' : '🌱 新芽';
@@ -2245,7 +2260,7 @@
         return `
           <div class="card">
             <div class="hole-head">
-              ${avatarHtml(h.code, h.avatar)}
+              <span style="cursor:pointer;" onclick="openHoleProfile('${esc(h.code)}','${esc(h.nick || '匿名同伴')}','${esc(h.avatar || '')}',${h.vol ? 1 : 0})">${avatarHtml(h.code, h.avatar)}</span>
               <span class="hole-who">
                 <span class="hole-nick">${esc(h.nick || '匿名同伴')}</span>
                 ${founderMini(h.code)}${volMini(h.vol, h.code)}
