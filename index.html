@@ -765,6 +765,21 @@
           <button type="button" class="btn" id="themeDark" onclick="setTheme('dark')">夜晚</button>
         </div>
       </div>
+      <div style="margin:0 0 16px;text-align:left;">
+        <p class="muted" style="margin:0 0 8px;">字体大小</p>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="fontS" onclick="setFont('s')">小</button>
+          <button type="button" class="btn" id="fontM" onclick="setFont('m')">标准</button>
+          <button type="button" class="btn" id="fontL" onclick="setFont('l')">大</button>
+        </div>
+      </div>
+      <div style="display:grid;gap:8px;margin-bottom:16px;">
+        <button type="button" class="btn" onclick="closeSettings();go(4);setTimeout(()=>openAvatarPicker(),300)">换头像</button>
+        <button type="button" class="btn" onclick="closeSettings();go(4);setTimeout(()=>openTagModal(),300)">改标签</button>
+        <button type="button" class="btn" onclick="changePassword()">修改密码</button>
+        <button type="button" class="btn" onclick="clearChatHistory()">清除本机聊天记录</button>
+      </div>
+      <p class="muted" id="settingsInfo" style="text-align:left;margin:0 0 12px;"></p>
       <button type="button" class="btn rose" style="width:100%;" onclick="logout()">退出登录</button>
       <button type="button" class="cta-main" style="margin-top:12px;" onclick="closeSettings()">完成</button>
     </div>
@@ -1911,7 +1926,7 @@
       ['auto','light','dark'].forEach(x => { const b = document.getElementById('theme' + x[0].toUpperCase() + x.slice(1)); if (b) b.classList.toggle('primary', t === x); });
     }
     function setTheme(t) { try { localStorage.setItem('yuwen_theme', t); } catch(e){} applyTheme(); }
-    function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); applyTheme(); }
+    function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); applyTheme(); applyFont(); const i=document.getElementById('settingsInfo'); if(i) i.textContent = userCode ? ('当前账号：' + userNick + ' · ' + userCode) : '未登录'; }
     function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
     function logout() {
       if (!confirm('确定退出登录吗？下次用编号和密码登录。')) return;
@@ -1919,6 +1934,26 @@
       location.reload();
     }
     if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+    function setFont(f) { try { localStorage.setItem('yuwen_font', f); } catch(e){} applyFont(); }
+    function applyFont() {
+      const f = localStorage.getItem('yuwen_font') || 'm';
+      document.documentElement.style.fontSize = f === 's' ? '14px' : f === 'l' ? '18px' : '16px';
+      ['S','M','L'].forEach(x => { const b = document.getElementById('font' + x); if (b) b.classList.toggle('primary', f === x.toLowerCase()); });
+    }
+    async function changePassword() {
+      const oldPw = prompt('输入当前密码'); if (!oldPw) return;
+      const newPw = prompt('输入新密码（至少6位）'); if (!newPw) return;
+      try {
+        const res = await fetch(API_BASE + '/auth/change-password', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ code: userCode, oldPassword: oldPw, newPassword: newPw }) });
+        const d = await res.json().catch(() => ({}));
+        alert(res.ok ? '密码改好啦，下次用新密码登录' : (d.error || '改密码失败'));
+      } catch(e) { alert('网络开小差了'); }
+    }
+    function clearChatHistory() {
+      if (!confirm('清除这台手机上保存的聊天记录？')) return;
+      try { localStorage.removeItem('yuwen_chat_history'); } catch(e){}
+      alert('已清除');
+    }
     function syncResumeBanner() {
       document.getElementById('resumeBanner').classList.toggle('show', hasActiveUserChat || isMatching || hasActiveVolChat);
     }
@@ -2747,6 +2782,7 @@
     loadAllState();
     syncVolUI();
     applyTheme();
+    applyFont();
     // 断线重连：5分钟内刷新/重进，自动接回对话
     try {
       const saved = JSON.parse(localStorage.getItem('yuwen_active_session') || 'null');
