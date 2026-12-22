@@ -789,7 +789,7 @@
           <button type="button" class="tab" onclick="toggleReason(this)">委屈</button>
           <button type="button" class="tab" onclick="toggleReason(this)">睡不着</button>
         </div>
-        <input type="text" id="reasonInput" maxlength="120" placeholder="想补充一句也可以（可选，最多 120 字）" />
+        <input type="text" id="reasonInput" maxlength="120" placeholder="补充一句（可选，最多 120 字）" />
         <p class="muted" style="margin:12px 0 8px;">希望对方是什么样的人（可选，选了优先匹配相似标签）：</p>
         <div id="wantTagPicker"></div>
         <div class="row">
@@ -1038,7 +1038,7 @@
       <h3 style="margin:0 0 6px;font-size:17px;">这次陪伴，被接住了吗？</h3>
       <p class="muted" style="margin:0 0 10px;font-size:13px;">匿名评价 <span id="ratePeerName"></span>，对方只会看到评分和评价，看不到是你。</p>
       <div id="rateStars" style="font-size:34px;letter-spacing:6px;cursor:pointer;text-align:center;margin:8px 0;"></div>
-      <textarea id="rateText" maxlength="200" placeholder="想对他说一句谢谢也可以（可选）" style="width:100%;box-sizing:border-box;min-height:72px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:14px;"></textarea>
+      <textarea id="rateText" maxlength="200" placeholder="写一句感谢的话（可选）" style="width:100%;box-sizing:border-box;min-height:72px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:14px;"></textarea>
       <button type="button" class="cta-main" style="margin-top:14px;" onclick="submitRate()">提交评价</button>
       <button type="button" class="btn" style="width:100%;margin-top:10px;" onclick="closeRate()">跳过</button>
     </div>
@@ -1064,8 +1064,8 @@
       <h3 style="margin:0 0 6px;font-size:17px;">举报对方</h3>
       <p class="muted" style="margin:0 0 14px;font-size:13px;">管理员会看到举报理由和最近的聊天记录作为判定证据，不会告诉对方。平时聊天不保存，只有举报时才附上。</p>
       <div id="reportReasons" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
-      <textarea id="reportText" maxlength="200" placeholder="补充一句也可以（可选）" style="width:100%;box-sizing:border-box;min-height:60px;margin-top:12px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:14px;"></textarea>
-      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:#46617A;">
+      <textarea id="reportText" maxlength="200" placeholder="补充说明（可选）" style="width:100%;box-sizing:border-box;min-height:60px;margin-top:12px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:14px;"></textarea>
+      <label style="display:flex;gap:8px;align-items:center;justify-content:flex-start;margin-top:12px;font-size:13.5px;color:#46617A;">
         <input type="checkbox" id="reportBlock" checked /> 拉黑对方，以后不再匹配到他
       </label>
       <button type="button" class="cta-main" style="margin-top:14px;background:#C47A8A;" onclick="submitReportPeer()">提交举报并退出对话</button>
@@ -1949,6 +1949,12 @@
       document.querySelectorAll('#reportReasons .tab').forEach(t => t.classList.toggle('active', t === el));
     }
     function closeReportModal() { document.getElementById('reportModal').style.display = 'none'; }
+    ['reportModal','exitModal','rateModal','tagModal','avatarModal'].forEach(id => {
+      document.addEventListener('click', (e) => {
+        const m = document.getElementById(id);
+        if (m && e.target === m) m.style.display = 'none';
+      });
+    });
     function submitReportPeer() {
       const extra = document.getElementById('reportText').value.trim();
       const reason = (reportReasonSel || '其他') + (extra ? '：' + extra : '');
