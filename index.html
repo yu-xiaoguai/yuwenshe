@@ -1026,14 +1026,14 @@
   </main>
 
 
-  <div id="avatarModal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+  <div id="avatarModal" onclick="if(event.target===this)closeAvatarPicker()" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;max-height:82dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
       <h3 style="margin:0 0 12px;font-size:17px;">选一个匿名头像</h3>
       <div id="avatarGrid"></div>
       <button type="button" class="cta-main" style="margin-top:16px;" onclick="closeAvatarPicker()">完成</button>
     </div>
   </div>
-  <div id="rateModal" style="display:none;position:fixed;inset:0;z-index:310;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+  <div id="rateModal" onclick="if(event.target===this)closeRate()" style="display:none;position:fixed;inset:0;z-index:310;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
       <h3 style="margin:0 0 6px;font-size:17px;">这次陪伴，被接住了吗？</h3>
       <p class="muted" style="margin:0 0 10px;font-size:13px;">匿名评价 <span id="ratePeerName"></span>，对方只会看到评分和评价，看不到是你。</p>
@@ -1043,7 +1043,7 @@
       <button type="button" class="btn" style="width:100%;margin-top:10px;" onclick="closeRate()">跳过</button>
     </div>
   </div>
-  <div id="exitModal" style="display:none;position:fixed;inset:0;z-index:320;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+  <div id="exitModal" onclick="if(event.target===this)closeExitReasons()" style="display:none;position:fixed;inset:0;z-index:320;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
       <h3 style="margin:0 0 6px;font-size:17px;">想先离开了吗？</h3>
       <p class="muted" style="margin:0 0 14px;font-size:13px;">选一个理由，对方会收到一句温和的告别。</p>
@@ -1051,7 +1051,7 @@
       <button type="button" class="btn" style="width:100%;margin-top:16px;" onclick="closeExitReasons()">再聊一会儿</button>
     </div>
   </div>
-  <div id="tagModal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+  <div id="tagModal" onclick="if(event.target===this)closeTagModal()" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;max-height:82dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
       <h3 style="margin:0 0 4px;font-size:17px;">我的标签</h3>
       <p class="muted" style="margin:0 0 12px;font-size:12.5px;">点一下选上，再点一下取消。匹配时优先遇到标签相似的人。</p>
@@ -1059,7 +1059,7 @@
       <button type="button" class="cta-main" style="margin-top:16px;" onclick="closeTagModal()">完成</button>
     </div>
   </div>
-  <div id="reportModal" style="display:none;position:fixed;inset:0;z-index:330;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+  <div id="reportModal" onclick="if(event.target===this)closeReportModal()" style="display:none;position:fixed;inset:0;z-index:330;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
       <h3 style="margin:0 0 6px;font-size:17px;">举报对方</h3>
       <p class="muted" style="margin:0 0 14px;font-size:13px;">管理员会看到举报理由和最近的聊天记录作为判定证据，不会告诉对方。平时聊天不保存，只有举报时才附上。</p>
@@ -2005,6 +2005,7 @@
     }
     function exitUserChat(exitReason) {
       closeExitReasons();
+      document.getElementById('chatBox').style.display = 'none';
       const hadChat = hasActiveUserChat;
       isMatching = false;
       if (matchWs) { try { matchWs.send(JSON.stringify({type:'leave', reason: exitReason || ''})); matchWs.close(); } catch(e){} matchWs = null; }
