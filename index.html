@@ -633,6 +633,10 @@
     #chatBox .reply-form input, #volChatCard .reply-form input { flex: 1; min-width: 0; width: auto; }
     #chatBox .reply-form button, #volChatCard .reply-form button { flex: none; white-space: nowrap; }
     #chatBox, #volChatCard { z-index: 200; height: 100dvh; }
+
+    .peer-info { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px;
+      background: rgba(255,255,255,0.75); border: 1px solid #E3ECF3; border-radius: 16px; }
+    .peer-reason { font-size: 12.5px; color: #7A8FA3; margin-top: 2px; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -786,6 +790,7 @@
             <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="exitUserChat()">退出对话</button>
           </div>
         </div>
+        <div id="peerInfo"></div>
         <div class="peer-tags" id="peerTags"></div>
         <div class="chat-log" id="chatLog">
           <div class="reply-box msg-other">在呢，今晚想聊点什么？</div>
@@ -864,6 +869,8 @@
             <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="endVolSession()">结束本次接待</button>
           </div>
         </div>
+        <div id="volPeerInfo"></div>
+        <div class="peer-tags" id="volPeerTags"></div>
         <div class="chat-log" id="volChatLog"></div>
         <div class="tabs" style="margin-bottom:8px;">
           <button type="button" class="tab" onclick="useVolQuick('我听见你了，不用急着解释。')">快捷：先听你说</button>
@@ -1711,7 +1718,10 @@
       if (matchWs) { try { matchWs.close(); } catch(e){} }
       matchWs = new WebSocket(MATCH_WS_URL);
       matchWs.onopen = () => {
-        matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker', avatar: myAvatarKey(), tags: myTags, want: wantTags, code: userCode || '' }));
+        const reasonParts = [...document.querySelectorAll('#talkReasonBox .tab.active')].map(el => el.textContent.trim());
+        const reasonText = document.getElementById('reasonInput').value.trim();
+        const reason = (reasonParts.join('、') + (reasonText ? ' · ' + reasonText : '')).slice(0, 160);
+        matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker', avatar: myAvatarKey(), tags: myTags, want: wantTags, code: userCode || '', reason }));
         clearInterval(matchPingTimer);
         matchPingTimer = setInterval(() => { if (matchWs && matchWs.readyState === 1) matchWs.send(JSON.stringify({type:'ping'})); }, 25000);
       };
@@ -1728,6 +1738,13 @@
           currentPeer = { code: m.peerCode || '', nick: m.peerNick || '志愿者', avatar: m.peerAvatar || '', role: m.peerRole };
           const pt = document.getElementById('peerTags');
           if (pt) pt.innerHTML = (m.peerTags || []).map(t => '<span class="peer-tag">' + esc(t) + '</span>').join('');
+          const pi = document.getElementById('peerInfo');
+          if (pi) pi.innerHTML = '<div class="peer-info">' + avatarHtml(m.peerCode, m.peerAvatar) +
+            '<div><div class="hole-who"><span class="hole-nick">' + esc(m.peerNick || '志愿者') + '</span>' +
+            founderMini(m.peerCode) + (m.peerRole === 'volunteer' && !founderMini(m.peerCode)
+              ? '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>' : '') +
+            '<span class="hole-code">' + esc(m.peerCode || '') + '</span></div>' +
+            '<div class="peer-reason">陪你走过这 45 分钟，慢慢说，不用急。</div></div></div>';
           log.innerHTML = '<div class="reply-box msg-other">你好，我在呢。今晚想聊点什么，慢慢说。</div>';
           startUserChatTimer();
           syncResumeBanner();
@@ -2134,6 +2151,13 @@
         if (m.type === 'matched') {
           volChatEnded = false;
           document.getElementById('volVisitorMeta').textContent = '来访者 ' + (m.peerNick || '匿名');
+          const vpt = document.getElementById('volPeerTags');
+          if (vpt) vpt.innerHTML = (m.peerTags || []).map(t => '<span class="peer-tag">' + esc(t) + '</span>').join('');
+          const vpi = document.getElementById('volPeerInfo');
+          if (vpi) vpi.innerHTML = '<div class="peer-info">' + avatarHtml(m.peerCode, m.peerAvatar) +
+            '<div><div class="hole-who"><span class="hole-nick">' + esc(m.peerNick || '匿名') + '</span>' +
+            founderMini(m.peerCode) + '<span class="hole-code">' + esc(m.peerCode || '') + '</span></div>' +
+            '<div class="peer-reason">' + (m.peerReason ? '他此刻的状态：' + esc(m.peerReason) : '他没有留下状态，先轻轻打个招呼吧。') + '</div></div></div>';
           log.innerHTML = '<div class="reply-box msg-other">已接通，你可以先温和地打个招呼。</div>';
           document.getElementById('volChatCard').style.display = 'flex';
           startVolChatTimer();
