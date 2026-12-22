@@ -601,6 +601,10 @@
       background: linear-gradient(120deg, #EAF1F8, #F9ECEF); color: #4E7295; font-weight: 600;
       border: 1px solid #CFDEEB; }
     .role-badge.volunteer img { width: 22px; height: 22px; border-radius: 50%; display: block; }
+
+    .vol-wall-item { padding: 12px 0; border-bottom: 1px solid #EDF2F7; }
+    .vol-wall-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .stars { color: #E8B84B; letter-spacing: 2px; }
   </style>
 </head>
 <body>
@@ -794,6 +798,11 @@
           <button type="button" class="btn" onclick="openVolLetter(false)">阅读 8 条守则</button>
           <button type="button" class="btn primary" onclick="showExam()">开始 3 题考核</button>
         </div>
+      </div>
+
+      <div class="card" id="volWallCard">
+        <div class="meta"><span>余温传递者 · 风采墙</span><span>匿名评价</span></div>
+        <div id="volWall"><p class="muted" style="margin:0;">正在加载志愿者评价…</p></div>
       </div>
 
       <div class="card" id="examCard" style="display:none;">
@@ -1632,6 +1641,7 @@
       document.querySelectorAll('.glass-nav button').forEach((b, i) => b.classList.toggle('active', i === idx));
       syncNavThumb(idx);
       if (idx === 1) { renderHoles(); loadHolesFromServer(); }
+        if (idx === 2) { loadVolWall(); }
       if (idx === 2) syncVolUI();
       if (idx === 4) syncProfileUI();
       syncResumeBanner();
@@ -1673,7 +1683,7 @@
       if (matchWs) { try { matchWs.close(); } catch(e){} }
       matchWs = new WebSocket(MATCH_WS_URL);
       matchWs.onopen = () => {
-        matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker', avatar: myAvatarKey(), tags: myTags, want: wantTags }));
+        matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker', avatar: myAvatarKey(), tags: myTags, want: wantTags, code: userCode || '' }));
         clearInterval(matchPingTimer);
         matchPingTimer = setInterval(() => { if (matchWs && matchWs.readyState === 1) matchWs.send(JSON.stringify({type:'ping'})); }, 25000);
       };
@@ -1687,6 +1697,7 @@
           document.getElementById('matchBox').style.display = 'none';
           document.getElementById('chatBox').style.display = 'block';
           document.getElementById('peerName').textContent = (m.peerRole === 'volunteer' ? '陪伴者 ' : '同伴 ') + (m.peerNick || '匿名');
+          currentPeer = { code: m.peerCode || '', nick: m.peerNick || '志愿者', avatar: m.peerAvatar || '', role: m.peerRole };
           const pt = document.getElementById('peerTags');
           if (pt) pt.innerHTML = (m.peerTags || []).map(t => '<span class="peer-tag">' + esc(t) + '</span>').join('');
           log.innerHTML = '<div class="reply-box msg-other">你好，我在呢。今晚想聊点什么，慢慢说。</div>';
@@ -1700,6 +1711,7 @@
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.reason || '本次陪伴已结束') + '</div>');
           log.scrollTop = log.scrollHeight;
           stopUserChatTimer();
+          openRate();
         }
       };
       matchWs.onclose = () => {
@@ -1716,6 +1728,49 @@
       };
     }
 
+
+    let currentPeer = null;
+    let rateStars = 5;
+    function renderRateStars() {
+      const box = document.getElementById('rateStars'); if (!box) return;
+      box.innerHTML = [1,2,3,4,5].map(i =>
+        '<span onclick="rateStars=' + i + ';renderRateStars();" style="color:' + (i <= rateStars ? '#E8B84B' : '#D8E2EC') + ';">★</span>').join('');
+    }
+    function openRate() {
+      if (!currentPeer || !currentPeer.code || currentPeer.role !== 'volunteer') return;
+      rateStars = 5; renderRateStars();
+      document.getElementById('ratePeerName').textContent = currentPeer.nick;
+      document.getElementById('rateText').value = '';
+      document.getElementById('rateModal').style.display = 'flex';
+    }
+    function closeRate() { document.getElementById('rateModal').style.display = 'none'; currentPeer = null; }
+    function submitRate() {
+      if (!currentPeer) { closeRate(); return; }
+      fetch(API_BASE + '/rate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ volCode: currentPeer.code, volNick: currentPeer.nick,
+          volAvatar: currentPeer.avatar, stars: rateStars,
+          text: document.getElementById('rateText').value.trim() }) }).catch(() => {});
+      closeRate();
+      loadVolWall();
+    }
+    async function loadVolWall() {
+      const box = document.getElementById('volWall'); if (!box) return;
+      try {
+        const res = await fetch(API_BASE + '/volunteers');
+        const d = await res.json();
+        const list = d.volunteers || [];
+        if (!list.length) { box.innerHTML = '<p class="muted" style="margin:0;">还没有志愿者收到评价。等第一位余温传递者陪完一个人，这里就会亮起来。</p>'; return; }
+        box.innerHTML = list.map(v =>
+          '<div class="vol-wall-item"><div class="hole-head" style="margin-bottom:6px;">' +
+          avatarHtml(v.code, v.avatar) +
+          '<span class="hole-who"><span class="hole-nick">' + esc(v.nick) + '</span>' +
+          '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>' +
+          '<span class="hole-code">' + esc(v.code) + '</span></span>' +
+          '<span class="hole-time"><span class="stars">' + '★'.repeat(Math.round(v.avg)) + '</span> ' + v.avg + ' · ' + v.count + ' 次陪伴</span></div>' +
+          (v.comments || []).map(c => '<div class="reply-box" style="margin:6px 0 0;"><span class="stars">' + '★'.repeat(c.stars) + '</span> ' + esc(c.text) + ' <span class="hole-code">' + esc(c.time) + ' · 匿名</span></div>').join('') +
+          '</div>').join('');
+      } catch (e) { box.innerHTML = '<p class="muted" style="margin:0;">评价加载失败，稍后再来看看。</p>'; }
+    }
     function reportPeer() {
       const reason = prompt('简单说说发生了什么（管理员会看到，不会告诉对方）：');
       if (reason === null) return;
@@ -1738,6 +1793,7 @@
     }
 
     function exitUserChat() {
+      const hadChat = hasActiveUserChat;
       isMatching = false;
       if (matchWs) { try { matchWs.send(JSON.stringify({type:'leave'})); matchWs.close(); } catch(e){} matchWs = null; }
       stopUserChatTimer();
@@ -1753,6 +1809,7 @@
       if (btn) btn.disabled = false;
       syncResumeBanner();
       go(0);
+      if (hadChat) openRate();
     }
 
     function sendMsg() {
@@ -2042,7 +2099,7 @@
       btn.textContent = '正在等待倾诉者…';
       if (volWs) { try { volWs.close(); } catch(e){} }
       volWs = new WebSocket(MATCH_WS_URL);
-      volWs.onopen = () => volWs.send(JSON.stringify({ type: 'join', nick: userNick || '志愿者', role: 'volunteer', avatar: myAvatarKey(), tags: myTags, want: wantTags }));
+      volWs.onopen = () => volWs.send(JSON.stringify({ type: 'join', nick: userNick || '志愿者', role: 'volunteer', avatar: myAvatarKey(), tags: myTags, want: wantTags, code: userCode || '' }));
       volWs.onmessage = (ev) => {
         let m; try { m = JSON.parse(ev.data); } catch(e) { return; }
         const log = document.getElementById('volChatLog');
