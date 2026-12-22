@@ -647,6 +647,9 @@
       animation: resumePulse 2s ease-in-out infinite;
     }
     @keyframes resumePulse { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+    #chatBox .meta, #volChatCard .meta { flex-wrap: wrap; gap: 6px; }
+    #chatBox .meta button, #volChatCard .meta button { flex: none; white-space: nowrap; position: relative; z-index: 2; }
   </style>
 </head>
 <body>
@@ -799,7 +802,7 @@
             <span class="timer-badge" id="userChatTimer">00:00 / 45:00</span>
             <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="minimizeChat()">收起</button>
             <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="reportPeer()">举报</button>
-            <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="exitUserChat()">退出对话</button>
+            <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="openExitReasons()">退出对话</button>
           </div>
         </div>
         <div id="peerInfo"></div>
@@ -1889,10 +1892,22 @@
       go(0);
     }
 
-    function exitUserChat() {
+    const EXIT_REASONS = ['感觉好多了，谢谢你', '有点累了，想休息一下', '聊得差不多了', '想一个人静一静', '有点不舒服，先离开', '其他原因'];
+    function openExitReasons() {
+      const box = document.getElementById('exitReasons');
+      box.innerHTML = EXIT_REASONS.map(r =>
+        '<button type="button" class="tab" onclick="confirmExit(\'' + r + '\')">' + r + '</button>').join('');
+      document.getElementById('exitModal').style.display = 'flex';
+    }
+    function closeExitReasons() { document.getElementById('exitModal').style.display = 'none'; }
+    function confirmExit(reason) {
+      closeExitReasons();
+      exitUserChat(reason);
+    }
+    function exitUserChat(exitReason) {
       const hadChat = hasActiveUserChat;
       isMatching = false;
-      if (matchWs) { try { matchWs.send(JSON.stringify({type:'leave'})); matchWs.close(); } catch(e){} matchWs = null; }
+      if (matchWs) { try { matchWs.send(JSON.stringify({type:'leave', reason: exitReason || ''})); matchWs.close(); } catch(e){} matchWs = null; }
       stopUserChatTimer();
       clearTimeout(matchTimer);
       matchTimer = null;
@@ -2338,7 +2353,7 @@
       if (el) el.textContent = phases[p];
     }, 3000);
 
-    ['chatBox','volChatCard','avatarModal','rateModal','resumeBanner'].forEach(id => {
+    ['chatBox','volChatCard','avatarModal','rateModal','resumeBanner','exitModal'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.parentNode !== document.body) document.body.appendChild(el);
     });
