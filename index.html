@@ -919,7 +919,9 @@
       </div>
 
       <div class="tabs" id="holeFilterTabs">
-        <button type="button" class="tab active" data-tag="all" onclick="filterHole('all', this)">全部</button>
+        <button type="button" class="tab active" data-tag="all" onclick="filterHole('all', this)">最新</button>
+        <button type="button" class="tab" data-tag="hot" onclick="filterHole('hot', this)">热门</button>
+        <button type="button" class="tab" data-tag="unanswered" onclick="filterHole('unanswered', this)">还没被接住</button>
         <button type="button" class="tab" data-tag="tired" onclick="filterHole('tired', this)">疲惫</button>
         <button type="button" class="tab" data-tag="quiet" onclick="filterHole('quiet', this)">想安静</button>
         <button type="button" class="tab" data-tag="mine" onclick="filterHole('mine', this)">我的</button>
@@ -2397,11 +2399,15 @@
     }
     function renderHoles() {
       const box = document.getElementById('holeList');
-      const items = currentFilter === 'all'
-        ? holes
+      let items = currentFilter === 'all'
+        ? holes.slice()
         : currentFilter === 'mine'
           ? holes.filter(h => h.mine)
-          : holes.filter(h => h.tag === currentFilter);
+          : currentFilter === 'hot'
+            ? holes.slice().sort((a,b) => ((b.hugs||0)+(b.replies?b.replies.length:0)*2) - ((a.hugs||0)+(a.replies?a.replies.length:0)*2))
+            : currentFilter === 'unanswered'
+              ? holes.filter(h => !h.replies || h.replies.length === 0)
+              : holes.filter(h => h.tag === currentFilter);
 
       if (items.length === 0) {
         box.innerHTML = `<div class="card"><p class="muted" style="margin:0;text-align:center;">这里暂时还没有纸条，想到什么都可以轻轻放进来。</p></div>`;
