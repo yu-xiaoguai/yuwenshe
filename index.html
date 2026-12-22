@@ -650,6 +650,9 @@
 
     #chatBox .meta, #volChatCard .meta { flex-wrap: wrap; gap: 6px; }
     #chatBox .meta button, #volChatCard .meta button { flex: none; white-space: nowrap; position: relative; z-index: 2; }
+
+    #profileRoleBadge:has(.role-badge) { background: none; border: none; box-shadow: none; padding: 0; animation: none; }
+    #profileRoleBadge .role-badge { white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -2328,7 +2331,7 @@
       const showV = (volState.isVolunteer || isFounder) && badgePref.vol;
       badge.classList.toggle('founder', showF);
       badge.classList.toggle('volunteer', !showF && showV);
-      if (showF && showV) badge.innerHTML = '<img src="avatars/founder.png" alt="">创始人 · 管理员 <img src="avatars/volunteer.png" alt="">余温传递者';
+      if (showF && showV) badge.innerHTML = '<span class="role-badge founder" style="margin-right:6px;"><img src="avatars/founder.png" alt="">创始人 · 管理员</span><span class="role-badge volunteer"><img src="avatars/volunteer.png" alt="">余温传递者</span>';
       else if (showF) badge.innerHTML = '<img src="avatars/founder.png" alt="">创始人 · 管理员';
       else if (showV) badge.innerHTML = '<img src="avatars/volunteer.png" alt="">余温传递者';
       else badge.textContent = '普通成员';
