@@ -657,6 +657,8 @@
     #v-mine .meta { flex-wrap: wrap; gap: 8px; }
     #profileRoleBadge { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
     #profileRoleBadge .role-badge { flex: none; }
+
+    .badge-off { opacity: 0.35; filter: grayscale(0.8); }
   </style>
 </head>
 <body>
@@ -975,11 +977,6 @@
         </div>
       </div>
 
-      <div class="card" id="badgeCard">
-        <div class="meta"><span>我的徽章</span><span>自己决定戴不戴</span></div>
-        <div id="badgeToggles"></div>
-        <p class="muted" style="margin:8px 0 0;font-size:12px;">关掉后，聊天顶部、树洞纸条和个人页都不再显示这个标，别人也看不到。</p>
-      </div>
       <div class="card" id="adminCard" style="display:none;border:1px solid #EFD3D9;">
         <div class="meta"><span>✦ 管理员</span><span>仅创始人可见</span></div>
         <p class="muted" id="adminStats" style="margin:0 0 12px;">点下面查看余温社数据；在树洞里你能看到删除按钮，可清理违规纸条。</p>
@@ -1308,20 +1305,6 @@
       badgePref[kind] = !badgePref[kind];
       try { localStorage.setItem('yuwen_badge_pref', JSON.stringify(badgePref)); } catch(e) {}
       syncProfileUI(); renderHoles();
-    }
-    function renderBadgeToggles() {
-      const box = document.getElementById('badgeToggles');
-      if (!box) return;
-      const isFounder = (userCode === 'YW001' || userCode === 'YW002');
-      const items = [];
-      if (isFounder) items.push(['founder', 'avatars/founder.png', '创始人']);
-      if (volState.isVolunteer || isFounder) items.push(['vol', 'avatars/volunteer.png', '余温传递者']);
-      document.getElementById('badgeCard').style.display = items.length ? 'block' : 'none';
-      box.innerHTML = items.map(([kind, img, name]) =>
-        '<button type="button" class="menu-item" onclick="toggleBadge(\'' + kind + '\')">' +
-        '<span style="display:flex;align-items:center;gap:8px;"><img src="' + img + '" alt="" style="width:22px;height:22px;border-radius:50%;">' + name + '</span>' +
-        '<span style="color:' + (badgePref[kind] ? '#5E84A6' : 'var(--muted)') + ';font-weight:600;">' + (badgePref[kind] ? '佩戴中' : '已摘下') + '</span></button>'
-      ).join('');
     }
     let myTags = safeStorageGet('yuwen_my_tags') || [];
     if (!Array.isArray(myTags)) myTags = [];
@@ -2331,15 +2314,11 @@
       const isFounder = (userCode === 'YW001' || userCode === 'YW002');
       badge.classList.toggle('founder', isFounder);
       badge.classList.toggle('volunteer', !isFounder && volState.isVolunteer);
-      const showF = isFounder && badgePref.founder;
-      const showV = (volState.isVolunteer || isFounder) && badgePref.vol;
-      badge.classList.toggle('founder', showF);
-      badge.classList.toggle('volunteer', !showF && showV);
-      if (showF && showV) badge.innerHTML = '<span class="role-badge founder" style="margin-right:6px;"><img src="avatars/founder.png" alt="">创始人 · 管理员</span><span class="role-badge volunteer"><img src="avatars/volunteer.png" alt="">余温传递者</span>';
-      else if (showF) badge.innerHTML = '<img src="avatars/founder.png" alt="">创始人 · 管理员';
-      else if (showV) badge.innerHTML = '<img src="avatars/volunteer.png" alt="">余温传递者';
-      else badge.textContent = '普通成员';
-      renderBadgeToggles();
+      const parts = [];
+      if (isFounder) parts.push('<span class="role-badge founder' + (badgePref.founder ? '' : ' badge-off') + '" style="cursor:pointer;" title="点我' + (badgePref.founder ? '摘下' : '戴上') + '" onclick="toggleBadge(\'founder\')"><img src="avatars/founder.png" alt="">创始人 · 管理员</span>');
+      if (volState.isVolunteer || isFounder) parts.push('<span class="role-badge volunteer' + (badgePref.vol ? '' : ' badge-off') + '" style="cursor:pointer;" title="点我' + (badgePref.vol ? '摘下' : '戴上') + '" onclick="toggleBadge(\'vol\')"><img src="avatars/volunteer.png" alt="">余温传递者</span>');
+      badge.classList.remove('founder','volunteer');
+      badge.innerHTML = parts.length ? parts.join('') : '普通成员';
       const adminCard = document.getElementById('adminCard');
       if (adminCard) adminCard.style.display = (userCode === 'YW001' || userCode === 'YW002') ? 'block' : 'none';
       badge.classList.toggle('vol', volState.isVolunteer);
