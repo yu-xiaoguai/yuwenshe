@@ -1968,6 +1968,20 @@
       closeRate();
       loadVolWall();
     }
+    function openVolProfile(vi) {
+      const v = (window._volWallList || [])[vi]; if (!v) return;
+      const medal = v.count >= 100 ? '🏆 余温守护者' : v.count >= 50 ? '☀️ 暖阳' : v.count >= 10 ? '🌅 初光' : '🌱 新芽';
+      document.getElementById('volProfileBody').innerHTML =
+        '<div style="text-align:center;">' + avatarHtml(v.code, v.avatar) +
+        '<div style="font-size:19px;font-weight:700;margin-top:8px;">' + esc(v.nick) + '</div>' +
+        '<div style="margin:6px 0;">' + founderMini(v.code) + '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span> <span class="hole-code">' + esc(v.code) + '</span></div>' +
+        '<div style="color:#D9A441;font-weight:700;">★ ' + v.avg + ' · 已陪伴 ' + v.count + ' 次</div>' +
+        '<div style="margin-top:6px;font-size:13px;color:#7A8FA3;">' + medal + '</div></div>' +
+        '<h4 style="margin:18px 0 8px;color:#46617A;">💌 大家的话</h4>' +
+        ((v.comments || []).length ? v.comments.map(c => '<div class="reply-box" style="margin:0 0 8px;"><span class="stars">' + '★'.repeat(c.stars) + '</span> ' + esc(c.text) + ' <span class="hole-code">' + esc(c.time) + ' · 匿名</span></div>').join('') : '<p class="muted">还没有文字评价。</p>');
+      const m = document.getElementById('volProfileModal'); m.style.display = 'flex';
+    }
+    function closeVolProfile() { document.getElementById('volProfileModal').style.display = 'none'; }
     async function loadVolWall() {
       const box = document.getElementById('volWall'); if (!box) return;
       try {
@@ -1975,8 +1989,9 @@
         const d = await res.json();
         const list = d.volunteers || [];
         if (!list.length) { box.innerHTML = '<p class="muted" style="margin:0;">还没有志愿者收到评价。等第一位余温传递者陪完一个人，这里就会亮起来。</p>'; return; }
-        box.innerHTML = list.map(v =>
-          '<div class="vol-wall-item"><div class="hole-head" style="margin-bottom:6px;">' +
+        window._volWallList = list;
+        box.innerHTML = list.map((v, vi) =>
+          '<div class="vol-wall-item" style="cursor:pointer;" onclick="openVolProfile(' + vi + ')"><div class="hole-head" style="margin-bottom:6px;">' +
           avatarHtml(v.code, v.avatar) +
           '<span class="hole-who"><span class="hole-nick">' + esc(v.nick) + '</span>' +
           '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>' +
@@ -2577,7 +2592,7 @@
       if (el) el.textContent = phases[p];
     }, 3000);
 
-    ['chatBox','volChatCard','avatarModal','rateModal','resumeBanner','exitModal','tagModal','reportModal'].forEach(id => {
+    ['chatBox','volChatCard','avatarModal','rateModal','resumeBanner','exitModal','tagModal','reportModal','volProfileModal'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.parentNode !== document.body) document.body.appendChild(el);
     });
