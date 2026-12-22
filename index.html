@@ -1050,6 +1050,8 @@
       document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
       document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
       document.getElementById('nickInput').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('accountInput').placeholder = mode === 'register' ? 'QQ号或手机号（注册必填）' : '你的编号（如 YW002）';
+      document.getElementById('accountInput').removeAttribute('inputmode');
       document.getElementById('passwordInput').placeholder = mode === 'register' ? '设置密码（至少6位）' : '输入密码';
       document.getElementById('gateBtn').textContent = mode === 'register' ? '注册并进入余温社' : '登录进入余温社';
       document.getElementById('gateErr').textContent = '';
