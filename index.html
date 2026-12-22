@@ -418,6 +418,51 @@
       75% { transform: translateX(6px); }
     }
     .err-tip { color: var(--rose-deep); font-size: 12px; margin-top: 8px; min-height: 18px; }
+
+    /* 匹配等待动画：余温呼吸光圈 */
+    .match-anim { position: relative; width: 120px; height: 120px; margin: 18px auto 10px; }
+    .match-anim .core {
+      position: absolute; left: 50%; top: 50%; width: 54px; height: 54px;
+      transform: translate(-50%,-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #F6D9DE, #D89AA4 60%, #9A5E69);
+      box-shadow: 0 8px 28px rgba(216,154,164,.55);
+      animation: matchBreath 2.6s ease-in-out infinite;
+    }
+    .match-anim .ring {
+      position: absolute; left: 50%; top: 50%; width: 54px; height: 54px;
+      transform: translate(-50%,-50%);
+      border-radius: 50%;
+      border: 2px solid rgba(216,154,164,.55);
+      animation: matchRipple 2.6s ease-out infinite;
+    }
+    .match-anim .ring.r2 { animation-delay: .87s; }
+    .match-anim .ring.r3 { animation-delay: 1.74s; }
+    .match-anim .dot {
+      position: absolute; width: 7px; height: 7px; border-radius: 50%;
+      background: #6B92B3; opacity: .7;
+      animation: matchFloat 3.4s ease-in-out infinite;
+    }
+    .match-anim .d1 { left: 12px; top: 30px; }
+    .match-anim .d2 { right: 14px; top: 22px; animation-delay: .8s; background:#D89AA4; }
+    .match-anim .d3 { left: 22px; bottom: 16px; animation-delay: 1.6s; }
+    .match-anim .d4 { right: 20px; bottom: 24px; animation-delay: 2.3s; background:#D89AA4; }
+    @keyframes matchBreath {
+      0%,100% { transform: translate(-50%,-50%) scale(1); }
+      50% { transform: translate(-50%,-50%) scale(1.14); }
+    }
+    @keyframes matchRipple {
+      0% { transform: translate(-50%,-50%) scale(1); opacity: .8; }
+      100% { transform: translate(-50%,-50%) scale(2.15); opacity: 0; }
+    }
+    @keyframes matchFloat {
+      0%,100% { transform: translateY(0); opacity: .45; }
+      50% { transform: translateY(-9px); opacity: .95; }
+    }
+    .match-dots::after { content: ''; animation: matchDots 1.6s steps(4) infinite; }
+    @keyframes matchDots {
+      0% { content: ''; } 25% { content: '·'; } 50% { content: '··'; } 75% { content: '···'; }
+    }
   </style>
 </head>
 <body>
@@ -533,7 +578,12 @@
       </div>
 
       <div class="card" id="matchBox" style="display:none;text-align:center;">
-        <p style="margin:6px 0;font-weight:500;">正在轻轻为你匹配陪伴者…</p>
+        <div class="match-anim" aria-hidden="true">
+          <span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <span class="core"></span>
+          <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="dot d4"></span>
+        </div>
+        <p style="margin:6px 0;font-weight:500;">正在轻轻为你匹配志愿者<span class="match-dots"></span></p>
         <p class="muted" style="margin:0 0 12px;">不催促，也不需要提前想好怎么表达。</p>
         <button type="button" class="btn" onclick="cancelMatch()">取消匹配 / 退出</button>
       </div>
@@ -1216,7 +1266,7 @@
     }
 
     function syncResumeBanner() {
-      document.getElementById('resumeBanner').classList.toggle('show', hasActiveUserChat);
+      document.getElementById('resumeBanner').classList.toggle('show', hasActiveUserChat || isMatching);
     }
 
     /* 1v1 倾诉 */
@@ -1225,8 +1275,8 @@
       clearTimeout(matchTimer);
       VIEWS.forEach(id => document.getElementById(id).classList.remove('active'));
       document.getElementById('v-chat').classList.add('active');
-      document.getElementById('talkReasonBox').style.display = hasActiveUserChat ? 'none' : 'block';
-      document.getElementById('matchBox').style.display = 'none';
+      document.getElementById('talkReasonBox').style.display = (hasActiveUserChat || isMatching) ? 'none' : 'block';
+      document.getElementById('matchBox').style.display = isMatching ? 'block' : 'none';
       document.getElementById('chatBox').style.display = hasActiveUserChat ? 'block' : 'none';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1235,19 +1285,25 @@
     function toggleReason(el) { el.classList.toggle('active'); }
 
     let matchWs = null;
+    let isMatching = false;
+    let matchPingTimer = null;
     const MATCH_WS_URL = 'wss://yuwenshe-match.1193857904.workers.dev/ws';
     function beginMatch() {
+      isMatching = true;
       document.getElementById('talkReasonBox').style.display = 'none';
       document.getElementById('matchBox').style.display = 'block';
       if (matchWs) { try { matchWs.close(); } catch(e){} }
       matchWs = new WebSocket(MATCH_WS_URL);
       matchWs.onopen = () => {
         matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker' }));
+        clearInterval(matchPingTimer);
+        matchPingTimer = setInterval(() => { if (matchWs && matchWs.readyState === 1) matchWs.send(JSON.stringify({type:'ping'})); }, 25000);
       };
       matchWs.onmessage = (ev) => {
         let m; try { m = JSON.parse(ev.data); } catch(e) { return; }
         const log = document.getElementById('chatLog');
         if (m.type === 'matched') {
+          isMatching = false;
           hasActiveUserChat = true;
           userChatEnded = false;
           document.getElementById('matchBox').style.display = 'none';
@@ -1267,6 +1323,12 @@
         }
       };
       matchWs.onclose = () => {
+        clearInterval(matchPingTimer);
+        if (isMatching && !hasActiveUserChat) {
+          // 连接意外断开且仍在匹配中：自动重连重新排队
+          setTimeout(() => { if (isMatching) beginMatch(); }, 1500);
+          return;
+        }
         if (!hasActiveUserChat) {
           document.getElementById('matchBox').style.display = 'none';
           document.getElementById('talkReasonBox').style.display = 'block';
@@ -1275,6 +1337,7 @@
     }
 
     function cancelMatch() {
+      isMatching = false;
       if (matchWs) { try { matchWs.send(JSON.stringify({type:'leave'})); matchWs.close(); } catch(e){} matchWs = null; }
       clearTimeout(matchTimer);
       matchTimer = null;
@@ -1287,6 +1350,7 @@
     }
 
     function exitUserChat() {
+      isMatching = false;
       if (matchWs) { try { matchWs.send(JSON.stringify({type:'leave'})); matchWs.close(); } catch(e){} matchWs = null; }
       stopUserChatTimer();
       clearTimeout(matchTimer);
