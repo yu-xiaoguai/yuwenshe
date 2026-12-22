@@ -403,6 +403,11 @@
     }
     .nav-unread-badge.hidden { display: none; }
 
+    .typing-dots { display:inline-flex; gap:4px; align-items:center; padding:4px 2px; }
+    .typing-dots span { width:7px; height:7px; border-radius:50%; background:#9FB6C9; animation: typingBounce 1.2s infinite; }
+    .typing-dots span:nth-child(2){ animation-delay:.15s; } .typing-dots span:nth-child(3){ animation-delay:.3s; }
+    @keyframes typingBounce { 0%,60%,100%{ transform:translateY(0); opacity:.5;} 30%{ transform:translateY(-5px); opacity:1;} }
+    .vol-wall-item { background:linear-gradient(135deg,#F2F7FB,#FBF3F5); border:1px solid #E3EDF4; border-radius:18px; padding:14px; margin-bottom:12px; }
     /* 弹窗遮罩（关闭时严格 display: none + pointer-events: none） */
     .modal-mask {
       position: fixed; inset: 0; z-index: 60;
@@ -772,9 +777,9 @@
             <strong>匿名树洞</strong>
             <span>放下一句没处说的话</span>
           </button>
-          <button type="button" class="cta-sub" onclick="go(2)">
-            <strong>成为志愿者</strong>
-            <span>考核通过后接单陪伴</span>
+          <button type="button" class="cta-sub" onclick="homeVolEntry()">
+            <strong id="homeVolTitle">成为志愿者</strong>
+            <span id="homeVolSub">考核通过后接单陪伴</span>
           </button>
         </div>
         <button type="button" class="help-strip" onclick="go(3)">
@@ -859,7 +864,7 @@
           <div class="reply-box msg-other">在呢，今晚想聊点什么？</div>
         </div>
         <div class="reply-form">
-          <input type="text" id="chatInput" maxlength="300" placeholder="慢慢说…" onkeydown="if(event.key==='Enter')sendMsg()" />
+          <input type="text" id="chatInput" oninput="sendTyping('seeker')" maxlength="300" placeholder="慢慢说…" onkeydown="if(event.key==='Enter')sendMsg()" />
           <button type="button" class="btn primary" id="chatSendBtn" onclick="sendMsg()">发送</button>
         </div>
       </div>
@@ -946,7 +951,7 @@
           <button type="button" class="tab" onclick="useVolQuick('今天能撑到现在已经很不容易了。')">快捷：轻柔肯定</button>
         </div>
         <div class="reply-form">
-          <input type="text" id="volChatInput" maxlength="300" placeholder="用有余温的话回应…" onkeydown="if(event.key==='Enter')sendVolMsg()" />
+          <input type="text" id="volChatInput" oninput="sendTyping('volunteer')" maxlength="300" placeholder="用有余温的话回应…" onkeydown="if(event.key==='Enter')sendVolMsg()" />
           <button type="button" class="btn primary" id="volChatSendBtn" onclick="sendVolMsg()">发送</button>
         </div>
       </div>
@@ -1857,6 +1862,23 @@
       } catch(e){}
     }
     setInterval(saveChatHistory, 2000);
+    let typingThrottle = 0;
+    function sendTyping(role) {
+      const now = Date.now(); if (now - typingThrottle < 1500) return; typingThrottle = now;
+      const ws = role === 'volunteer' ? volWs : matchWs;
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({type:'typing'}));
+    }
+    function showTyping(logId) {
+      const log = document.getElementById(logId); if (!log) return;
+      let el = document.getElementById(logId + 'Typing');
+      if (!el) { log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other" id="' + logId + 'Typing"><span class="typing-dots"><span></span><span></span><span></span></span></div>'); el = document.getElementById(logId + 'Typing'); }
+      log.scrollTop = log.scrollHeight;
+      clearTimeout(el._t); el._t = setTimeout(() => el.remove(), 3000);
+    }
+    function homeVolEntry() {
+      if (volState.isVolunteer) { go(2); setTimeout(() => startVolMatch(), 300); }
+      else go(2);
+    }
     function syncResumeBanner() {
       document.getElementById('resumeBanner').classList.toggle('show', hasActiveUserChat || isMatching || hasActiveVolChat);
     }
@@ -1936,6 +1958,7 @@
         } else if (m.type === 'chat') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.text) + '</div>');
           log.scrollTop = log.scrollHeight;
+        } else if (m.type === 'typing') { showTyping('chatLog');
         } else if (m.type === 'peerAway') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">对方暂时离开了页面，5分钟内回来就能继续聊，先等等他。</div>'); log.scrollTop = log.scrollHeight;
         } else if (m.type === 'peerBack') {
@@ -2489,6 +2512,8 @@
       document.getElementById('deskSub').textContent = capped
         ? '你已经认真接住了 3 位来访者。余下的倾诉者将由储备池伙伴继续陪伴。'
         : '点击下方按钮匹配正在等待倾诉的匿名来访者。累了随时停下，不用愧疚。';
+      const ht = document.getElementById('homeVolTitle'), hs = document.getElementById('homeVolSub');
+      if (ht && volState.isVolunteer) { ht.textContent = '开始接待'; hs.textContent = '匹配正在等待的倾诉者'; }
       const btn = document.getElementById('volMatchBtn');
       btn.disabled = capped;
       btn.textContent = capped ? '今日已锁定（休息中）' : '开始接待 / 匹配倾诉者';
@@ -2527,6 +2552,7 @@
         } else if (m.type === 'chat') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.text) + '</div>');
           log.scrollTop = log.scrollHeight;
+        } else if (m.type === 'typing') { showTyping('volChatLog');
         } else if (m.type === 'peerAway') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">来访者暂时离开了页面，5分钟内回来就能继续聊，先等等他。</div>'); log.scrollTop = log.scrollHeight;
         } else if (m.type === 'peerBack') {
@@ -2663,6 +2689,8 @@
       const el = document.getElementById(id);
       if (el && el.parentNode !== document.body) document.body.appendChild(el);
     });
+    // 志愿者页排版：工作台置顶，风采墙在下
+    try { const desk = document.getElementById('deskCard'), wall = document.getElementById('volWallCard'); if (desk && wall) wall.parentNode.insertBefore(desk, wall); } catch(e){}
     loadAllState();
     // 断线重连：5分钟内刷新/重进，自动接回对话
     try {
