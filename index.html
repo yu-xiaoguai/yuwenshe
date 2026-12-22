@@ -1736,7 +1736,7 @@
                 <div class="reply-list">
                   ${replies.map(r => `
                     <div class="reply-box">
-                      <div class="reply-head">${avatarHtml(r.code, r.avatar, true)}<span class="hole-nick" style="font-size:13px;">${esc(r.author)}</span>${founderMini(r.code)}<span class="hole-time">${esc(r.time)}</span></div>
+                      <div class="reply-head">${avatarHtml(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''), r.avatar, true)}<span class="hole-nick" style="font-size:13px;">${esc(r.author)}</span>${founderMini(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''))}<span class="hole-time">${esc(r.time)}</span></div>
                       <div class="safe-text">${esc(r.text)}</div>
                     </div>
                   `).join('')}
