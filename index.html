@@ -1682,14 +1682,14 @@
     function myAvatarKey() { return myAvatarImg || myAvatarEmoji(); }
     function avatarHtml(code, avatar, small) {
       let av = avatar || '';
-      if (!av && code === 'YW001') av = 'xiaoguai';
-      if (!av && code === 'YW002') av = 'cat';
+      if (!av && (code === 'YW001' || code === 'YW0001')) av = 'xiaoguai';
+      if (!av && (code === 'YW002' || code === 'YW7165')) av = 'cat';
       const cls = 'hole-ava' + (small ? ' small' : '');
       if (av && /^[a-z-]+$/.test(av)) return '<span class="' + cls + '"><img src="avatars/' + av + '.png" alt=""></span>';
       return '<span class="' + cls + '">' + esc(av || '🌙') + '</span>';
     }
     function founderMini(code) {
-      return (code === 'YW001' || code === 'YW002')
+      return (code === 'YW001' || code === 'YW002' || code === 'YW0001' || code === 'YW7165')
         ? '<span class="founder-mini"><img src="avatars/founder.png" alt="">创始人</span>' : '';
     }
     function renderHoles() {
