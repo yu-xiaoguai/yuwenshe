@@ -540,7 +540,7 @@
 
       <div class="card" id="chatBox" style="display:none;">
         <div class="meta">
-          <span>陪伴者 YW3409</span>
+          <span id="peerName">陪伴者</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="timer-badge" id="userChatTimer">00:00 / 45:00</span>
             <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="exitUserChat()">退出对话</button>
@@ -1234,20 +1234,48 @@
     function resumeUserChat() { startTalkFlow(); }
     function toggleReason(el) { el.classList.toggle('active'); }
 
+    let matchWs = null;
+    const MATCH_WS_URL = 'wss://yuwenshe-match.1193857904.workers.dev/ws';
     function beginMatch() {
-      // TODO 待后端实现：倾诉者匹配逻辑位置（需改为调用后端匹配队列/WebSocket，实现跨设备真实用户匹配，替换当前模拟假人）
       document.getElementById('talkReasonBox').style.display = 'none';
       document.getElementById('matchBox').style.display = 'block';
-      matchTimer = setTimeout(() => {
-        hasActiveUserChat = true;
-        document.getElementById('matchBox').style.display = 'none';
-        document.getElementById('chatBox').style.display = 'block';
-        startUserChatTimer();
-        syncResumeBanner();
-      }, 1200);
+      if (matchWs) { try { matchWs.close(); } catch(e){} }
+      matchWs = new WebSocket(MATCH_WS_URL);
+      matchWs.onopen = () => {
+        matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker' }));
+      };
+      matchWs.onmessage = (ev) => {
+        let m; try { m = JSON.parse(ev.data); } catch(e) { return; }
+        const log = document.getElementById('chatLog');
+        if (m.type === 'matched') {
+          hasActiveUserChat = true;
+          userChatEnded = false;
+          document.getElementById('matchBox').style.display = 'none';
+          document.getElementById('chatBox').style.display = 'block';
+          document.getElementById('peerName').textContent = (m.peerRole === 'volunteer' ? '陪伴者 ' : '同伴 ') + (m.peerNick || '匿名');
+          log.innerHTML = '<div class="reply-box msg-other">你好，我在呢。今晚想聊点什么，慢慢说。</div>';
+          startUserChatTimer();
+          syncResumeBanner();
+        } else if (m.type === 'chat') {
+          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.text) + '</div>');
+          log.scrollTop = log.scrollHeight;
+        } else if (m.type === 'ended') {
+          userChatEnded = true;
+          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.reason || '本次陪伴已结束') + '</div>');
+          log.scrollTop = log.scrollHeight;
+          stopUserChatTimer();
+        }
+      };
+      matchWs.onclose = () => {
+        if (!hasActiveUserChat) {
+          document.getElementById('matchBox').style.display = 'none';
+          document.getElementById('talkReasonBox').style.display = 'block';
+        }
+      };
     }
 
     function cancelMatch() {
+      if (matchWs) { try { matchWs.send(JSON.stringify({type:'leave'})); matchWs.close(); } catch(e){} matchWs = null; }
       clearTimeout(matchTimer);
       matchTimer = null;
       hasActiveUserChat = false;
@@ -1259,6 +1287,7 @@
     }
 
     function exitUserChat() {
+      if (matchWs) { try { matchWs.send(JSON.stringify({type:'leave'})); matchWs.close(); } catch(e){} matchWs = null; }
       stopUserChatTimer();
       clearTimeout(matchTimer);
       matchTimer = null;
@@ -1284,11 +1313,9 @@
       log.insertAdjacentHTML('beforeend', `<div class="reply-box msg-self">${esc(v)}</div>`);
       inp.value = '';
       log.scrollTop = log.scrollHeight;
-      setTimeout(() => {
-        if (userChatEnded || !hasActiveUserChat) return;
-        log.insertAdjacentHTML('beforeend', `<div class="reply-box msg-other">我听见了，不急着找答案，先慢慢歇一会儿也可以。</div>`);
-        log.scrollTop = log.scrollHeight;
-      }, 850);
+      if (matchWs && matchWs.readyState === 1) {
+        matchWs.send(JSON.stringify({ type: 'chat', text: v }));
+      }
     }
 
     /* 树洞 */
