@@ -898,7 +898,7 @@
           <span id="volVisitorMeta">来访者</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="timer-badge" id="volChatTimer">00:00 / 45:00</span>
-            <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="endVolSession()">结束本次接待</button>
+            <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="openVolExitReasons()">结束本次接待</button>
           </div>
         </div>
         <div id="volPeerInfo"></div>
@@ -2276,8 +2276,17 @@
       if (volWs && volWs.readyState === 1) volWs.send(JSON.stringify({ type: 'chat', text: v }));
     }
 
-    function endVolSession() {
-      if (volWs) { try { volWs.send(JSON.stringify({type:'leave'})); volWs.close(); } catch(e){} volWs = null; }
+    const VOL_EXIT_REASONS = ['有点累了，需要休息一下', '临时有点事', '状态不太好，怕影响到你', '今天接待满了', '其他原因'];
+    function openVolExitReasons() {
+      if (volChatEnded) { endVolSession(''); return; }
+      const box = document.getElementById('exitReasons');
+      box.innerHTML = VOL_EXIT_REASONS.map(r =>
+        '<button type="button" class="tab" onclick="confirmVolExit(\'' + r + '\')">' + r + '</button>').join('');
+      document.getElementById('exitModal').style.display = 'flex';
+    }
+    function confirmVolExit(reason) { closeExitReasons(); endVolSession(reason); }
+    function endVolSession(exitReason) {
+      if (volWs) { try { volWs.send(JSON.stringify({type:'leave', reason: exitReason || ''})); volWs.close(); } catch(e){} volWs = null; }
       // TODO 待后端实现：结束接待时需由后端事务更新 todayServed / totalServed 并归档/清理临时会话
       stopVolChatTimer();
       volChatEnded = false;
