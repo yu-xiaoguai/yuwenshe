@@ -1054,6 +1054,19 @@
       <button type="button" class="cta-main" style="margin-top:16px;" onclick="closeTagModal()">完成</button>
     </div>
   </div>
+  <div id="reportModal" style="display:none;position:fixed;inset:0;z-index:330;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+    <div style="background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
+      <h3 style="margin:0 0 6px;font-size:17px;">举报对方</h3>
+      <p class="muted" style="margin:0 0 14px;font-size:13px;">管理员会看到举报理由和最近的聊天记录作为判定证据，不会告诉对方。平时聊天不保存，只有举报时才附上。</p>
+      <div id="reportReasons" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      <textarea id="reportText" maxlength="200" placeholder="补充一句也可以（可选）" style="width:100%;box-sizing:border-box;min-height:60px;margin-top:12px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:14px;"></textarea>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:#46617A;">
+        <input type="checkbox" id="reportBlock" checked /> 拉黑对方，以后不再匹配到他
+      </label>
+      <button type="button" class="cta-main" style="margin-top:14px;background:#C47A8A;" onclick="submitReportPeer()">提交举报并退出对话</button>
+      <button type="button" class="btn" style="width:100%;margin-top:10px;" onclick="closeReportModal()">取消</button>
+    </div>
+  </div>
   <!-- iOS 液态玻璃 5 槽位底栏 -->
   <nav class="glass-nav" aria-label="主导航">
     <div class="glass-thumb" id="thumb"></div>
@@ -1917,13 +1930,32 @@
       go(0);
       syncResumeBanner();
     }
+    const REPORT_REASONS = ['言语骚扰', '索要联系方式', '索要照片', '广告引流', '恶意攻击', '其他'];
+    let reportReasonSel = '';
     function reportPeer() {
-      const reason = prompt('简单说说发生了什么（管理员会看到，不会告诉对方）：');
-      if (reason === null) return;
-      const peer = document.getElementById('peerName').textContent;
+      reportReasonSel = '';
+      document.getElementById('reportText').value = '';
+      document.getElementById('reportReasons').innerHTML = REPORT_REASONS.map(r =>
+        '<button type="button" class="tab" onclick="pickReportReason(this,\'' + r + '\')">' + r + '</button>').join('');
+      document.getElementById('reportModal').style.display = 'flex';
+    }
+    function pickReportReason(el, r) {
+      reportReasonSel = r;
+      document.querySelectorAll('#reportReasons .tab').forEach(t => t.classList.toggle('active', t === el));
+    }
+    function closeReportModal() { document.getElementById('reportModal').style.display = 'none'; }
+    function submitReportPeer() {
+      const extra = document.getElementById('reportText').value.trim();
+      const reason = (reportReasonSel || '其他') + (extra ? '：' + extra : '');
       fetch(API_BASE + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: userCode || '', peer, reason }) }).catch(() => {});
-      alert('已收到，谢谢你告诉我们。管理员会处理，你可以随时退出对话。');
+        body: JSON.stringify({ code: userCode || '', peer: currentPeer ? currentPeer.nick : '',
+          peerCode: currentPeer ? currentPeer.code : '', reason,
+          block: document.getElementById('reportBlock').checked,
+          evidence: [...document.querySelectorAll('#chatLog .reply-box')].slice(-20)
+            .map(el => (el.classList.contains('msg-self') ? '我：' : '对方：') + el.textContent).join('\n') }) }).catch(() => {});
+      closeReportModal();
+      alert('已收到，谢谢你告诉我们。管理员会处理，你先好好休息。');
+      exitUserChat('有点不舒服，先离开');
     }
     function cancelMatch() {
       isMatching = false;
@@ -2009,6 +2041,30 @@
         if (!res.ok) { sessionStorage.removeItem('yuwen_admin_pw'); el.textContent = d.error || '失败'; return; }
         el.textContent = '注册用户 ' + d.users + ' 人 · 树洞纸条 ' + d.holes + ' 张 · 回信 ' + d.replies + ' 条 · 正在排队匹配 ' + d.waiting + ' 人';
       } catch (e) { el.textContent = '网络开小差了，再试一次'; }
+    }
+    async function loadAdminReports() {
+      const box = document.getElementById('adminReports');
+      box.innerHTML = '<p class="muted">加载中…</p>';
+      try {
+        const res = await fetch(API_BASE + '/admin/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: userCode, password: adminPass() }) });
+        const d = await res.json();
+        if (!res.ok) { sessionStorage.removeItem('yuwen_admin_pw'); box.innerHTML = '<p class="muted">' + esc(d.error || '失败') + '</p>'; return; }
+        if (!d.reports.length) { box.innerHTML = '<p class="muted">暂无举报。</p>'; return; }
+        box.innerHTML = d.reports.map(r =>
+          '<div style="border-top:1px solid #EDF2F7;padding:10px 0;">' +
+          '<div style="font-size:13px;"><strong>' + esc(r.code || '匿名') + '</strong> 举报 <strong>' + esc(r.peer || '') + ' ' + esc(r.peerCode || '') + '</strong> · ' + esc(r.time || '') + '</div>' +
+          '<div style="font-size:13px;color:#C47A8A;margin:4px 0;">' + esc(r.reason || '') + '</div>' +
+          (r.evidence ? '<pre style="white-space:pre-wrap;font-size:12px;background:#F6F9FB;border-radius:10px;padding:8px;margin:6px 0;color:#46617A;">' + esc(r.evidence) + '</pre>' : '<p class="muted" style="font-size:12px;">无聊天证据</p>') +
+          (r.peerCode ? '<button type="button" class="btn rose" style="padding:4px 12px;font-size:12px;" onclick="adminBan(\'' + r.peerCode + '\', true)">封号 ' + esc(r.peerCode) + '</button> ' +
+            '<button type="button" class="btn" style="padding:4px 12px;font-size:12px;" onclick="adminBan(\'' + r.peerCode + '\', false)">解封</button>' : '') +
+          '</div>').join('');
+      } catch (e) { box.innerHTML = '<p class="muted">网络开小差了</p>'; }
+    }
+    async function adminBan(target, ban) {
+      if (!confirm((ban ? '封禁' : '解封') + '账号 ' + target + '？')) return;
+      const res = await fetch(API_BASE + (ban ? '/admin/ban' : '/admin/unban'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: userCode, password: adminPass(), target }) });
+      const d = await res.json().catch(() => ({}));
+      alert(res.ok ? (ban ? '已封号 ' : '已解封 ') + target : (d.error || '失败'));
     }
     async function adminDeleteHole(id) {
       if (!confirm('删除这张纸条和它的回信？')) return;
@@ -2405,7 +2461,7 @@
       if (el) el.textContent = phases[p];
     }, 3000);
 
-    ['chatBox','volChatCard','avatarModal','rateModal','resumeBanner','exitModal','tagModal'].forEach(id => {
+    ['chatBox','volChatCard','avatarModal','rateModal','resumeBanner','exitModal','tagModal','reportModal'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.parentNode !== document.body) document.body.appendChild(el);
     });
