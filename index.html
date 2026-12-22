@@ -637,6 +637,16 @@
     .peer-info { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px;
       background: rgba(255,255,255,0.75); border: 1px solid #E3ECF3; border-radius: 16px; }
     .peer-reason { font-size: 12.5px; color: #7A8FA3; margin-top: 2px; line-height: 1.5; }
+
+    /* 正在聊天/匹配时：悬浮返回条，盖在底部导航上方，任何页面都能点回对话 */
+    .resume-banner.show {
+      position: fixed; left: 14px; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom));
+      width: auto; z-index: 150; margin: 0; padding: 14px 18px; border-radius: 999px;
+      background: #5E84A6; color: #fff; border: none; font-size: 14.5px; font-weight: 600;
+      box-shadow: 0 10px 26px rgba(94,132,166,0.45);
+      animation: resumePulse 2s ease-in-out infinite;
+    }
+    @keyframes resumePulse { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
   </style>
 </head>
 <body>
@@ -702,8 +712,8 @@
     <!-- 0. 首页 -->
     <section class="view active" id="v-home">
       <button type="button" class="resume-banner" id="resumeBanner" onclick="resumeUserChat()">
-        <span>正在进行 1v1 陪伴对话</span>
-        <strong style="color:var(--mist);">继续当前对话 →</strong>
+        <span>💬 正在陪伴对话中 · 点我回去</span>
+        <strong>继续 →</strong>
       </button>
 
       <div class="card">
@@ -2291,7 +2301,7 @@
       if (el) el.textContent = phases[p];
     }, 3000);
 
-    ['chatBox','volChatCard','avatarModal','rateModal'].forEach(id => {
+    ['chatBox','volChatCard','avatarModal','rateModal','resumeBanner'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.parentNode !== document.body) document.body.appendChild(el);
     });
