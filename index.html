@@ -1804,7 +1804,7 @@
           log.scrollTop = log.scrollHeight;
         } else if (m.type === 'ended') {
           userChatEnded = true;
-          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.reason || '本次陪伴已结束') + '</div>');
+          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.reason || '这次陪伴到这里啦，愿你今晚能睡个好觉。') + '</div>');
           log.scrollTop = log.scrollHeight;
           stopUserChatTimer();
           openRate();
@@ -2251,7 +2251,7 @@
           log.scrollTop = log.scrollHeight;
         } else if (m.type === 'ended') {
           volChatEnded = true;
-          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.reason || '本次陪伴已结束') + '</div>');
+          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.reason || '这次陪伴到这里啦，愿你今晚能睡个好觉。') + '</div>');
           stopVolChatTimer();
         }
       };
