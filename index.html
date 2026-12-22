@@ -2245,6 +2245,7 @@
               </div>
               <span style="display:flex;gap:8px;align-items:center;">
                 ${isAdmin() ? `<button type="button" class="btn rose" style="padding:6px 12px;font-size:12px;" onclick="adminDeleteHole(${h.id})">删除</button>` : ''}
+                <button type="button" class="btn" style="padding:6px 12px;font-size:12px;color:#B05A6E;" onclick="reportHole(${h.id})">举报</button>
                 <button type="button" class="btn drawer-toggle ${isOpen ? 'open' : ''}" id="toggle-${h.id}" onclick="toggleDrawer(${h.id})"><span>${isOpen ? '收起回信' : '查看回信'} (${replies.length})</span><span class="chev">▾</span></button>
               </span>
             </div>
@@ -2255,6 +2256,7 @@
                     <div class="reply-box">
                       <div class="reply-head">${avatarHtml(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''), r.avatar, true)}<span class="hole-nick" style="font-size:13px;">${esc(r.author)}</span>${founderMini(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''))}${volMini(r.vol, r.code)}<span class="hole-time">${esc(r.time)}</span></div>
                       <div class="safe-text">${esc(r.text)}</div>
+                      <button type="button" class="btn" style="padding:2px 10px;font-size:11px;color:#B05A6E;margin-top:4px;" onclick="reportReply(${h.id}, '${esc(r.code || '')}')">举报这条回信</button>
                     </div>
                   `).join('')}
                 </div>
@@ -2269,6 +2271,26 @@
       }).join('');
     }
 
+    function reportHole(id) {
+      const item = holes.find(x => x.id === id);
+      const reason = prompt('举报这张纸条的原因？（如：人身攻击、曝光隐私、广告引流）');
+      if (!reason) return;
+      fetch(API_BASE + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: userCode, peer: item ? (item.nick || '') : '', peerCode: item ? (item.code || '') : '',
+          reason: '树洞纸条：' + reason, evidence: item ? item.text : '' }) })
+        .then(() => alert('已提交举报，管理员会处理。谢谢你守护余温社。'))
+        .catch(() => alert('网络开小差了，再试一次'));
+    }
+    function reportReply(holeId, code) {
+      const item = holes.find(x => x.id === holeId);
+      const reason = prompt('举报这条回信的原因？（如：人身攻击、抬杠指责、广告引流）');
+      if (!reason) return;
+      fetch(API_BASE + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: userCode, peer: '', peerCode: code || '',
+          reason: '树洞回信：' + reason, evidence: item ? item.text : '' }) })
+        .then(() => alert('已提交举报，管理员会处理。谢谢你守护余温社。'))
+        .catch(() => alert('网络开小差了，再试一次'));
+    }
     function toggleDrawer(id) {
       const willOpen = !openDrawerIds.has(id);
       if (willOpen) openDrawerIds.add(id);
