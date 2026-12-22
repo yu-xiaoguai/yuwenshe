@@ -223,8 +223,11 @@
     .tab.active { background: linear-gradient(135deg, #7A9BB8, #93B2CB); border-color: rgba(255,255,255,0.6); color: #fff; box-shadow: 0 8px 20px rgba(122,155,184,0.30), inset 0 1px 0 rgba(255,255,255,0.6); }
 
     .btn {
-      border: 1px solid var(--line); background: #fff; color: var(--ink);
-      border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.75);
+      background: linear-gradient(180deg, rgba(255,255,255,0.82), rgba(244,248,251,0.55));
+      color: #46617A; font-weight: 500;
+      border-radius: 999px; padding: 9px 18px; font-size: 13.5px; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(122,155,184,0.16), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(122,155,184,0.12);
     }
     .btn.primary { background: linear-gradient(135deg, #7A9BB8, #A8C0D6 60%, #E3AEB8); border-color: rgba(255,255,255,0.6); color: #fff; font-weight: 600; box-shadow: 0 8px 20px rgba(122,155,184,0.28), inset 0 1px 0 rgba(255,255,255,0.6); }
     .btn.primary:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -428,45 +431,68 @@
     }
     .err-tip { color: var(--rose-deep); font-size: 12px; margin-top: 8px; min-height: 18px; }
 
-    /* 匹配等待动画：余温呼吸光圈 */
-    .match-anim { position: relative; width: 120px; height: 120px; margin: 18px auto 10px; }
+    /* 匹配等待动画：毛玻璃余温光球，边缘渐隐 */
+    #matchBox {
+      background: linear-gradient(165deg, rgba(255,255,255,0.78), rgba(238,244,249,0.55) 55%, rgba(249,238,242,0.6));
+      backdrop-filter: blur(22px) saturate(165%); -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(255,255,255,0.85);
+      box-shadow: 0 18px 44px rgba(122,155,184,0.16), inset 0 1px 0 rgba(255,255,255,0.95);
+      border-radius: 28px; padding: 30px 20px 26px;
+    }
+    .match-anim { position: relative; width: 168px; height: 168px; margin: 6px auto 14px; }
+    .match-anim .halo {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle, rgba(227,174,184,0.42) 0%, rgba(168,192,214,0.26) 45%, transparent 70%);
+      filter: blur(18px); animation: matchHalo 3.2s ease-in-out infinite;
+    }
     .match-anim .core {
-      position: absolute; left: 50%; top: 50%; width: 54px; height: 54px;
-      transform: translate(-50%,-50%);
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #F6D9DE, #D89AA4 60%, #9A5E69);
-      box-shadow: 0 8px 28px rgba(216,154,164,.55);
-      animation: matchBreath 2.6s ease-in-out infinite;
+      position: absolute; left: 50%; top: 50%; width: 96px; height: 96px;
+      transform: translate(-50%,-50%); border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95), rgba(255,255,255,0.25) 42%, transparent 62%),
+        radial-gradient(circle at 68% 78%, rgba(227,174,184,0.85), transparent 65%),
+        linear-gradient(140deg, rgba(188,210,229,0.9), rgba(232,188,196,0.92));
+      backdrop-filter: blur(10px) saturate(160%); -webkit-backdrop-filter: blur(10px) saturate(160%);
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow: 0 16px 40px rgba(200,150,165,0.35), inset 0 2px 10px rgba(255,255,255,0.9), inset 0 -12px 24px rgba(190,140,155,0.28);
+      -webkit-mask-image: radial-gradient(circle, #000 72%, rgba(0,0,0,0.55) 90%, transparent 100%);
+      mask-image: radial-gradient(circle, #000 72%, rgba(0,0,0,0.55) 90%, transparent 100%);
+      animation: matchBreath 3.2s ease-in-out infinite;
     }
     .match-anim .ring {
-      position: absolute; left: 50%; top: 50%; width: 54px; height: 54px;
-      transform: translate(-50%,-50%);
-      border-radius: 50%;
-      border: 2px solid rgba(216,154,164,.55);
-      animation: matchRipple 2.6s ease-out infinite;
+      position: absolute; left: 50%; top: 50%; width: 96px; height: 96px;
+      transform: translate(-50%,-50%); border-radius: 50%;
+      border: 1.5px solid rgba(214,178,190,0.5);
+      filter: blur(1.5px);
+      animation: matchRipple 3.2s ease-out infinite;
     }
-    .match-anim .ring.r2 { animation-delay: .87s; }
-    .match-anim .ring.r3 { animation-delay: 1.74s; }
+    .match-anim .ring.r2 { animation-delay: 1.07s; border-color: rgba(158,186,212,0.5); }
+    .match-anim .ring.r3 { animation-delay: 2.14s; }
     .match-anim .dot {
-      position: absolute; width: 7px; height: 7px; border-radius: 50%;
-      background: #6B92B3; opacity: .7;
-      animation: matchFloat 3.4s ease-in-out infinite;
+      position: absolute; width: 8px; height: 8px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff, rgba(148,176,201,0.9));
+      filter: blur(0.6px); opacity: .8;
+      animation: matchFloat 3.8s ease-in-out infinite;
     }
-    .match-anim .d1 { left: 12px; top: 30px; }
-    .match-anim .d2 { right: 14px; top: 22px; animation-delay: .8s; background:#D89AA4; }
-    .match-anim .d3 { left: 22px; bottom: 16px; animation-delay: 1.6s; }
-    .match-anim .d4 { right: 20px; bottom: 24px; animation-delay: 2.3s; background:#D89AA4; }
+    .match-anim .d1 { left: 16px; top: 42px; }
+    .match-anim .d2 { right: 18px; top: 30px; animation-delay: .9s; background: radial-gradient(circle at 35% 35%, #fff, rgba(227,174,184,0.95)); }
+    .match-anim .d3 { left: 28px; bottom: 24px; animation-delay: 1.8s; }
+    .match-anim .d4 { right: 26px; bottom: 34px; animation-delay: 2.6s; background: radial-gradient(circle at 35% 35%, #fff, rgba(227,174,184,0.95)); }
     @keyframes matchBreath {
       0%,100% { transform: translate(-50%,-50%) scale(1); }
-      50% { transform: translate(-50%,-50%) scale(1.14); }
+      50% { transform: translate(-50%,-50%) scale(1.09); }
+    }
+    @keyframes matchHalo {
+      0%,100% { transform: scale(1); opacity: .85; }
+      50% { transform: scale(1.12); opacity: 1; }
     }
     @keyframes matchRipple {
-      0% { transform: translate(-50%,-50%) scale(1); opacity: .8; }
-      100% { transform: translate(-50%,-50%) scale(2.15); opacity: 0; }
+      0% { transform: translate(-50%,-50%) scale(1); opacity: .75; }
+      100% { transform: translate(-50%,-50%) scale(1.72); opacity: 0; }
     }
     @keyframes matchFloat {
-      0%,100% { transform: translateY(0); opacity: .45; }
-      50% { transform: translateY(-9px); opacity: .95; }
+      0%,100% { transform: translateY(0); opacity: .5; }
+      50% { transform: translateY(-10px); opacity: .95; }
     }
     .match-dots::after { content: ''; animation: matchDots 1.6s steps(4) infinite; }
     @keyframes matchDots {
@@ -595,11 +621,11 @@
 
       <div class="card" id="matchBox" style="display:none;text-align:center;">
         <div class="match-anim" aria-hidden="true">
-          <span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <span class="halo"></span><span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span>
           <span class="core"></span>
           <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="dot d4"></span>
         </div>
-        <p style="margin:6px 0;font-weight:500;">正在轻轻为你匹配志愿者<span class="match-dots"></span></p>
+        <p style="margin:6px 0;font-weight:600;font-size:16px;letter-spacing:0.02em;color:#33475C;">正在轻轻为你匹配志愿者<span class="match-dots"></span></p>
         <p class="muted" style="margin:0 0 12px;">不催促，也不需要提前想好怎么表达。</p>
         <button type="button" class="btn" onclick="cancelMatch()">取消匹配 / 退出</button>
       </div>
