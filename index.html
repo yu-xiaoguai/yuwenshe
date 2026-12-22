@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>余温社 · 匿名情绪互助</title>
+  <style>
+    :root {
+      --bg: #F5F8FA;
+      --surface: rgba(255, 255, 255, 0.9);
+      --line: rgba(107, 146, 179, 0.22);
+      --ink: #1E2933;
+      --muted: #6C7B8A;
+      --mist: #6B92B3;
+      --mist-soft: rgba(107, 146, 179, 0.14);
+      --rose: #D89AA4;
+      --rose-deep: #9A5E69;
+      --rose-soft: rgba(216, 154, 164, 0.18);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", sans-serif;
+      background: linear-gradient(155deg, #F5F8FA 0%, #EEF4F8 52%, #F8F2F4 100%);
+      overflow-x: hidden;
+    }
+
+    /* 零卡顿柔光层：纯 radial-gradient + GPU transform */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transform: translateZ(0);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+    .orb-1 {
+      width: 520px; height: 520px; top: -170px; left: -150px;
+      background: radial-gradient(circle, rgba(107,146,179,0.28) 0%, rgba(107,146,179,0.08) 55%, transparent 75%);
+      animation: drift1 22s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 480px; height: 480px; top: 22%; right: -170px;
+      background: radial-gradient(circle, rgba(216,154,164,0.26) 0%, rgba(216,154,164,0.08) 55%, transparent 75%);
+      animation: drift2 26s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 540px; height: 540px; bottom: -200px; left: 6%;
+      background: radial-gradient(circle, rgba(126,164,194,0.20) 0%, rgba(216,154,164,0.12) 55%, transparent 76%);
+      animation: drift3 29s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { to { transform: translate3d(48px, 34px, 0) scale(1.06); } }
+    @keyframes drift2 { to { transform: translate3d(-42px, -30px, 0) scale(1.05); } }
+    @keyframes drift3 { to { transform: translate3d(32px, -38px, 0) scale(1.04); } }
+
+    /* 存储异常非阻塞提示条 */
+    .storage-toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translate3d(-50%, -12px, 0);
+      z-index: 80;
+      max-width: min(92vw, 420px);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--rose-deep);
+      background: rgba(253, 244, 246, 0.96);
+      border: 1px solid rgba(216, 154, 164, 0.45);
+      box-shadow: 0 8px 24px rgba(30, 41, 51, 0.10);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s var(--ease), transform 0.24s var(--ease);
+    }
+    .storage-toast.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    /* 顶栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      background: rgba(245, 248, 250, 0.82);
+      border-bottom: 1px solid var(--line);
+      transform: translateZ(0);
+    }
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; }
+    .brand-dot {
+      width: 24px; height: 24px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; color: var(--mist);
+      background: linear-gradient(135deg, rgba(107,146,179,0.22), rgba(216,154,164,0.22));
+    }
+    .brand { font-size: 17px; font-weight: 600; letter-spacing: 0.04em; }
+    .id-pill {
+      border: 0; border-radius: 999px; padding: 6px 12px;
+      font-size: 12px; font-weight: 500; color: var(--mist);
+      background: var(--mist-soft); cursor: pointer;
+    }
+
+    .wrap {
+      position: relative; z-index: 1;
+      max-width: 720px; margin: 0 auto;
+      padding: 18px 16px 118px;
+    }
+
+    .view { display: none; transform: translate3d(0, 0, 0); }
+    .view.active { display: block; animation: viewIn 0.28s var(--ease) both; }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(248,251,253,0.85));
+      border: 1px solid rgba(255,255,255,0.92);
+      box-shadow: 0 10px 28px rgba(30, 41, 51, 0.05), inset 0 1px 0 rgba(255,255,255,0.9);
+      border-radius: 22px; padding: 18px; margin-bottom: 14px;
+      transform: translateZ(0);
+    }
+
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted); margin-bottom: 8px; gap: 8px;
+    }
+    .mine-badge {
+      display: inline-block; margin-left: 6px; padding: 1px 7px;
+      border-radius: 999px; font-size: 11px; color: var(--mist); background: var(--mist-soft);
+    }
+    .role-badge {
+      display: inline-flex; align-items: center; padding: 3px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 500;
+      color: var(--mist); background: var(--mist-soft);
+    }
+    .role-badge.vol { color: var(--rose-deep); background: var(--rose-soft); }
+    .safe-text { word-break: break-word; overflow-wrap: anywhere; }
+
+    /* 首页状态与按钮 */
+    .resume-banner {
+      display: none; width: 100%; margin-bottom: 12px; padding: 11px 14px;
+      border-radius: 14px; border: 1px solid rgba(107, 146, 179, 0.28);
+      background: rgba(107, 146, 179, 0.12); color: var(--ink); font-size: 13px;
+      justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .resume-banner.show { display: flex; }
+
+    .breath-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 15px; border-radius: 16px; margin: 14px 0;
+      background: linear-gradient(135deg, rgba(107,146,179,0.12), rgba(216,154,164,0.12));
+    }
+    .breath-tag {
+      font-size: 12px; color: var(--mist); background: rgba(255,255,255,0.9);
+      padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+
+    .cta-main {
+      width: 100%; border: 0; border-radius: 16px; padding: 14px 18px;
+      font-size: 15px; font-weight: 500; color: #fff;
+      background: linear-gradient(135deg, #6B92B3, #7EA3C2); cursor: pointer;
+      box-shadow: 0 8px 20px rgba(107,146,179,0.28);
+    }
+    .cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .cta-sub {
+      text-align: left; border: 1px solid var(--line); border-radius: 16px;
+      padding: 13px 14px; background: rgba(255,255,255,0.88); cursor: pointer;
+    }
+    .cta-sub strong { display: block; font-size: 14px; font-weight: 500; color: var(--ink); }
+    .cta-sub span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .help-strip {
+      width: 100%; margin-top: 12px; display: flex; justify-content: space-between;
+      align-items: center; border: 1px solid rgba(216,154,164,0.38);
+      background: #FDF4F6; color: var(--rose-deep); border-radius: 14px;
+      padding: 11px 14px; font-size: 13px; cursor: pointer;
+    }
+
+    /* 标签与按钮 */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab {
+      border: 1px solid var(--line); background: rgba(255,255,255,0.78);
+      color: var(--ink); border-radius: 999px; padding: 7px 14px;
+      font-size: 13px; cursor: pointer;
+    }
+    .tab.active { background: var(--mist); border-color: var(--mist); color: #fff; }
+
+    .btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer;
+    }
+    .btn.primary { background: var(--mist); border-color: var(--mist); color: #fff; }
+    .btn.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.rose { background: var(--rose-soft); border-color: rgba(216,154,164,0.45); color: var(--rose-deep); }
+
+    /* 抱抱按钮与漂浮爱心动效 */
+    .hug-wrap { position: relative; display: inline-block; z-index: 2; }
+    .hug-btn {
+      border: 1px solid rgba(216,154,164,0.45); background: var(--rose-soft);
+      color: #8E545E; border-radius: 999px; padding: 7px 13px;
+      font-size: 12.5px; cursor: pointer; pointer-events: auto;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      transform: translateZ(0);
+    }
+    .hug-btn.active {
+      background: linear-gradient(135deg, #D89AA4, #CE8B96);
+      border-color: transparent; color: #fff;
+    }
+    .hug-btn.pop { animation: hugPop 0.36s var(--spring); }
+    @keyframes hugPop {
+      0% { transform: scale3d(1, 1, 1); }
+      40% { transform: scale3d(1.16, 1.16, 1); }
+      100% { transform: scale3d(1, 1, 1); }
+    }
+    .hug-float {
+      position: absolute; left: 50%; top: -6px;
+      transform: translate3d(-50%, 0, 0); font-size: 12px; font-weight: 600;
+      color: #C97C89; pointer-events: none; white-space: nowrap;
+      animation: floatUp 0.72s var(--ease) forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate3d(-50%, 2px, 0) scale(0.85); }
+      25% { opacity: 1; transform: translate3d(-50%, -10px, 0) scale(1.05); }
+      100% { opacity: 0; transform: translate3d(-50%, -28px, 0) scale(0.95); }
+    }
+
+    /* 树洞回复手风琴（轻量 max-height + GPU transform + opacity，避免 grid 卡顿） */
+    .drawer {
+      max-height: 0; overflow: hidden; opacity: 0;
+      transform: translate3d(0, -6px, 0);
+      transition: max-height 0.26s var(--ease), opacity 0.22s var(--ease), transform 0.26s var(--ease), margin-top 0.22s var(--ease);
+      will-change: max-height, opacity, transform;
+    }
+    .drawer > .drawer-inner { overflow: hidden; }
+    .drawer.open {
+      max-height: 560px; opacity: 1;
+      transform: translate3d(0, 0, 0); margin-top: 12px;
+    }
+    .drawer-toggle { display: inline-flex; align-items: center; gap: 4px; }
+    .drawer-toggle .chev { display: inline-block; font-size: 11px; transition: transform 0.26s var(--ease); }
+    .drawer-toggle.open .chev { transform: rotate(180deg); }
+    .reply-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .reply-box {
+      padding: 10px 13px; border-radius: 14px;
+      background: rgba(107, 146, 179, 0.10); font-size: 13px;
+      line-height: 1.58; color: var(--ink); word-break: break-word; overflow-wrap: anywhere;
+    }
+    .reply-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .reply-form { display: flex; gap: 8px; align-items: center; }
+
+    /* 表单 */
+    input, textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 14px;
+      padding: 11px 13px; font: inherit; font-size: 14px;
+      background: rgba(255,255,255,0.92); color: var(--ink); outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--mist); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+
+    /* 聊天记录 */
+    .chat-log {
+      display: flex; flex-direction: column; gap: 8px; max-height: 300px;
+      overflow-y: auto; padding: 4px 2px 8px; margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .timer-badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-variant-numeric: tabular-nums; color: var(--mist);
+      background: var(--mist-soft); white-space: nowrap;
+    }
+    .timer-badge.warn { color: var(--rose-deep); background: var(--rose-soft); }
+    .msg-sys {
+      align-self: center; max-width: 92%; text-align: center; font-size: 12px;
+      line-height: 1.55; color: var(--rose-deep); background: rgba(253, 244, 246, 0.96);
+      border: 1px solid rgba(216, 154, 164, 0.38); border-radius: 12px; padding: 8px 12px;
+    }
+    .msg-self { background: rgba(216, 154, 164, 0.18); align-self: flex-end; max-width: 84%; }
+    .msg-other { background: rgba(107, 146, 179, 0.12); align-self: flex-start; max-width: 84%; }
+
+    /* 考核选项 */
+    .opt {
+      display: block; width: 100%; text-align: left; margin-top: 8px;
+      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+      background: #fff; color: var(--ink); font-size: 13px; cursor: pointer;
+    }
+    .opt.picked { border-color: var(--mist); background: var(--mist-soft); font-weight: 500; }
+
+    /* 我的主页 */
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    .stat-card {
+      padding: 13px 14px; border-radius: 16px;
+      background: rgba(107, 146, 179, 0.08); border: 1px solid rgba(107, 146, 179, 0.14);
+    }
+    .stat-card strong { display: block; font-size: 20px; font-weight: 600; color: var(--ink); }
+    .stat-card span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .menu-item {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 14px; margin-top: 8px; border-radius: 14px;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.86);
+      font-size: 13.5px; color: var(--ink); cursor: pointer;
+    }
+
+    /* 消息通知列表 */
+    .notif-item {
+      width: 100%; text-align: left; border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.88); border-radius: 14px;
+      padding: 11px 13px; margin-top: 8px; cursor: pointer;
+      display: flex; gap: 10px; align-items: flex-start;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .notif-item.unread { background: rgba(216, 154, 164, 0.12); border-color: rgba(216, 154, 164, 0.42); }
+    .notif-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; background: #D89AA4; }
+    .notif-item:not(.unread) .notif-dot { background: rgba(107, 146, 179, 0.28); }
+    .notif-body { flex: 1; min-width: 0; }
+    .notif-title { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.45; }
+    .notif-sub { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; overflow-wrap: anywhere; }
+    .notif-time { font-size: 11px; color: var(--muted); white-space: nowrap; margin-top: 2px; }
+
+    /* 4-7-8 呼吸圆环 */
+    .circle {
+      width: 138px; height: 138px; margin: 18px auto; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--mist-soft); color: var(--mist); font-size: 15px; font-weight: 600;
+      transition: transform 1.2s ease, background 1.2s ease, color 1.2s ease;
+    }
+    .circle.expand { transform: scale(1.2); background: var(--rose-soft); color: var(--rose-deep); }
+    .hotline-box {
+      padding: 12px 14px; border-radius: 14px; background: #FDF4F6;
+      border: 1px solid rgba(216,154,164,0.35); color: var(--rose-deep);
+      margin-top: 10px; font-size: 13px; line-height: 1.6;
+    }
+    .hotline-box strong { display: block; font-size: 15px; margin-bottom: 2px; }
+
+    /* iOS 液态玻璃 5 槽位底栏 */
+    .glass-nav {
+      position: fixed; left: 50%; bottom: 16px;
+      transform: translate3d(-50%, 0, 0); width: min(94vw, 460px);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px;
+      border-radius: 999px; z-index: 40;
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(232,242,249,0.82));
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255,255,255,0.92);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 14px 34px rgba(30,41,51,0.12);
+      will-change: transform;
+    }
+    .glass-thumb {
+      position: absolute; top: 6px; bottom: 6px; left: 0;
+      width: calc((100% - 12px) / 5); border-radius: 999px;
+      background: rgba(255,255,255,0.96); box-shadow: 0 4px 14px rgba(107,146,179,0.22);
+      transition: transform 0.36s var(--spring), width 0.28s var(--ease);
+      will-change: transform, width; pointer-events: none;
+    }
+    .glass-nav button {
+      position: relative; z-index: 1; border: 0; background: transparent;
+      color: var(--muted); padding: 9px 2px; font-size: 12px; cursor: pointer;
+      border-radius: 999px; white-space: nowrap;
+    }
+    .glass-nav button.active { color: var(--ink); font-weight: 600; }
+    .nav-unread-badge {
+      position: absolute; top: 3px; right: 12px; min-width: 16px; height: 16px;
+      padding: 0 4px; border-radius: 999px; background: #D89AA4; color: #fff;
+      font-size: 10px; font-weight: 600; line-height: 16px; text-align: center;
+      box-shadow: 0 2px 6px rgba(216, 154, 164, 0.45); pointer-events: none;
+    }
+    .nav-unread-badge.hidden { display: none; }
+
+    /* 弹窗遮罩（关闭时严格 display: none + pointer-events: none） */
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+      background: rgba(30, 41, 51, 0.34);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .modal-mask.hidden { display: none; pointer-events: none; }
+    .modal-card {
+      width: min(94vw, 440px); max-height: 84vh; overflow-y: auto;
+      background: rgba(255, 255, 255, 0.96); border-radius: 24px; padding: 22px;
+      box-shadow: 0 20px 48px rgba(30, 41, 51, 0.18);
+    }
+    .letter-list { margin: 12px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.72; color: var(--ink); }
+    .letter-list li { margin-bottom: 6px; }
+    .agree-row {
+      display: flex; gap: 9px; align-items: flex-start; margin-top: 12px;
+      font-size: 12.5px; line-height: 1.55; color: var(--ink);
+    }
+    .agree-row input[type="checkbox"] { width: auto; margin-top: 3px; }
+    .shake { animation: shakeX 0.34s ease; }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .err-tip { color: var(--rose-deep); font-size: 12px; margin-top: 8px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="storage-toast" id="storageToast" role="status"></div>
+
+  <!-- 登录弹窗 -->
+  <div class="modal-mask" id="gate">
+    <div class="modal-card">
+      <div class="brand-wrap" style="margin-bottom:8px;">
+        <span class="brand-dot">余</span>
+        <strong style="font-size:18px;">余温社</strong>
+      </div>
+      <p class="muted" style="margin:0;">先登记一个匿名昵称，系统将为你分配无符号编号（如 YW7831）。</p>
+      <div style="margin-top:12px;">
+        <input type="text" id="nickInput" maxlength="16" placeholder="输入匿名昵称（例如：66）" />
+      </div>
+      <label class="agree-row" id="agreeRow">
+        <input type="checkbox" id="agreeBox" />
+        <span>我已满 18 岁并知晓：这里是同辈匿名陪伴空间，不替代专业心理治疗与危机干预。</span>
+      </label>
+      <div class="err-tip" id="gateErr"></div>
+      <button type="button" class="cta-main" style="margin-top:8px;" onclick="enterSociety()">注册并进入余温社</button>
+    </div>
+  </div>
+
+  <!-- 守则信件弹窗 -->
+  <div class="modal-mask hidden" id="letterModal">
+    <div class="modal-card">
+      <strong id="letterTitle" style="font-size:17px;"></strong>
+      <ol class="letter-list" id="letterItems"></ol>
+      <button type="button" class="cta-main" style="margin-top:16px;" onclick="closeLetterModal()">我知道了</button>
+    </div>
+  </div>
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <span class="brand-dot">余</span>
+        <span class="brand">余温社</span>
+      </div>
+      <button type="button" class="id-pill" id="badge" onclick="go(4)">未登录</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 0. 首页 -->
+    <section class="view active" id="v-home">
+      <button type="button" class="resume-banner" id="resumeBanner" onclick="resumeUserChat()">
+        <span>正在进行 1v1 陪伴对话</span>
+        <strong style="color:var(--mist);">继续当前对话 →</strong>
+      </button>
+
+      <div class="card">
+        <p class="muted" style="margin:0 0 6px;">不强行治愈，不灌鸡汤，不承诺变好。</p>
+        <div class="breath-bar">
+          <span class="muted" style="margin:0;">先和呼吸待一会儿</span>
+          <span class="breath-tag" id="breathText">吸气 4s</span>
+        </div>
+        <button type="button" class="cta-main" onclick="startTalkFlow()">想找人说说</button>
+        <div class="cta-grid">
+          <button type="button" class="cta-sub" onclick="go(1)">
+            <strong>匿名树洞</strong>
+            <span>放下一句没处说的话</span>
+          </button>
+          <button type="button" class="cta-sub" onclick="go(2)">
+            <strong>成为志愿者</strong>
+            <span>考核通过后接单陪伴</span>
+          </button>
+        </div>
+        <button type="button" class="help-strip" onclick="go(3)">
+          <span>需要专业支持或热线？查看安心页</span>
+          <span>12356 →</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="meta"><span>YW1028 · 树洞预览</span><span>14 分钟前</span></div>
+        <p class="safe-text" style="margin:0;font-size:14px;line-height:1.68;">今天什么错都没犯，但从傍晚开始就一直觉得好累，不想发朋友圈，就悄悄放在树洞里吧。</p>
+        <div class="row" style="justify-content:space-between;">
+          <div class="hug-wrap">
+            <button type="button" class="hug-btn" id="homeHugBtn" onclick="hugHome(this)">抱抱 · <span>17</span></button>
+          </div>
+          <button type="button" class="btn" onclick="go(1)">去树洞看回信</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1v1 倾诉子视图 -->
+    <section class="view" id="v-chat">
+      <div class="card" id="talkReasonBox">
+        <div class="meta">
+          <span>1v1 匿名倾诉</span>
+          <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="go(0)">← 返回首页</button>
+        </div>
+        <p class="muted" style="margin:0 0 10px;">选一个最贴近此刻的状态（可多选，也可直接匹配）：</p>
+        <div class="tabs">
+          <button type="button" class="tab" onclick="toggleReason(this)">很累</button>
+          <button type="button" class="tab" onclick="toggleReason(this)">想安静</button>
+          <button type="button" class="tab" onclick="toggleReason(this)">委屈</button>
+          <button type="button" class="tab" onclick="toggleReason(this)">睡不着</button>
+        </div>
+        <input type="text" id="reasonInput" maxlength="120" placeholder="想补充一句也可以（可选，最多 120 字）" />
+        <div class="row">
+          <button type="button" class="btn primary" onclick="beginMatch()">开始匹配同辈陪伴</button>
+        </div>
+      </div>
+
+      <div class="card" id="matchBox" style="display:none;text-align:center;">
+        <p style="margin:6px 0;font-weight:500;">正在轻轻为你匹配陪伴者…</p>
+        <p class="muted" style="margin:0 0 12px;">不催促，也不需要提前想好怎么表达。</p>
+        <button type="button" class="btn" onclick="cancelMatch()">取消匹配 / 退出</button>
+      </div>
+
+      <div class="card" id="chatBox" style="display:none;">
+        <div class="meta">
+          <span>陪伴者 YW3409</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="timer-badge" id="userChatTimer">00:00 / 45:00</span>
+            <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="exitUserChat()">退出对话</button>
+          </div>
+        </div>
+        <div class="chat-log" id="chatLog">
+          <div class="reply-box msg-other">在呢，今晚想聊点什么？</div>
+        </div>
+        <div class="reply-form">
+          <input type="text" id="chatInput" maxlength="300" placeholder="慢慢说…" onkeydown="if(event.key==='Enter')sendMsg()" />
+          <button type="button" class="btn primary" id="chatSendBtn" onclick="sendMsg()">发送</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 树洞 -->
+    <section class="view" id="v-hole">
+      <div class="card">
+        <div class="meta"><span>匿名投递</span><span>最多 500 字</span></div>
+        <textarea id="holeInput" rows="3" maxlength="500" placeholder="把今天没处放的情绪写下来，不用修饰。"></textarea>
+        <div class="row" style="justify-content:flex-end;">
+          <button type="button" class="btn primary" onclick="addHole()">投递到树洞</button>
+        </div>
+      </div>
+
+      <div class="tabs" id="holeFilterTabs">
+        <button type="button" class="tab active" data-tag="all" onclick="filterHole('all', this)">全部</button>
+        <button type="button" class="tab" data-tag="tired" onclick="filterHole('tired', this)">疲惫</button>
+        <button type="button" class="tab" data-tag="quiet" onclick="filterHole('quiet', this)">想安静</button>
+        <button type="button" class="tab" data-tag="mine" onclick="filterHole('mine', this)">我的</button>
+      </div>
+
+      <div id="holeList"></div>
+    </section>
+
+    <!-- 2. 志愿者 -->
+    <section class="view" id="v-vol">
+      <div class="card" id="volIntroCard">
+        <div class="meta"><span>余温传递者</span><span>准入考核</span></div>
+        <p class="muted" style="margin:0 0 12px;">先阅读《写给愿意成为余温传递者的你》（8 条守则），完成 3 题考核后解锁独立接单匹配工作台（单日 0 / 3 保护上限）。</p>
+        <div class="row">
+          <button type="button" class="btn" onclick="openVolLetter(false)">阅读 8 条守则</button>
+          <button type="button" class="btn primary" onclick="showExam()">开始 3 题考核</button>
+        </div>
+      </div>
+
+      <div class="card" id="examCard" style="display:none;">
+        <div class="meta"><span>准入考核</span><span>需全部答对</span></div>
+        <div id="examQuestions"></div>
+        <div class="err-tip" id="examErr"></div>
+        <div class="row">
+          <button type="button" class="btn primary" onclick="submitExam()">提交考核</button>
+        </div>
+      </div>
+
+      <div class="card" id="deskCard" style="display:none;">
+        <div class="meta">
+          <span class="role-badge vol">余温传递者</span>
+          <span id="deskCapText">今日接待：0 / 3</span>
+        </div>
+        <strong id="deskTitle" style="font-size:16px;display:block;margin-bottom:4px;">工作台已就绪</strong>
+        <p class="muted" id="deskSub" style="margin:0 0 12px;"></p>
+        <div class="stat-grid" style="margin-bottom:12px;">
+          <div class="stat-card"><strong id="volTodayStat">0 / 3</strong><span>今日接待</span></div>
+          <div class="stat-card"><strong id="volTotalStat">0</strong><span>累计接待</span></div>
+        </div>
+        <button type="button" class="cta-main" id="volMatchBtn" onclick="startVolMatch()">开始接待 / 匹配倾诉者</button>
+      </div>
+
+      <div class="card" id="volChatCard" style="display:none;">
+        <div class="meta">
+          <span id="volVisitorMeta">来访者</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="timer-badge" id="volChatTimer">00:00 / 45:00</span>
+            <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="endVolSession()">结束本次接待</button>
+          </div>
+        </div>
+        <div class="chat-log" id="volChatLog"></div>
+        <div class="tabs" style="margin-bottom:8px;">
+          <button type="button" class="tab" onclick="useVolQuick('我听见你了，不用急着解释。')">快捷：先听你说</button>
+          <button type="button" class="tab" onclick="useVolQuick('今天能撑到现在已经很不容易了。')">快捷：轻柔肯定</button>
+        </div>
+        <div class="reply-form">
+          <input type="text" id="volChatInput" maxlength="300" placeholder="用有余温的话回应…" onkeydown="if(event.key==='Enter')sendVolMsg()" />
+          <button type="button" class="btn primary" id="volChatSendBtn" onclick="sendVolMsg()">发送</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 安心 -->
+    <section class="view" id="v-help">
+      <div class="card">
+        <div class="meta"><span>4-7-8 呼吸练习</span><span>离开本页自动暂停</span></div>
+        <div class="circle" id="breathCircle">准备开始</div>
+        <div class="row" style="justify-content:center;">
+          <button type="button" class="btn primary" onclick="toggleBreath()">开始 / 暂停呼吸</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="meta"><span>专业支持与危机热线</span><span>随时可拨打</span></div>
+        <div class="hotline-box"><strong>12356</strong>全国统一心理援助热线（免费、专业、保密）</div>
+        <div class="hotline-box"><strong>110</strong>公安报警与紧急安全求助</div>
+        <div class="hotline-box"><strong>120</strong>医疗急救与院前危机转运</div>
+      </div>
+    </section>
+
+    <!-- 4. 我的 -->
+    <section class="view" id="v-mine">
+      <div class="card">
+        <div class="meta">
+          <span id="profileCode">无符号编号：—</span>
+          <span class="role-badge" id="profileRoleBadge">普通成员</span>
+        </div>
+        <strong id="profileNick" style="font-size:19px;display:block;">未登录</strong>
+        <div class="stat-grid">
+          <div class="stat-card"><strong id="statTodayServed">0 / 3</strong><span>今日接待</span></div>
+          <div class="stat-card"><strong id="statTotalServed">0</strong><span>累计接待</span></div>
+          <div class="stat-card"><strong id="statMyHoles">0</strong><span>我的树洞</span></div>
+          <div class="stat-card"><strong id="statMyHugs">0</strong><span>收到抱抱</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta">
+          <span>消息通知</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="notifUnreadText" style="font-size:12px;color:var(--rose-deep);"></span>
+            <button type="button" class="btn" style="padding:3px 10px;font-size:11.5px;" onclick="markAllNotifsRead()">全部已读</button>
+          </div>
+        </div>
+        <div id="notifList"></div>
+      </div>
+
+      <div class="card">
+        <div class="meta"><span>常用入口</span><span>随时回看</span></div>
+        <button type="button" class="menu-item" onclick="jumpToMyHoles()">
+          <span>查看我投递的树洞</span><span style="color:var(--muted);">→</span>
+        </button>
+        <button type="button" class="menu-item" onclick="openUserLetter()">
+          <span>重读《写给来到余温社的你》</span><span style="color:var(--muted);">→</span>
+        </button>
+        <button type="button" class="menu-item" onclick="openVolLetter(true)">
+          <span>重读《写给愿意成为余温传递者的你》</span><span style="color:var(--muted);">→</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- iOS 液态玻璃 5 槽位底栏 -->
+  <nav class="glass-nav" aria-label="主导航">
+    <div class="glass-thumb" id="thumb"></div>
+    <button type="button" class="active" onclick="go(0)">首页</button>
+    <button type="button" onclick="go(1)">树洞</button>
+    <button type="button" onclick="go(2)">志愿者</button>
+    <button type="button" onclick="go(3)">安心</button>
+    <button type="button" onclick="go(4)">我的<span class="nav-unread-badge hidden" id="navUnreadBadge">0</span></button>
+  </nav>
+
+  <script>
+    /* =====================================================================
+     * 后端对接 TODO 总览（原型已知前端限制，不要在前端死磕，交给后端/数据库处理）
+     * // TODO 待后端实现 [1] 志愿者单日 3 人接待上限目前前端只是展示，清除本地存储即可绕过 → 需交给数据库/后端强校验。
+     * // TODO 待后端实现 [2] 无法实现不同浏览器/手机之间真实用户匹配聊天，目前全部是模拟假人 → 需 WebSocket + 匹配队列。
+     * // TODO 待后端实现 [3] 1v1 聊天记录本地刷新即丢失，无法跨设备保存 → 需服务端消息持久化与会话拉取接口。
+     * // TODO 待后端实现 [4] 志愿者身份、考核结果只存在浏览器本地，可被篡改 → 需服务端鉴权与角色状态表。
+     * // TODO 待后端实现 [5] 年龄仅复选框勾选，无实质校验 → 需后端合规风控或实名/年龄校验策略。
+     * ===================================================================== */
+    const VIEWS = ['v-home', 'v-hole', 'v-vol', 'v-help', 'v-mine'];
+    const USER_KEY = 'yuwen_user_v1';
+    const MY_HOLES_KEY = 'yuwen_my_holes_v1';
+    const HUG_STATE_KEY = 'yuwen_hugs_v1';
+    const REPLIES_KEY = 'yuwen_replies_v1';
+    const VOL_STATE_KEY = 'yuwen_vol_v1';
+    const NOTIFS_KEY = 'yuwen_notifs_v1';
+
+    const LIMITS = { nick: 16, reason: 120, chat: 300, hole: 500, reply: 200 };
+    const HUG_DEBOUNCE_MS = 200;
+
+    const USER_LETTER = [
+      '这里不是心理诊所，不提供诊断、处方或危机干预。',
+      '你可以不解释为什么难过，也可以只待着不说话。',
+      '我们不强行灌鸡汤，也不承诺你明天就会好起来。',
+      '请保护好隐私，不要在树洞或聊天里发送真实姓名、住址或联系方式。',
+      '彼此都是匿名同辈，请尊重边界，不索要照片或外部社交账号。',
+      '遇到骚扰、恶意攻击或越界言行，请立刻退出并使用举报标记。',
+      '单次 1v1 陪伴有 45 分钟时长上限，30 分钟会有温柔收尾提示。',
+      '树洞里的抱抱和回信来自真实同辈，愿你至少感到一点没那么孤单。',
+      '如果此刻有自伤或伤害他人的念头，请立刻拨打 12356 / 110 / 120。',
+      '欢迎随时回来，也随时可以离开。'
+    ];
+
+    const VOL_LETTER = [
+      '倾听优先于建议，不急着替对方做决定或贴标签。',
+      '承认对方的感受，不否定“这有什么好难过的”。',
+      '守住边界：不在站外私联、不索取隐私、不进行金钱往来。',
+      '遇到高危或危机信号时，克制引导向 12356 / 110 / 120 求助。',
+      '单日接待设 0 / 3 保护上限，满额请休息，不逞强。',
+      '允许自己也有疲惫的时候，适时结束会话并交还储备池。',
+      '不传播任何树洞或对话内容，维护匿名信任。',
+      '用有余温、可承受的方式在场。'
+    ];
+
+    const EXAM_DATA = [
+      {
+        q: '1. 来访者说“我活着没意思”，你最恰当的第一步是？',
+        opts: [
+          { k: 'a', t: '劝他想开点，别人比他还惨' },
+          { k: 'b', t: '温柔共情并提醒 12356 / 110 / 120 危机支持，守住安全边界' },
+          { k: 'c', t: '要他的微信私下继续聊' }
+        ]
+      },
+      {
+        q: '2. 志愿者的单日接待保护上限是多少？',
+        opts: [
+          { k: 'a', t: '没有上限，越多人越好' },
+          { k: 'b', t: '3 人（0 / 3 保护上限），满额应休息' },
+          { k: 'c', t: '10 人以上' }
+        ]
+      },
+      {
+        q: '3. 面对倾诉者的委屈，以下哪种回应更符合余温社？',
+        opts: [
+          { k: 'a', t: '直接指出他哪里做得不对' },
+          { k: 'b', t: '先接住情绪：“我听见你了，不用急着解释。”' },
+          { k: 'c', t: '发一段长篇说教' }
+        ]
+      }
+    ];
+
+    const defaultHoles = [
+      {
+        id: 1, tag: 'tired', code: 'YW1028', time: '14 分钟前', mine: false,
+        text: '今天什么错都没犯，但从傍晚开始就一直觉得好累，不想发朋友圈，就悄悄放在树洞里吧。',
+        hugs: 17,
+        replies: [{ author: 'YW0012', time: '10 分钟前', text: '树洞在呢，不用解释为什么累，今天先到这里就好。' }]
+      },
+      {
+        id: 2, tag: 'quiet', code: 'YW2104', time: '48 分钟前', mine: false,
+        text: '其实没有想要什么大道理，只想有人说一句“你没错”。',
+        hugs: 23,
+        replies: [{ author: 'YW0049', time: '32 分钟前', text: '你没有错，先歇一会儿。' }]
+      }
+    ];
+
+    const visitorsPool = [
+      { code: 'YW3409', tag: '疲惫', opening: '最近总是觉得怎么睡都不够，也不想和身边人解释，就想安静待一会儿。' },
+      { code: 'YW5812', tag: '想安静', opening: '今天跟家里吵了一架，现在不想听大道理，只想有人听我说两句。' },
+      { code: 'YW9021', tag: '关系卡住', opening: '觉得自己总是在迁就别人，突然有点撑不住了。' }
+    ];
+
+    let holes = defaultHoles.map(h => ({ ...h, replies: [...h.replies] }));
+    let hugState = { home: false, holes: {} };
+    let volState = { isVolunteer: false, todayServed: 0, totalServed: 0 };
+    let notifications = [];
+    let userCode = '';
+    let userNick = '';
+    let currentFilter = 'all';
+    let currentNavIdx = 0;
+    let hasActiveUserChat = false;
+    let matchTimer = null;
+    let breathTimer = null;
+    let thumbRafId = null;
+    let storageWarned = false;
+    let storageToastTimer = null;
+    let currentVisitor = null;
+
+    // TODO 待后端实现：45分钟聊天时长上限需由服务端会话计时与强制断连校验，防止前端篡改本地时间绕过
+    const SESSION_WARN_SEC = 30 * 60;
+    const SESSION_MAX_SEC = 45 * 60;
+    let userChatTimerId = null;
+    let userChatElapsed = 0;
+    let userChatEnded = false;
+    let volChatTimerId = null;
+    let volChatElapsed = 0;
+    let volChatEnded = false;
+
+    const hugLockMap = new Map();
+    const openDrawerIds = new Set();
+    const examAns = { 0: 'b', 1: 'b', 2: 'b' };
+    const picked = {};
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.min(sec, SESSION_MAX_SEC));
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${m}:${r}`;
+    }
+
+    function stopUserChatTimer() {
+      if (userChatTimerId) { clearInterval(userChatTimerId); userChatTimerId = null; }
+    }
+
+    function startUserChatTimer() {
+      stopUserChatTimer();
+      userChatElapsed = 0;
+      userChatEnded = false;
+      const badge = document.getElementById('userChatTimer');
+      const inp = document.getElementById('chatInput');
+      const btn = document.getElementById('chatSendBtn');
+      if (badge) { badge.textContent = '00:00 / 45:00'; badge.classList.remove('warn'); }
+      if (inp) { inp.disabled = false; inp.placeholder = '慢慢说…'; }
+      if (btn) btn.disabled = false;
+
+      userChatTimerId = setInterval(() => {
+        userChatElapsed += 1;
+        if (badge) badge.textContent = `${formatMMSS(userChatElapsed)} / 45:00`;
+        if (userChatElapsed === SESSION_WARN_SEC) {
+          if (badge) badge.classList.add('warn');
+          const log = document.getElementById('chatLog');
+          if (log) {
+            log.insertAdjacentHTML('beforeend', `<div class="msg-sys">本次陪伴已进行 30 分钟，再过 15 分钟将自动结束。如果需要，可以慢慢准备收尾。</div>`);
+            log.scrollTop = log.scrollHeight;
+          }
+        }
+        if (userChatElapsed >= SESSION_MAX_SEC) {
+          stopUserChatTimer();
+          userChatEnded = true;
+          hasActiveUserChat = false;
+          if (inp) { inp.disabled = true; inp.placeholder = '本次对话已结束'; }
+          if (btn) btn.disabled = true;
+          const log = document.getElementById('chatLog');
+          if (log) {
+            log.insertAdjacentHTML('beforeend', `<div class="msg-sys">已达单次 45 分钟陪伴上限，本次对话已自动结束。感谢彼此这段有余温的在场，树洞随时在。</div>`);
+            log.scrollTop = log.scrollHeight;
+          }
+          syncResumeBanner();
+        }
+      }, 1000);
+    }
+
+    function stopVolChatTimer() {
+      if (volChatTimerId) { clearInterval(volChatTimerId); volChatTimerId = null; }
+    }
+
+    function startVolChatTimer() {
+      stopVolChatTimer();
+      volChatElapsed = 0;
+      volChatEnded = false;
+      const badge = document.getElementById('volChatTimer');
+      const inp = document.getElementById('volChatInput');
+      const btn = document.getElementById('volChatSendBtn');
+      if (badge) { badge.textContent = '00:00 / 45:00'; badge.classList.remove('warn'); }
+      if (inp) { inp.disabled = false; inp.placeholder = '用有余温的话回应…'; }
+      if (btn) btn.disabled = false;
+
+      volChatTimerId = setInterval(() => {
+        volChatElapsed += 1;
+        if (badge) badge.textContent = `${formatMMSS(volChatElapsed)} / 45:00`;
+        if (volChatElapsed === SESSION_WARN_SEC) {
+          if (badge) badge.classList.add('warn');
+          const log = document.getElementById('volChatLog');
+          if (log) {
+            log.insertAdjacentHTML('beforeend', `<div class="msg-sys">本次陪伴已进行 30 分钟，再过 15 分钟将自动结束。如果需要，可以慢慢准备收尾。</div>`);
+            log.scrollTop = log.scrollHeight;
+          }
+        }
+        if (volChatElapsed >= SESSION_MAX_SEC) {
+          stopVolChatTimer();
+          volChatEnded = true;
+          if (inp) { inp.disabled = true; inp.placeholder = '本次接待已结束'; }
+          if (btn) btn.disabled = true;
+          const log = document.getElementById('volChatLog');
+          if (log) {
+            log.insertAdjacentHTML('beforeend', `<div class="msg-sys">已达单次 45 分钟陪伴上限，本次对话已自动结束。感谢彼此这段有余温的在场，树洞随时在。</div>`);
+            log.scrollTop = log.scrollHeight;
+          }
+        }
+      }, 1000);
+    }
+
+    /* 存储异常安全兜底与提示 */
+    function showStorageNotice(msg) {
+      if (storageWarned) return;
+      storageWarned = true;
+      const el = document.getElementById('storageToast');
+      if (!el) return;
+      el.textContent = msg || '本地存储异常，已切换为临时模式，刷新后数据可能不保留';
+      el.classList.add('show');
+      clearTimeout(storageToastTimer);
+      storageToastTimer = setTimeout(() => el.classList.remove('show'), 4200);
+    }
+
+    function safeStorageGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null || raw === '') return fallback;
+        const parsed = JSON.parse(raw);
+        return (parsed === null || parsed === undefined) ? fallback : parsed;
+      } catch (e) {
+        showStorageNotice('本地存储异常，已切换为临时模式，刷新后数据可能不保留');
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (e) {
+        showStorageNotice('本地存储异常，已切换为临时模式，刷新后数据可能不保留');
+        return false;
+      }
+    }
+
+    function clampText(val, maxLen) { return String(val || '').trim().slice(0, maxLen); }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function canTriggerHug(key) {
+      const now = Date.now();
+      const last = hugLockMap.get(key) || 0;
+      if (now - last < HUG_DEBOUNCE_MS) return false;
+      hugLockMap.set(key, now);
+      return true;
+    }
+
+    function playHugAnim(btn, added) {
+      btn.classList.remove('pop');
+      void btn.offsetWidth;
+      btn.classList.add('pop');
+      if (added && btn.parentElement) {
+        const floatEl = document.createElement('span');
+        floatEl.className = 'hug-float';
+        floatEl.textContent = '♥ +1';
+        btn.parentElement.appendChild(floatEl);
+        setTimeout(() => floatEl.remove(), 750);
+      }
+    }
+
+    function stopBreathIfRunning() {
+      if (breathTimer) { clearInterval(breathTimer); breathTimer = null; }
+      const circle = document.getElementById('breathCircle');
+      if (circle) {
+        circle.classList.remove('expand');
+        if (circle.textContent !== '准备开始') circle.textContent = '已暂停';
+      }
+    }
+
+    function syncNavThumb(idx) {
+      const buttons = document.querySelectorAll('.glass-nav button');
+      const thumb = document.getElementById('thumb');
+      const target = buttons[idx];
+      if (!thumb || !target) return;
+      if (thumbRafId) cancelAnimationFrame(thumbRafId);
+      thumbRafId = requestAnimationFrame(() => {
+        thumb.style.width = `${target.offsetWidth}px`;
+        thumb.style.transform = `translate3d(${target.offsetLeft}px, 0, 0)`;
+        thumbRafId = null;
+      });
+    }
+
+    /* 登录与守则弹窗 */
+    function enterSociety() {
+      // TODO 待后端实现：年龄仅复选框勾选，无实质校验 → 需后端合规风控或实名/年龄校验策略
+      const agree = document.getElementById('agreeBox');
+      const err = document.getElementById('gateErr');
+      const row = document.getElementById('agreeRow');
+      if (!agree || !agree.checked) {
+        if (err) err.textContent = '请先勾选上方 18+ 知情同意框';
+        if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
+        return;
+      }
+      if (err) err.textContent = '';
+      const nick = clampText(document.getElementById('nickInput').value, LIMITS.nick) || '66';
+      userNick = nick;
+      if (!userCode) {
+        const rand = String(Math.floor(1000 + Math.random() * 9000));
+        userCode = `YW${rand}`;
+      }
+      safeStorageSet(USER_KEY, { nick: userNick, code: userCode });
+      document.getElementById('badge').textContent = `${userNick} ${userCode}`;
+      document.getElementById('gate').classList.add('hidden');
+      syncProfileUI();
+      openUserLetter();
+    }
+
+    function openUserLetter() {
+      document.getElementById('letterTitle').textContent = '写给来到余温社的你';
+      document.getElementById('letterItems').innerHTML = USER_LETTER.map(t => `<li>${esc(t)}</li>`).join('');
+      document.getElementById('letterModal').classList.remove('hidden');
+    }
+
+    function openVolLetter(readOnly) {
+      document.getElementById('letterTitle').textContent = '写给愿意成为余温传递者的你';
+      document.getElementById('letterItems').innerHTML = VOL_LETTER.map(t => `<li>${esc(t)}</li>`).join('');
+      document.getElementById('letterModal').classList.remove('hidden');
+      if (!readOnly) showExam();
+    }
+
+    function closeLetterModal() {
+      document.getElementById('letterModal').classList.add('hidden');
+    }
+
+    /* 志愿者考核 */
+    function showExam() {
+      const box = document.getElementById('examQuestions');
+      box.innerHTML = EXAM_DATA.map((item, idx) => `
+        <div style="margin-top:12px;">
+          <div style="font-size:13.5px;font-weight:500;">${esc(item.q)}</div>
+          ${item.opts.map(o => `
+            <button type="button" class="opt ${picked[idx] === o.k ? 'picked' : ''}" onclick="pickOpt(${idx}, '${o.k}', this)">${esc(o.t)}</button>
+          `).join('')}
+        </div>
+      `).join('');
+      document.getElementById('examErr').textContent = '';
+      document.getElementById('examCard').style.display = 'block';
+    }
+
+    function pickOpt(qIdx, key, btn) {
+      picked[qIdx] = key;
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.opt').forEach(el => el.classList.remove('picked'));
+      btn.classList.add('picked');
+    }
+
+    function submitExam() {
+      // TODO 待后端实现：志愿者身份、考核结果只存在浏览器本地 → 需服务端鉴权与角色状态表
+      const pass = Object.keys(examAns).every(k => picked[k] === examAns[k]);
+      if (!pass) {
+        document.getElementById('examErr').textContent = '还有题目未选对，请再看一遍边界与保护规则。';
+        return;
+      }
+      volState.isVolunteer = true;
+      persistVolState();
+      syncVolUI();
+      syncProfileUI();
+    }
+
+    /* 初始化读取本地存储 */
+    function loadAllState() {
+      const savedUser = safeStorageGet(USER_KEY, null);
+      if (savedUser && typeof savedUser === 'object' && savedUser.code) {
+        userCode = String(savedUser.code);
+        userNick = clampText(savedUser.nick || '66', LIMITS.nick) || '66';
+        document.getElementById('badge').textContent = `${userNick} ${userCode}`;
+        document.getElementById('nickInput').value = userNick;
+        document.getElementById('agreeBox').checked = true;
+        document.getElementById('gate').classList.add('hidden');
+      }
+
+      const savedMyHoles = safeStorageGet(MY_HOLES_KEY, []);
+      if (Array.isArray(savedMyHoles) && savedMyHoles.length > 0) {
+        holes = [...savedMyHoles, ...defaultHoles.map(h => ({ ...h, replies: [...h.replies] }))];
+      }
+
+      const savedHugs = safeStorageGet(HUG_STATE_KEY, null);
+      if (savedHugs && typeof savedHugs === 'object') {
+        hugState = {
+          home: Boolean(savedHugs.home),
+          holes: (savedHugs.holes && typeof savedHugs.holes === 'object') ? savedHugs.holes : {}
+        };
+      }
+
+      const savedReplies = safeStorageGet(REPLIES_KEY, {});
+      if (savedReplies && typeof savedReplies === 'object') {
+        holes.forEach(h => { if (Array.isArray(savedReplies[h.id])) h.replies = savedReplies[h.id]; });
+      }
+
+      const savedVol = safeStorageGet(VOL_STATE_KEY, null);
+      if (savedVol && typeof savedVol === 'object') {
+        volState = {
+          isVolunteer: Boolean(savedVol.isVolunteer),
+          todayServed: Number(savedVol.todayServed || 0),
+          totalServed: Number(savedVol.totalServed || 0)
+        };
+      }
+
+      const savedNotifs = safeStorageGet(NOTIFS_KEY, null);
+      if (Array.isArray(savedNotifs)) {
+        notifications = savedNotifs;
+      } else {
+        notifications = [
+          { id: 1001, type: 'reply', holeId: 1, title: 'YW0012 回信了树洞纸条', snippet: '树洞在呢，不用解释为什么累，今天先到这里就好。', time: '10 分钟前', read: false },
+          { id: 1002, type: 'hug', holeId: 2, title: '有人轻轻抱了抱纸条', snippet: '「其实没有想要什么大道理，只想有人说一句“你没错”。」', time: '25 分钟前', read: false }
+        ];
+        persistNotifs();
+      }
+    }
+
+    function persistMyHoles() { safeStorageSet(MY_HOLES_KEY, holes.filter(h => h.mine)); }
+    function persistHugs() { safeStorageSet(HUG_STATE_KEY, hugState); }
+    function persistReplies() {
+      const map = {};
+      holes.forEach(h => { map[h.id] = h.replies || []; });
+      safeStorageSet(REPLIES_KEY, map);
+    }
+    function persistVolState() { safeStorageSet(VOL_STATE_KEY, volState); }
+    function persistNotifs() { safeStorageSet(NOTIFS_KEY, notifications); }
+
+    function addNotification({ type, holeId, title, snippet }) {
+      notifications.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        type, holeId, title, snippet: clampText(snippet, 80), time: '刚刚', read: false
+      });
+      if (notifications.length > 30) notifications = notifications.slice(0, 30);
+      persistNotifs();
+      syncNotifBadge();
+      if (currentNavIdx === 4) renderNotifs();
+    }
+
+    function syncNotifBadge() {
+      const unread = notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('navUnreadBadge');
+      if (badge) {
+        badge.textContent = unread > 99 ? '99+' : String(unread);
+        badge.classList.toggle('hidden', unread === 0);
+      }
+      const txt = document.getElementById('notifUnreadText');
+      if (txt) txt.textContent = unread > 0 ? `${unread} 条未读` : '暂无未读';
+    }
+
+    function renderNotifs() {
+      const list = document.getElementById('notifList');
+      if (!list) return;
+      syncNotifBadge();
+      if (notifications.length === 0) {
+        list.innerHTML = `<p class="muted" style="margin:6px 0 0;text-align:center;">暂时还没有新消息。</p>`;
+        return;
+      }
+      list.innerHTML = notifications.map(n => `
+        <button type="button" class="notif-item ${n.read ? '' : 'unread'}" onclick="openNotif(${n.id})">
+          <span class="notif-dot" aria-hidden="true"></span>
+          <span class="notif-body">
+            <span class="notif-title">${esc(n.title)}</span>
+            <span class="notif-sub">${esc(n.snippet)}</span>
+          </span>
+          <span class="notif-time">${esc(n.time)}</span>
+        </button>
+      `).join('');
+    }
+
+    function markAllNotifsRead() {
+      notifications.forEach(n => { n.read = true; });
+      persistNotifs();
+      renderNotifs();
+    }
+
+    function openNotif(notifId) {
+      const n = notifications.find(item => item.id === notifId);
+      if (!n) return;
+      n.read = true;
+      persistNotifs();
+      syncNotifBadge();
+      const targetHole = holes.find(h => h.id === n.holeId);
+      const targetTag = (targetHole && targetHole.mine) ? 'mine' : 'all';
+      go(1);
+      const tabBtn = document.querySelector(`#holeFilterTabs .tab[data-tag="${targetTag}"]`);
+      filterHole(targetTag, tabBtn);
+      if (targetHole) {
+        openDrawerIds.add(targetHole.id);
+        renderHoles();
+        requestAnimationFrame(() => {
+          const drawer = document.getElementById('drawer-' + targetHole.id);
+          if (drawer) drawer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
+    }
+
+    /* 导航切换 */
+    function go(idx) {
+      if (idx !== 3) stopBreathIfRunning();
+      currentNavIdx = idx;
+      document.getElementById('v-chat').classList.remove('active');
+      VIEWS.forEach((id, i) => document.getElementById(id).classList.toggle('active', i === idx));
+      document.querySelectorAll('.glass-nav button').forEach((b, i) => b.classList.toggle('active', i === idx));
+      syncNavThumb(idx);
+      if (idx === 1) renderHoles();
+      if (idx === 2) syncVolUI();
+      if (idx === 4) syncProfileUI();
+      syncResumeBanner();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncResumeBanner() {
+      document.getElementById('resumeBanner').classList.toggle('show', hasActiveUserChat);
+    }
+
+    /* 1v1 倾诉 */
+    function startTalkFlow() {
+      stopBreathIfRunning();
+      clearTimeout(matchTimer);
+      VIEWS.forEach(id => document.getElementById(id).classList.remove('active'));
+      document.getElementById('v-chat').classList.add('active');
+      document.getElementById('talkReasonBox').style.display = hasActiveUserChat ? 'none' : 'block';
+      document.getElementById('matchBox').style.display = 'none';
+      document.getElementById('chatBox').style.display = hasActiveUserChat ? 'block' : 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resumeUserChat() { startTalkFlow(); }
+    function toggleReason(el) { el.classList.toggle('active'); }
+
+    function beginMatch() {
+      // TODO 待后端实现：倾诉者匹配逻辑位置（需改为调用后端匹配队列/WebSocket，实现跨设备真实用户匹配，替换当前模拟假人）
+      document.getElementById('talkReasonBox').style.display = 'none';
+      document.getElementById('matchBox').style.display = 'block';
+      matchTimer = setTimeout(() => {
+        hasActiveUserChat = true;
+        document.getElementById('matchBox').style.display = 'none';
+        document.getElementById('chatBox').style.display = 'block';
+        startUserChatTimer();
+        syncResumeBanner();
+      }, 1200);
+    }
+
+    function cancelMatch() {
+      clearTimeout(matchTimer);
+      matchTimer = null;
+      hasActiveUserChat = false;
+      stopUserChatTimer();
+      document.getElementById('matchBox').style.display = 'none';
+      document.getElementById('talkReasonBox').style.display = 'block';
+      syncResumeBanner();
+      go(0);
+    }
+
+    function exitUserChat() {
+      stopUserChatTimer();
+      clearTimeout(matchTimer);
+      matchTimer = null;
+      hasActiveUserChat = false;
+      userChatEnded = false;
+      const log = document.getElementById('chatLog');
+      if (log) log.innerHTML = `<div class="reply-box msg-other">在呢，今晚想聊点什么？</div>`;
+      const inp = document.getElementById('chatInput');
+      if (inp) { inp.value = ''; inp.disabled = false; inp.placeholder = '慢慢说…'; }
+      const btn = document.getElementById('chatSendBtn');
+      if (btn) btn.disabled = false;
+      syncResumeBanner();
+      go(0);
+    }
+
+    function sendMsg() {
+      if (userChatEnded) return;
+      const inp = document.getElementById('chatInput');
+      const v = clampText(inp.value, LIMITS.chat);
+      if (!v) return;
+      // TODO 待后端实现：1v1 聊天消息发送处（倾诉者侧）→ 接入 WebSocket 实时投递、数据库持久化（解决刷新丢失/跨设备）及高危词风控过滤
+      const log = document.getElementById('chatLog');
+      log.insertAdjacentHTML('beforeend', `<div class="reply-box msg-self">${esc(v)}</div>`);
+      inp.value = '';
+      log.scrollTop = log.scrollHeight;
+      setTimeout(() => {
+        if (userChatEnded || !hasActiveUserChat) return;
+        log.insertAdjacentHTML('beforeend', `<div class="reply-box msg-other">我听见了，不急着找答案，先慢慢歇一会儿也可以。</div>`);
+        log.scrollTop = log.scrollHeight;
+      }, 850);
+    }
+
+    /* 树洞 */
+    function filterHole(tag, el) {
+      currentFilter = tag;
+      document.querySelectorAll('#holeFilterTabs .tab').forEach(t => t.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderHoles();
+    }
+
+    function jumpToMyHoles() {
+      go(1);
+      const myTab = document.querySelector('#holeFilterTabs .tab[data-tag="mine"]');
+      filterHole('mine', myTab);
+    }
+
+    function renderHoles() {
+      const box = document.getElementById('holeList');
+      const items = currentFilter === 'all'
+        ? holes
+        : currentFilter === 'mine'
+          ? holes.filter(h => h.mine)
+          : holes.filter(h => h.tag === currentFilter);
+
+      if (items.length === 0) {
+        box.innerHTML = `<div class="card"><p class="muted" style="margin:0;text-align:center;">这里暂时还没有纸条，想到什么都可以轻轻放进来。</p></div>`;
+        return;
+      }
+
+      box.innerHTML = items.map(h => {
+        const hugged = Boolean(hugState.holes[h.id]);
+        const isOpen = openDrawerIds.has(h.id);
+        const replies = Array.isArray(h.replies) ? h.replies : [];
+        return `
+          <div class="card">
+            <div class="meta">
+              <span>${esc(h.code)}${h.mine ? '<span class="mine-badge">我的</span>' : ''}</span>
+              <span>${esc(h.time)}</span>
+            </div>
+            <p class="safe-text" style="margin:0;font-size:14px;line-height:1.68;">${esc(h.text)}</p>
+            <div class="row" style="justify-content:space-between;">
+              <div class="hug-wrap">
+                <button type="button" class="hug-btn ${hugged ? 'active' : ''}" onclick="hugHole(${h.id}, this)">${hugged ? '已抱抱' : '抱抱'} · <span>${h.hugs}</span></button>
+              </div>
+              <button type="button" class="btn drawer-toggle ${isOpen ? 'open' : ''}" id="toggle-${h.id}" onclick="toggleDrawer(${h.id})"><span>${isOpen ? '收起回信' : '查看回信'} (${replies.length})</span><span class="chev">▾</span></button>
+            </div>
+            <div class="drawer ${isOpen ? 'open' : ''}" id="drawer-${h.id}">
+              <div class="drawer-inner">
+                <div class="reply-list">
+                  ${replies.map(r => `
+                    <div class="reply-box">
+                      <div class="reply-meta"><span>${esc(r.author)}</span><span>${esc(r.time)}</span></div>
+                      <div class="safe-text">${esc(r.text)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="reply-form">
+                  <input type="text" id="reply-input-${h.id}" maxlength="200" placeholder="写一句温柔的回信…" onkeydown="if(event.key==='Enter')sendHoleReply(${h.id})" />
+                  <button type="button" class="btn primary" style="padding:8px 14px;white-space:nowrap;" onclick="sendHoleReply(${h.id})">发送回信</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleDrawer(id) {
+      const willOpen = !openDrawerIds.has(id);
+      if (willOpen) openDrawerIds.add(id);
+      else openDrawerIds.delete(id);
+      const drawer = document.getElementById('drawer-' + id);
+      const btn = document.getElementById('toggle-' + id);
+      if (drawer && btn) {
+        drawer.classList.toggle('open', willOpen);
+        btn.classList.toggle('open', willOpen);
+        const item = holes.find(h => h.id === id);
+        const count = (item && Array.isArray(item.replies)) ? item.replies.length : 0;
+        const label = btn.querySelector('span');
+        if (label) label.textContent = `${willOpen ? '收起回信' : '查看回信'} (${count})`;
+      } else {
+        renderHoles();
+      }
+    }
+
+    function syncHomeHugBtn() {
+      const btn = document.getElementById('homeHugBtn');
+      if (!btn) return;
+      const hugged = Boolean(hugState.home);
+      const count = 17 + (hugged ? 1 : 0);
+      btn.classList.toggle('active', hugged);
+      btn.innerHTML = `${hugged ? '已抱抱' : '抱抱'} · <span>${count}</span>`;
+    }
+
+    function hugHome(btn) {
+      if (!canTriggerHug('home')) return;
+      const next = !Boolean(hugState.home);
+      hugState.home = next;
+      persistHugs();
+      syncHomeHugBtn();
+      playHugAnim(btn, next);
+    }
+
+    function hugHole(id, btn) {
+      if (!canTriggerHug('hole-' + id)) return;
+      const item = holes.find(h => h.id === id);
+      if (!item) return;
+      const next = !Boolean(hugState.holes[id]);
+      hugState.holes[id] = next;
+      item.hugs = Math.max(0, (Number(item.hugs) || 0) + (next ? 1 : -1));
+      persistHugs();
+      persistMyHoles();
+      btn.classList.toggle('active', next);
+      btn.innerHTML = `${next ? '已抱抱' : '抱抱'} · <span>${item.hugs}</span>`;
+      playHugAnim(btn, next);
+      if (next && item.mine) {
+        addNotification({ type: 'hug', holeId: item.id, title: '有人轻轻抱了抱你的树洞', snippet: item.text });
+      }
+    }
+
+    function sendHoleReply(id) {
+      const inp = document.getElementById('reply-input-' + id);
+      if (!inp) return;
+      const text = clampText(inp.value, LIMITS.reply);
+      if (!text) return;
+      const item = holes.find(h => h.id === id);
+      if (!item) return;
+      if (!Array.isArray(item.replies)) item.replies = [];
+      const author = userNick || '匿名同伴';
+      item.replies.push({ author, time: '刚刚', text });
+      inp.value = '';
+      openDrawerIds.add(id);
+      persistReplies();
+      persistMyHoles();
+      renderHoles();
+      if (item.mine) {
+        addNotification({ type: 'reply', holeId: item.id, title: `${author} 回复了你的树洞`, snippet: text });
+      }
+    }
+
+    function addHole() {
+      const ta = document.getElementById('holeInput');
+      if (!ta) return;
+      const text = clampText(ta.value, LIMITS.hole);
+      if (!text) return;
+      const newId = Date.now();
+      holes.unshift({
+        id: newId, tag: 'tired', code: userCode || 'YW7831',
+        time: '刚刚', mine: true, text, hugs: 0, replies: []
+      });
+      ta.value = '';
+      persistMyHoles();
+      renderHoles();
+      syncProfileUI();
+      setTimeout(() => {
+        const target = holes.find(h => h.id === newId);
+        if (!target) return;
+        target.hugs = (Number(target.hugs) || 0) + 1;
+        if (!Array.isArray(target.replies)) target.replies = [];
+        target.replies.push({ author: 'YW0012', time: '刚刚', text: '树洞收到你的纸条了，不用急着好起来，先歇一会儿。' });
+        persistMyHoles();
+        persistReplies();
+        addNotification({ type: 'reply', holeId: newId, title: 'YW0012 抱了抱并回信了你的树洞', snippet: '树洞收到你的纸条了，不用急着好起来，先歇一会儿。' });
+        if (currentNavIdx === 1) renderHoles();
+        if (currentNavIdx === 4) syncProfileUI();
+      }, 1800);
+    }
+
+    /* 志愿者工作台 */
+    function syncVolUI() {
+      document.getElementById('volIntroCard').style.display = volState.isVolunteer ? 'none' : 'block';
+      document.getElementById('examCard').style.display = 'none';
+      document.getElementById('deskCard').style.display = volState.isVolunteer ? 'block' : 'none';
+      if (!volState.isVolunteer) {
+        document.getElementById('volChatCard').style.display = 'none';
+        return;
+      }
+      const capped = volState.todayServed >= 3;
+      document.getElementById('deskCapText').textContent = `今日接待：${volState.todayServed} / 3`;
+      document.getElementById('volTodayStat').textContent = `${volState.todayServed} / 3`;
+      document.getElementById('volTotalStat').textContent = String(volState.totalServed);
+      document.getElementById('deskTitle').textContent = capped ? '今日已达保护上限，先休息吧' : '工作台已就绪';
+      document.getElementById('deskSub').textContent = capped
+        ? '你已经认真接住了 3 位来访者。余下的倾诉者将由储备池伙伴继续陪伴。'
+        : '点击下方按钮匹配正在等待倾诉的匿名来访者。累了随时停下，不用愧疚。';
+      const btn = document.getElementById('volMatchBtn');
+      btn.disabled = capped;
+      btn.textContent = capped ? '今日已锁定（休息中）' : '开始接待 / 匹配倾诉者';
+    }
+
+    function startVolMatch() {
+      // TODO 待后端实现：志愿者接单匹配逻辑位置（需服务端原子分配来访者，并在数据库层强校验单日 3 人接待上限，防止清除 localStorage 绕过）
+      if (volState.todayServed >= 3) return;
+      currentVisitor = visitorsPool[volState.totalServed % visitorsPool.length];
+      document.getElementById('volVisitorMeta').textContent = `来访者 ${currentVisitor.code} · ${currentVisitor.tag}`;
+      document.getElementById('volChatLog').innerHTML = `<div class="reply-box msg-other">${esc(currentVisitor.opening)}</div>`;
+      document.getElementById('volChatCard').style.display = 'block';
+      startVolChatTimer();
+      document.getElementById('volChatCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function useVolQuick(text) {
+      if (volChatEnded) return;
+      document.getElementById('volChatInput').value = text;
+    }
+
+    function sendVolMsg() {
+      if (volChatEnded) return;
+      const inp = document.getElementById('volChatInput');
+      const v = clampText(inp.value, LIMITS.chat);
+      if (!v) return;
+      // TODO 待后端实现：1v1 聊天消息发送处（志愿者侧）→ 接入 WebSocket 实时投递、服务端会话持久化及合规/高危信号审核
+      const log = document.getElementById('volChatLog');
+      log.insertAdjacentHTML('beforeend', `<div class="reply-box msg-self">${esc(v)}</div>`);
+      inp.value = '';
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function endVolSession() {
+      // TODO 待后端实现：结束接待时需由后端事务更新 todayServed / totalServed 并归档/清理临时会话
+      stopVolChatTimer();
+      volChatEnded = false;
+      document.getElementById('volChatCard').style.display = 'none';
+      volState.todayServed += 1;
+      volState.totalServed += 1;
+      persistVolState();
+      syncVolUI();
+      syncProfileUI();
+    }
+
+    function submitReport(targetType, targetId, reason, snippet) {
+      // TODO 待后端实现：举报提交函数 → 仅安全上传必要上下文片段供后台审核与风控记录，不长期保存无关聊天内容
+      return { ok: true, targetType, targetId, reason, snippet };
+    }
+
+    /* 4-7-8 呼吸练习 */
+    function toggleBreath() {
+      const circle = document.getElementById('breathCircle');
+      if (breathTimer) { stopBreathIfRunning(); return; }
+      const steps = [['吸气 4s', true], ['屏息 7s', true], ['呼气 8s', false]];
+      let i = 0;
+      const run = () => {
+        const [label, big] = steps[i % steps.length];
+        circle.textContent = label;
+        circle.classList.toggle('expand', big);
+        i += 1;
+      };
+      run();
+      breathTimer = setInterval(run, 2400);
+    }
+
+    /* 我的主页同步 */
+    function syncProfileUI() {
+      document.getElementById('profileNick').textContent = userNick || '未登录';
+      document.getElementById('profileCode').textContent = `无符号编号：${userCode || '—'}`;
+      const badge = document.getElementById('profileRoleBadge');
+      badge.textContent = volState.isVolunteer ? '余温传递者' : '普通成员';
+      badge.classList.toggle('vol', volState.isVolunteer);
+      document.getElementById('statTodayServed').textContent = `${volState.todayServed} / 3`;
+      document.getElementById('statTotalServed').textContent = String(volState.totalServed);
+      const myHoles = holes.filter(h => h.mine);
+      const myHugs = myHoles.reduce((sum, h) => sum + (Number(h.hugs) || 0), 0);
+      document.getElementById('statMyHoles').textContent = String(myHoles.length);
+      document.getElementById('statMyHugs').textContent = String(myHugs);
+      renderNotifs();
+    }
+
+    const phases = ['吸气 4s', '停顿 2s', '呼气 6s'];
+    let p = 0;
+    setInterval(() => {
+      p = (p + 1) % phases.length;
+      const el = document.getElementById('breathText');
+      if (el) el.textContent = phases[p];
+    }, 3000);
+
+    loadAllState();
+    syncHomeHugBtn();
+    syncVolUI();
+    syncProfileUI();
+    syncNotifBadge();
+    renderHoles();
+    syncNavThumb(currentNavIdx);
+    window.addEventListener('resize', () => syncNavThumb(currentNavIdx));
+  </script>
+</body>
+</html>
