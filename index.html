@@ -1255,9 +1255,9 @@
       if (userChatTimerId) { clearInterval(userChatTimerId); userChatTimerId = null; }
     }
 
-    function startUserChatTimer() {
+    function startUserChatTimer(endsAt) {
       stopUserChatTimer();
-      userChatElapsed = 0;
+      userChatElapsed = endsAt ? Math.max(0, Math.floor((45*60*1000 - (endsAt - Date.now()))/1000)) : 0;
       userChatEnded = false;
       const badge = document.getElementById('userChatTimer');
       const inp = document.getElementById('chatInput');
@@ -1297,9 +1297,9 @@
       if (volChatTimerId) { clearInterval(volChatTimerId); volChatTimerId = null; }
     }
 
-    function startVolChatTimer() {
+    function startVolChatTimer(endsAt) {
       stopVolChatTimer();
-      volChatElapsed = 0;
+      volChatElapsed = endsAt ? Math.max(0, Math.floor((45*60*1000 - (endsAt - Date.now()))/1000)) : 0;
       volChatEnded = false;
       const badge = document.getElementById('volChatTimer');
       const inp = document.getElementById('volChatInput');
@@ -1850,6 +1850,13 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function saveChatHistory() {
+      try {
+        const u = document.getElementById('chatLog'), v = document.getElementById('volChatLog');
+        localStorage.setItem('yuwen_chat_history', JSON.stringify({u: u ? u.innerHTML : '', v: v ? v.innerHTML : ''}));
+      } catch(e){}
+    }
+    setInterval(saveChatHistory, 2000);
     function syncResumeBanner() {
       document.getElementById('resumeBanner').classList.toggle('show', hasActiveUserChat || isMatching || hasActiveVolChat);
     }
@@ -1922,8 +1929,9 @@
               if (el) el.textContent = v ? '★ ' + v.avg + ' · 已陪伴 ' + v.count + ' 次' : '★ 新志愿者 · 第一次陪伴';
             }).catch(() => {});
           }
-          log.innerHTML = '<div class="reply-box msg-other">你好，我在呢。今晚想聊点什么，慢慢说。</div>';
-          startUserChatTimer();
+          if (m.resumed) { try { const hh = JSON.parse(localStorage.getItem('yuwen_chat_history') || '{}'); log.innerHTML = hh.u || '<div class="reply-box msg-other">你回来啦，继续聊吧。</div>'; } catch(e){ log.innerHTML = '<div class="reply-box msg-other">你回来啦，继续聊吧。</div>'; } }
+          else log.innerHTML = '<div class="reply-box msg-other">你好，我在呢。今晚想聊点什么，慢慢说。</div>';
+          startUserChatTimer(m.endsAt);
           syncResumeBanner();
         } else if (m.type === 'chat') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.text) + '</div>');
@@ -2511,9 +2519,10 @@
             founderMini(m.peerCode) + '<span class="hole-code">' + esc(m.peerCode || '') + '</span></div>' +
             '<div class="peer-reason">' + (m.peerReason ? '他此刻的状态：' + esc(m.peerReason) : '他没有留下状态，先轻轻打个招呼吧。') + '</div>' +
             '<div class="peer-reason" style="color:#B05A6E;font-weight:600;">💡 小提示：先留意他来的原因，顺着他的状态轻轻开口，不评判、不催促。</div></div></div>';
-          log.innerHTML = '<div class="reply-box msg-other">已接通，你可以先温和地打个招呼。</div>';
+          if (m.resumed) { try { const hh = JSON.parse(localStorage.getItem('yuwen_chat_history') || '{}'); log.innerHTML = hh.v || '<div class="reply-box msg-other">你回来啦，继续陪他吧。</div>'; } catch(e){ log.innerHTML = '<div class="reply-box msg-other">你回来啦，继续陪他吧。</div>'; } }
+          else log.innerHTML = '<div class="reply-box msg-other">已接通，你可以先温和地打个招呼。</div>';
           document.getElementById('volChatCard').style.display = 'flex';
-          startVolChatTimer();
+          startVolChatTimer(m.endsAt);
           document.getElementById('volChatCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else if (m.type === 'chat') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.text) + '</div>');
