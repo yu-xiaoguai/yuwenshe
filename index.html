@@ -1985,13 +1985,15 @@
       document.getElementById('volProfileBody').innerHTML = '<p class="muted" style="text-align:center;">加载中…</p>';
       document.getElementById('volProfileModal').style.display = 'flex';
       let d = { holes: [], rating: null };
-      try { d = await (await fetch(API_BASE + '/profile?code=' + encodeURIComponent(code))).json(); } catch(e) {}
+      const realCode = code === 'YW0001' ? 'YW001' : code === 'YW7165' ? 'YW002' : code;
+      if (!nick || nick === '匿名同伴') nick = realCode === 'YW001' ? '小乖' : realCode === 'YW002' ? 'yu' : nick;
+      try { d = await (await fetch(API_BASE + '/profile?code=' + encodeURIComponent(realCode))).json(); } catch(e) {}
       const r = d.rating;
       const medal = r ? (r.count >= 100 ? '🏆 余温守护者' : r.count >= 50 ? '☀️ 暖阳' : r.count >= 10 ? '🌅 初光' : '🌱 新芽') : '';
       document.getElementById('volProfileBody').innerHTML =
-        '<div style="text-align:center;">' + avatarHtml(code, avatar) +
+        '<div style="text-align:center;"><div style="display:flex;justify-content:center;">' + avatarHtml(realCode, avatar) + '</div>' +
         '<div style="font-size:19px;font-weight:700;margin-top:8px;">' + esc(nick) + '</div>' +
-        '<div style="margin:6px 0;">' + founderMini(code) + volMini(vol, code) + ' <span class="hole-code">' + esc(code) + '</span></div>' +
+        '<div style="margin:6px 0;">' + founderMini(realCode) + (r ? '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>' : volMini(vol, realCode)) + ' <span class="hole-code">' + esc(realCode) + '</span></div>' +
         (r ? '<div style="color:#D9A441;font-weight:700;">★ ' + r.avg + ' · 已陪伴 ' + r.count + ' 次</div><div style="font-size:13px;color:#7A8FA3;margin-top:4px;">' + medal + '</div>' : '') +
         '</div>' +
         '<h4 style="margin:18px 0 8px;color:#46617A;">🌙 他发布的树洞</h4>' +
