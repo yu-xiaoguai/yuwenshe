@@ -786,6 +786,7 @@
           <span id="peerName">陪伴者</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="timer-badge" id="userChatTimer">00:00 / 45:00</span>
+            <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="minimizeChat()">收起</button>
             <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="reportPeer()">举报</button>
             <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="exitUserChat()">退出对话</button>
           </div>
@@ -1734,6 +1735,7 @@
           userChatEnded = false;
           document.getElementById('matchBox').style.display = 'none';
           document.getElementById('chatBox').style.display = 'flex';
+          history.pushState({ yuwenChat: 1 }, '');
           document.getElementById('peerName').textContent = (m.peerRole === 'volunteer' ? '陪伴者 ' : '同伴 ') + (m.peerNick || '匿名');
           currentPeer = { code: m.peerCode || '', nick: m.peerNick || '志愿者', avatar: m.peerAvatar || '', role: m.peerRole };
           const pt = document.getElementById('peerTags');
@@ -1815,6 +1817,19 @@
           (v.comments || []).map(c => '<div class="reply-box" style="margin:6px 0 0;"><span class="stars">' + '★'.repeat(c.stars) + '</span> ' + esc(c.text) + ' <span class="hole-code">' + esc(c.time) + ' · 匿名</span></div>').join('') +
           '</div>').join('');
       } catch (e) { box.innerHTML = '<p class="muted" style="margin:0;">评价加载失败，稍后再来看看。</p>'; }
+    }
+    // 手机返回键：先收起聊天而不是离开页面，对话不断
+    window.addEventListener('popstate', () => {
+      const box = document.getElementById('chatBox');
+      if (box && box.style.display === 'flex') {
+        minimizeChat();
+        history.pushState({ yuwen: 1 }, '');
+      }
+    });
+    function minimizeChat() {
+      document.getElementById('chatBox').style.display = 'none';
+      go(0);
+      syncResumeBanner();
     }
     function reportPeer() {
       const reason = prompt('简单说说发生了什么（管理员会看到，不会告诉对方）：');
