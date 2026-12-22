@@ -746,7 +746,8 @@
         <p id="dailyQuoteAuthor" class="muted" style="margin:0;font-size:12px;"></p>
       </div>
       <div class="card" id="homeLatestHole">
-        <div class="meta"><span id="homeHoleMeta">树洞 · 最新纸条</span><span id="homeHoleTime"></span></div>
+        <div class="meta"><span>树洞 · 最新纸条</span><span id="homeHoleTime"></span></div>
+        <div class="hole-head" id="homeHoleWho" style="margin-bottom:8px;"></div>
         <p class="safe-text" id="homeHoleText" style="margin:0;font-size:14px;line-height:1.68;">树洞里还没有纸条，来放下第一句没处说的话吧。</p>
         <div class="row" style="justify-content:flex-end;">
           <button type="button" class="btn" onclick="go(1)">去树洞看看</button>
@@ -1753,7 +1754,7 @@
           const pi = document.getElementById('peerInfo');
           if (pi) pi.innerHTML = '<div class="peer-info">' + avatarHtml(m.peerCode, m.peerAvatar) +
             '<div><div class="hole-who"><span class="hole-nick">' + esc(m.peerNick || '志愿者') + '</span>' +
-            founderMini(m.peerCode) + (m.peerRole === 'volunteer' && !founderMini(m.peerCode)
+            founderMini(m.peerCode) + (m.peerRole === 'volunteer'
               ? '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>' : '') +
             '<span class="hole-code">' + esc(m.peerCode || '') + '</span></div>' +
             '<div class="peer-reason">陪你走过这 45 分钟，慢慢说，不用急。</div></div></div>';
@@ -1944,7 +1945,10 @@
         holes = data.holes.map(x => ({ ...x, mine: myIds.has(x.id) }));
         const latest = holes[0];
         if (latest) {
-          document.getElementById('homeHoleMeta').textContent = latest.code + ' · 树洞最新纸条';
+          document.getElementById('homeHoleWho').innerHTML = avatarHtml(latest.code, latest.avatar) +
+            '<span class="hole-nick">' + esc(latest.nick || latest.author || '匿名') + '</span>' +
+            founderMini(latest.code) + volMini(latest.vol, latest.code) +
+            '<span class="hole-code">' + esc(latest.code || '') + '</span>';
           document.getElementById('homeHoleTime').textContent = latest.time;
           document.getElementById('homeHoleText').textContent = latest.text;
         }
