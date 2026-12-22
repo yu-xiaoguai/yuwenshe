@@ -525,6 +525,20 @@
     .tab.active { background: #5E84A6; border-color: #5E84A6; color: #fff; box-shadow: none; }
     .hug-btn { box-shadow: none; }
     .card { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+    /* 匿名头像组 */
+    .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 12px; }
+    .avatar-opt {
+      aspect-ratio: 1; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      transition: border-color 0.15s ease, opacity 0.15s ease; padding: 0;
+    }
+    .avatar-opt:active { opacity: 0.7; }
+    .avatar-opt.picked { border-color: #5E84A6; box-shadow: 0 0 0 3px rgba(94,132,166,0.18); }
+    .my-avatar {
+      width: 56px; height: 56px; border-radius: 50%; flex: none;
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+    }
   </style>
 </head>
 <body>
@@ -807,13 +821,21 @@
           <span id="profileCode">编号：—</span>
           <span class="role-badge" id="profileRoleBadge">普通成员</span>
         </div>
-        <strong id="profileNick" style="font-size:19px;display:block;">未登录</strong>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="my-avatar" id="myAvatar">🌙</div>
+          <strong id="profileNick" style="font-size:19px;">未登录</strong>
+        </div>
         <div class="stat-grid">
           <div class="stat-card"><strong id="statTodayServed">0 / 3</strong><span>今日接待</span></div>
           <div class="stat-card"><strong id="statTotalServed">0</strong><span>累计接待</span></div>
           <div class="stat-card" role="button" tabindex="0" style="cursor:pointer;" onclick="jumpToMyHoles()"><strong id="statMyHoles">0</strong><span>我的树洞 ›</span></div>
           <div class="stat-card" role="button" tabindex="0" style="cursor:pointer;" onclick="jumpToMyHoles()"><strong id="statMyHugs">0</strong><span>收到抱抱 ›</span></div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="meta"><span>我的匿名头像</span><span>只显示图案，不暴露身份</span></div>
+        <div class="avatar-grid" id="avatarGrid"></div>
       </div>
 
       <div class="card">
@@ -1076,6 +1098,29 @@
     }
 
     function safeStorageSet(key, value) {
+
+    const AVATARS = [
+      ['🌙','#DCE8F2'],['⭐','#F6ECD4'],['☁️','#E6EEF5'],['🐱','#F3E2E6'],
+      ['🍃','#E2EFE3'],['🌧️','#DCE8F2'],['🕯️','#F6E7D8'],['✈️','#E6EEF5'],
+      ['🌸','#F9E6EC'],['🐳','#D9EAF2'],['🦉','#EDE4D8'],['🍑','#FBE7DC'],
+      ['🎧','#E4E6F2'],['📖','#F2EBDD'],['🌊','#D9EAF2'],['🪐','#E7E2F2'],
+      ['🐰','#F9E6EC'],['☕','#EFE6DA']
+    ];
+    let myAvatarIdx = Number(safeStorageGet('yuwen_avatar_idx') || 0);
+    if (!(myAvatarIdx >= 0 && myAvatarIdx < AVATARS.length)) myAvatarIdx = 0;
+    function renderAvatars() {
+      const grid = document.getElementById('avatarGrid');
+      if (grid) grid.innerHTML = AVATARS.map((a, i) =>
+        '<button type="button" class="avatar-opt' + (i === myAvatarIdx ? ' picked' : '') + '" style="background:' + a[1] + ';" onclick="pickAvatar(' + i + ')" aria-label="头像' + (i+1) + '">' + a[0] + '</button>').join('');
+      const mine = document.getElementById('myAvatar');
+      if (mine) { mine.textContent = AVATARS[myAvatarIdx][0]; mine.style.background = AVATARS[myAvatarIdx][1]; }
+    }
+    function pickAvatar(i) {
+      myAvatarIdx = i;
+      safeStorageSet('yuwen_avatar_idx', String(i));
+      renderAvatars();
+    }
+    function myAvatarEmoji() { return AVATARS[myAvatarIdx][0]; }
       try {
         localStorage.setItem(key, JSON.stringify(value));
         return true;
@@ -1436,7 +1481,7 @@
       if (matchWs) { try { matchWs.close(); } catch(e){} }
       matchWs = new WebSocket(MATCH_WS_URL);
       matchWs.onopen = () => {
-        matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker' }));
+        matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker', avatar: myAvatarEmoji() }));
         clearInterval(matchPingTimer);
         matchPingTimer = setInterval(() => { if (matchWs && matchWs.readyState === 1) matchWs.send(JSON.stringify({type:'ping'})); }, 25000);
       };
@@ -1449,7 +1494,7 @@
           userChatEnded = false;
           document.getElementById('matchBox').style.display = 'none';
           document.getElementById('chatBox').style.display = 'block';
-          document.getElementById('peerName').textContent = (m.peerRole === 'volunteer' ? '陪伴者 ' : '同伴 ') + (m.peerNick || '匿名');
+          document.getElementById('peerName').textContent = (m.peerAvatar ? m.peerAvatar + ' ' : '') + (m.peerRole === 'volunteer' ? '陪伴者 ' : '同伴 ') + (m.peerNick || '匿名');
           log.innerHTML = '<div class="reply-box msg-other">你好，我在呢。今晚想聊点什么，慢慢说。</div>';
           startUserChatTimer();
           syncResumeBanner();
@@ -1745,7 +1790,7 @@
       btn.textContent = '正在等待倾诉者…';
       if (volWs) { try { volWs.close(); } catch(e){} }
       volWs = new WebSocket(MATCH_WS_URL);
-      volWs.onopen = () => volWs.send(JSON.stringify({ type: 'join', nick: userNick || '志愿者', role: 'volunteer' }));
+      volWs.onopen = () => volWs.send(JSON.stringify({ type: 'join', nick: userNick || '志愿者', role: 'volunteer', avatar: myAvatarEmoji() }));
       volWs.onmessage = (ev) => {
         let m; try { m = JSON.parse(ev.data); } catch(e) { return; }
         const log = document.getElementById('volChatLog');
