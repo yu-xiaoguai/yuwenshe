@@ -1968,6 +1968,10 @@
       closeRate();
       loadVolWall();
     }
+    function openHoleProfileById(id) {
+      const item = holes.find(x => x.id === id); if (!item) return;
+      openHoleProfile(item.code || '', item.nick || '匿名同伴', item.avatar || '', item.vol ? 1 : 0);
+    }
     async function openHoleProfile(code, nick, avatar, vol) {
       let extra = '';
       try {
@@ -2260,7 +2264,7 @@
         return `
           <div class="card">
             <div class="hole-head">
-              <span style="cursor:pointer;" onclick="openHoleProfile('${esc(h.code)}','${esc(h.nick || '匿名同伴')}','${esc(h.avatar || '')}',${h.vol ? 1 : 0})">${avatarHtml(h.code, h.avatar)}</span>
+              <span style="cursor:pointer;display:inline-flex;" onclick="openHoleProfileById(${h.id})">${avatarHtml(h.code, h.avatar)}</span>
               <span class="hole-who">
                 <span class="hole-nick">${esc(h.nick || '匿名同伴')}</span>
                 ${founderMini(h.code)}${volMini(h.vol, h.code)}
