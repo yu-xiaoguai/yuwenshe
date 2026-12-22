@@ -1020,6 +1020,40 @@
     </section>
   </main>
 
+
+  <div id="avatarModal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+    <div style="background:#fff;width:100%;max-width:480px;max-height:82dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
+      <h3 style="margin:0 0 12px;font-size:17px;">选一个匿名头像</h3>
+      <div id="avatarGrid"></div>
+      <button type="button" class="cta-main" style="margin-top:16px;" onclick="closeAvatarPicker()">完成</button>
+    </div>
+  </div>
+  <div id="rateModal" style="display:none;position:fixed;inset:0;z-index:310;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+    <div style="background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
+      <h3 style="margin:0 0 6px;font-size:17px;">这次陪伴，被接住了吗？</h3>
+      <p class="muted" style="margin:0 0 10px;font-size:13px;">匿名评价 <span id="ratePeerName"></span>，对方只会看到评分和评价，看不到是你。</p>
+      <div id="rateStars" style="font-size:34px;letter-spacing:6px;cursor:pointer;text-align:center;margin:8px 0;"></div>
+      <textarea id="rateText" maxlength="200" placeholder="想对他说一句谢谢也可以（可选）" style="width:100%;box-sizing:border-box;min-height:72px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:14px;"></textarea>
+      <button type="button" class="cta-main" style="margin-top:14px;" onclick="submitRate()">提交评价</button>
+      <button type="button" class="btn" style="width:100%;margin-top:10px;" onclick="closeRate()">跳过</button>
+    </div>
+  </div>
+  <div id="exitModal" style="display:none;position:fixed;inset:0;z-index:320;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+    <div style="background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
+      <h3 style="margin:0 0 6px;font-size:17px;">想先离开了吗？</h3>
+      <p class="muted" style="margin:0 0 14px;font-size:13px;">选一个理由，对方会收到一句温和的告别。</p>
+      <div id="exitReasons" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      <button type="button" class="btn" style="width:100%;margin-top:16px;" onclick="closeExitReasons()">再聊一会儿</button>
+    </div>
+  </div>
+  <div id="tagModal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+    <div style="background:#fff;width:100%;max-width:480px;max-height:82dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
+      <h3 style="margin:0 0 4px;font-size:17px;">我的标签</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:12.5px;">点一下选上，再点一下取消。匹配时优先遇到标签相似的人。</p>
+      <div id="tagPicker"></div>
+      <button type="button" class="cta-main" style="margin-top:16px;" onclick="closeTagModal()">完成</button>
+    </div>
+  </div>
   <!-- iOS 液态玻璃 5 槽位底栏 -->
   <nav class="glass-nav" aria-label="主导航">
     <div class="glass-thumb" id="thumb"></div>
