@@ -629,6 +629,10 @@
     .msg-other { background: #fff; color: #33475C; border-radius: 16px 16px 16px 4px;
       box-shadow: 0 2px 8px rgba(94,132,166,0.10); }
     #chatBox .reply-box, #volChatCard .reply-box { font-size: 14.5px; padding: 10px 14px; }
+
+    #chatBox .reply-form input, #volChatCard .reply-form input { flex: 1; min-width: 0; width: auto; }
+    #chatBox .reply-form button, #volChatCard .reply-form button { flex: none; white-space: nowrap; }
+    #chatBox, #volChatCard { z-index: 200; height: 100dvh; }
   </style>
 </head>
 <body>
@@ -2248,6 +2252,10 @@
       if (el) el.textContent = phases[p];
     }, 3000);
 
+    ['chatBox','volChatCard','avatarModal','rateModal'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.parentNode !== document.body) document.body.appendChild(el);
+    });
     loadAllState();
     syncHomeHugBtn();
     syncVolUI();
