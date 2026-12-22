@@ -539,6 +539,29 @@
       width: 56px; height: 56px; border-radius: 50%; flex: none;
       display: flex; align-items: center; justify-content: center; font-size: 28px;
     }
+
+    /* 创始人专属徽章：深蓝金字 + 流光动画 */
+    .role-badge.founder {
+      position: relative; overflow: hidden; gap: 6px; padding: 4px 12px 4px 5px;
+      background: linear-gradient(120deg, #1B2440, #2A3560 45%, #1B2440);
+      color: #F0D9A8; font-weight: 600; letter-spacing: 0.06em;
+      border: 1px solid rgba(240,217,168,0.55);
+      box-shadow: 0 4px 14px rgba(27,36,64,0.35);
+    }
+    .role-badge.founder img {
+      width: 22px; height: 22px; border-radius: 50%; display: block;
+      animation: founderGlow 2.6s ease-in-out infinite;
+    }
+    .role-badge.founder::after {
+      content: ''; position: absolute; top: 0; left: -60%; width: 45%; height: 100%;
+      background: linear-gradient(105deg, transparent, rgba(255,236,190,0.45), transparent);
+      animation: founderShine 3.2s ease-in-out infinite;
+    }
+    @keyframes founderShine { 0%,55% { left: -60%; } 90%,100% { left: 130%; } }
+    @keyframes founderGlow {
+      0%,100% { box-shadow: 0 0 0 0 rgba(240,217,168,0.0); }
+      50% { box-shadow: 0 0 10px 2px rgba(240,217,168,0.55); }
+    }
   </style>
 </head>
 <body>
@@ -1926,7 +1949,10 @@
       document.getElementById('profileNick').textContent = userNick || '未登录';
       document.getElementById('profileCode').textContent = `编号：${userCode || '—'}`;
       const badge = document.getElementById('profileRoleBadge');
-      badge.textContent = (userCode === 'YW001' || userCode === 'YW002') ? '✦ 创始人 · 管理员' : (volState.isVolunteer ? '余温传递者' : '普通成员');
+      const isFounder = (userCode === 'YW001' || userCode === 'YW002');
+      badge.classList.toggle('founder', isFounder);
+      if (isFounder) badge.innerHTML = '<img src="avatars/founder.png" alt="">创始人 · 管理员';
+      else badge.textContent = volState.isVolunteer ? '余温传递者' : '普通成员';
       const adminCard = document.getElementById('adminCard');
       if (adminCard) adminCard.style.display = (userCode === 'YW001' || userCode === 'YW002') ? 'block' : 'none';
       badge.classList.toggle('vol', volState.isVolunteer);
