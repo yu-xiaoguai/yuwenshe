@@ -2327,17 +2327,19 @@
           '<div style="border-top:1px solid #EDF2F7;padding:10px 0;">' +
           '<div style="font-size:13px;"><strong>' + esc(r.code || '匿名') + '</strong> 举报 <strong>' + esc(r.peer || '') + ' ' + esc(r.peerCode || '') + '</strong> · ' + esc(r.time || '') + '</div>' +
           '<div style="font-size:13px;color:#C47A8A;margin:4px 0;">' + esc(r.reason || '') + '</div>' +
-          (r.evidence ? '<pre style="white-space:pre-wrap;font-size:12px;background:#F6F9FB;border-radius:10px;padding:8px;margin:6px 0;color:#46617A;">' + esc(r.evidence) + '</pre>' : '<p class="muted" style="font-size:12px;">无聊天证据</p>') +
+          (r.evidence ? '<div style="font-size:12px;color:#7A8FA3;margin-top:6px;">📋 举报聊天记录（证据）</div><pre style="white-space:pre-wrap;font-size:12px;background:#F6F9FB;border-radius:10px;padding:8px;margin:6px 0;color:#46617A;">' + esc(r.evidence) + '</pre>' : '<p class="muted" style="font-size:12px;">无聊天证据</p>') +
           (r.peerCode ? '<button type="button" class="btn rose" style="padding:4px 12px;font-size:12px;" onclick="adminBan(\'' + r.peerCode + '\', true)">封号 ' + esc(r.peerCode) + '</button> ' +
             '<button type="button" class="btn" style="padding:4px 12px;font-size:12px;" onclick="adminBan(\'' + r.peerCode + '\', false)">解封</button>' : '') +
           '</div>').join('');
       } catch (e) { box.innerHTML = '<p class="muted">网络开小差了</p>'; }
     }
     async function adminBan(target, ban) {
-      if (!confirm((ban ? '封禁' : '解封') + '账号 ' + target + '？')) return;
-      const res = await fetch(API_BASE + (ban ? '/admin/ban' : '/admin/unban'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: userCode, password: adminPass(), target }) });
+      let days = 0;
+      if (ban) { const v = prompt('封禁时长：输入天数（1/7/30），0或留空=永久', '7'); if (v === null) return; days = parseInt(v) || 0; }
+      else if (!confirm('解封账号 ' + target + '？')) return;
+      const res = await fetch(API_BASE + (ban ? '/admin/ban' : '/admin/unban'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: userCode, password: adminPass(), target, days }) });
       const d = await res.json().catch(() => ({}));
-      alert(res.ok ? (ban ? '已封号 ' : '已解封 ') + target : (d.error || '失败'));
+      alert(res.ok ? (ban ? ('已封号 ' + target + (days ? '（' + days + '天）' : '（永久）')) : '已解封 ' + target) : (d.error || '失败'));
     }
     async function adminDeleteHole(id) {
       if (!confirm('删除这张纸条和它的回信？')) return;
