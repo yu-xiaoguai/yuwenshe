@@ -498,6 +498,33 @@
     @keyframes matchDots {
       0% { content: ''; } 25% { content: '·'; } 50% { content: '··'; } 75% { content: '···'; }
     }
+
+    /* 按钮系统重做：去廉价感——纯色、克制阴影、按压只变透明度 */
+    .cta-main {
+      background: #5E84A6; border: 0; border-radius: 14px; padding: 15px 18px;
+      font-weight: 600; letter-spacing: 0.04em; color: #fff;
+      backdrop-filter: none; -webkit-backdrop-filter: none;
+      box-shadow: 0 4px 14px rgba(94,132,166,0.28);
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .cta-main:active { transform: none; filter: none; opacity: 0.82; }
+    .cta-sub, .btn, .tab, .menu-item {
+      backdrop-filter: none; -webkit-backdrop-filter: none;
+      box-shadow: none;
+      transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .cta-sub:active, .btn:active, .tab:active, .menu-item:active { transform: none; opacity: 0.7; }
+    .cta-sub { background: #fff; border: 1px solid #E3EAF0; border-radius: 14px; }
+    .btn {
+      background: #fff; border: 1px solid #DCE6EE; color: #46617A;
+      border-radius: 999px; padding: 8px 16px; font-weight: 500;
+    }
+    .btn.primary { background: #5E84A6; border-color: #5E84A6; color: #fff; box-shadow: none; }
+    .btn.rose { background: #FBF1F3; border-color: #EFD3D9; color: #9A5E69; }
+    .tab { background: #fff; border: 1px solid #E3EAF0; color: #5A6B7A; }
+    .tab.active { background: #5E84A6; border-color: #5E84A6; color: #fff; box-shadow: none; }
+    .hug-btn { box-shadow: none; }
+    .card { backdrop-filter: none; -webkit-backdrop-filter: none; }
   </style>
 </head>
 <body>
