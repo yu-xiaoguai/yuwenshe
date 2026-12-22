@@ -714,7 +714,7 @@
     <section class="view" id="v-mine">
       <div class="card">
         <div class="meta">
-          <span id="profileCode">无符号编号：—</span>
+          <span id="profileCode">编号：—</span>
           <span class="role-badge" id="profileRoleBadge">普通成员</span>
         </div>
         <strong id="profileNick" style="font-size:19px;display:block;">未登录</strong>
@@ -777,7 +777,7 @@
     const HUG_STATE_KEY = 'yuwen_hugs_v1';
     const REPLIES_KEY = 'yuwen_replies_v1';
     const VOL_STATE_KEY = 'yuwen_vol_v1';
-    const NOTIFS_KEY = 'yuwen_notifs_v1';
+    const NOTIFS_KEY = 'yuwen_notifs_v2';
 
     const LIMITS = { nick: 16, reason: 120, chat: 300, hole: 500, reply: 200 };
     const HUG_DEBOUNCE_MS = 200;
@@ -1704,7 +1704,7 @@
     /* 我的主页同步 */
     function syncProfileUI() {
       document.getElementById('profileNick').textContent = userNick || '未登录';
-      document.getElementById('profileCode').textContent = `无符号编号：${userCode || '—'}`;
+      document.getElementById('profileCode').textContent = `编号：${userCode || '—'}`;
       const badge = document.getElementById('profileRoleBadge');
       badge.textContent = volState.isVolunteer ? '余温传递者' : '普通成员';
       badge.classList.toggle('vol', volState.isVolunteer);
