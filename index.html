@@ -2004,6 +2004,7 @@
       exitUserChat(reason);
     }
     function exitUserChat(exitReason) {
+      closeExitReasons();
       const hadChat = hasActiveUserChat;
       isMatching = false;
       if (matchWs) { try { matchWs.send(JSON.stringify({type:'leave', reason: exitReason || ''})); matchWs.close(); } catch(e){} matchWs = null; }
@@ -2409,6 +2410,7 @@
     }
     function confirmVolExit(reason) { closeExitReasons(); endVolSession(reason); }
     function endVolSession(exitReason) {
+      closeExitReasons();
       if (volWs) { try { volWs.send(JSON.stringify({type:'leave', reason: exitReason || ''})); volWs.close(); } catch(e){} volWs = null; }
       // TODO 待后端实现：结束接待时需由后端事务更新 todayServed / totalServed 并归档/清理临时会话
       stopVolChatTimer();
