@@ -11,9 +11,9 @@
       --line: rgba(107, 146, 179, 0.22);
       --ink: #1E2933;
       --muted: #6C7B8A;
-      --mist: #6B92B3;
+      --mist: #7A9BB8;
       --mist-soft: rgba(107, 146, 179, 0.14);
-      --rose: #D89AA4;
+      --rose: #E3AEB8;
       --rose-deep: #9A5E69;
       --rose-soft: rgba(216, 154, 164, 0.18);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -27,7 +27,7 @@
       min-height: 100vh;
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", sans-serif;
-      background: linear-gradient(155deg, #F5F8FA 0%, #EEF4F8 52%, #F8F2F4 100%);
+      background: linear-gradient(160deg, #EDF3F8 0%, #E8EFF6 38%, #F6EEF2 72%, #F3E9EE 100%);
       overflow-x: hidden;
     }
 
@@ -181,10 +181,22 @@
     }
 
     .cta-main {
-      width: 100%; border: 0; border-radius: 16px; padding: 14px 18px;
-      font-size: 15px; font-weight: 500; color: #fff;
-      background: linear-gradient(135deg, #6B92B3, #7EA3C2); cursor: pointer;
-      box-shadow: 0 8px 20px rgba(107,146,179,0.28);
+      width: 100%; border: 1px solid rgba(255,255,255,0.55); border-radius: 18px; padding: 15px 18px;
+      font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: #fff;
+      background: linear-gradient(135deg, rgba(122,155,184,0.96), rgba(148,176,201,0.92) 55%, rgba(227,174,184,0.88));
+      cursor: pointer; backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%);
+      box-shadow: 0 12px 28px rgba(122,155,184,0.34), inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -1px 0 rgba(90,120,150,0.18);
+      transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease), filter 0.16s var(--ease);
+    }
+    .cta-main:active { transform: scale(0.975); filter: brightness(1.04); }
+    .cta-sub, .btn, .tab, .menu-item {
+      backdrop-filter: blur(14px) saturate(155%); -webkit-backdrop-filter: blur(14px) saturate(155%);
+      box-shadow: 0 6px 18px rgba(90,120,150,0.08), inset 0 1px 0 rgba(255,255,255,0.85);
+      transition: transform 0.16s var(--ease), background 0.16s var(--ease);
+    }
+    .cta-sub:active, .btn:active, .tab:active, .menu-item:active { transform: scale(0.97); }
+    .card {
+      backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
     }
     .cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .cta-sub {
@@ -208,13 +220,13 @@
       color: var(--ink); border-radius: 999px; padding: 7px 14px;
       font-size: 13px; cursor: pointer;
     }
-    .tab.active { background: var(--mist); border-color: var(--mist); color: #fff; }
+    .tab.active { background: linear-gradient(135deg, #7A9BB8, #93B2CB); border-color: rgba(255,255,255,0.6); color: #fff; box-shadow: 0 8px 20px rgba(122,155,184,0.30), inset 0 1px 0 rgba(255,255,255,0.6); }
 
     .btn {
       border: 1px solid var(--line); background: #fff; color: var(--ink);
       border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer;
     }
-    .btn.primary { background: var(--mist); border-color: var(--mist); color: #fff; }
+    .btn.primary { background: linear-gradient(135deg, #7A9BB8, #A8C0D6 60%, #E3AEB8); border-color: rgba(255,255,255,0.6); color: #fff; font-weight: 600; box-shadow: 0 8px 20px rgba(122,155,184,0.28), inset 0 1px 0 rgba(255,255,255,0.6); }
     .btn.primary:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn.rose { background: var(--rose-soft); border-color: rgba(216,154,164,0.45); color: var(--rose-deep); }
 
@@ -251,15 +263,12 @@
 
     /* 树洞回复手风琴（轻量 max-height + GPU transform + opacity，避免 grid 卡顿） */
     .drawer {
-      max-height: 0; overflow: hidden; opacity: 0;
-      transform: translate3d(0, -6px, 0);
-      transition: max-height 0.26s var(--ease), opacity 0.22s var(--ease), transform 0.26s var(--ease), margin-top 0.22s var(--ease);
-      will-change: max-height, opacity, transform;
+      display: grid; grid-template-rows: 0fr; opacity: 0;
+      transition: grid-template-rows 0.32s var(--ease), opacity 0.24s var(--ease), margin-top 0.24s var(--ease);
     }
-    .drawer > .drawer-inner { overflow: hidden; }
+    .drawer > .drawer-inner { overflow: hidden; min-height: 0; }
     .drawer.open {
-      max-height: 560px; opacity: 1;
-      transform: translate3d(0, 0, 0); margin-top: 12px;
+      grid-template-rows: 1fr; opacity: 1; margin-top: 12px;
     }
     .drawer-toggle { display: inline-flex; align-items: center; gap: 4px; }
     .drawer-toggle .chev { display: inline-block; font-size: 11px; transition: transform 0.26s var(--ease); }
@@ -697,6 +706,30 @@
         </div>
       </div>
       <div class="card">
+        <div class="meta"><span>此刻的我</span><span>不用选对，选真的</span></div>
+        <div class="tabs" id="moodTabs">
+          <button type="button" class="tab" onclick="pickMood(this,'累了就先歇着，余温社陪你把今晚过完。')">很累</button>
+          <button type="button" class="tab" onclick="pickMood(this,'委屈不用讲道理，先被听见就好。')">委屈</button>
+          <button type="button" class="tab" onclick="pickMood(this,'睡不着的夜里，有人醒着陪你。')">睡不着</button>
+          <button type="button" class="tab" onclick="pickMood(this,'想安静也是一种需要，这里不吵你。')">想安静</button>
+          <button type="button" class="tab" onclick="pickMood(this,'还不错的时刻，也值得被记住。')">还不错</button>
+        </div>
+        <p class="muted" id="moodText" style="margin:0;">点一个最接近此刻的，看看余温社想对你说什么。</p>
+      </div>
+      <div class="card">
+        <div class="meta"><span>5-4-3-2-1 着陆练习</span><span>慌的时候用</span></div>
+        <p class="muted" style="margin:0;line-height:1.9;">
+          看见 <strong>5</strong> 样东西 · 摸到 <strong>4</strong> 种触感 · 听见 <strong>3</strong> 种声音<br>
+          闻到 <strong>2</strong> 种气味 · 尝到 <strong>1</strong> 种味道<br>
+          慢慢来，你正在回到此刻，这里是安全的。
+        </p>
+      </div>
+      <div class="card">
+        <div class="meta"><span>今晚只做一件小事</span><span>点一下抽一张</span></div>
+        <p class="muted" id="tinyTask" style="margin:0 0 12px;">喝一杯温水，或者把手机放远十分钟。</p>
+        <button type="button" class="btn primary" onclick="drawTinyTask()">换一件小事</button>
+      </div>
+      <div class="card">
         <div class="meta"><span>专业支持与危机热线</span><span>随时可拨打</span></div>
         <div class="hotline-box"><strong>12356</strong>全国统一心理援助热线（免费、专业、保密）</div>
         <div class="hotline-box"><strong>110</strong>公安报警与紧急安全求助</div>
@@ -725,8 +758,8 @@
         <div class="stat-grid">
           <div class="stat-card"><strong id="statTodayServed">0 / 3</strong><span>今日接待</span></div>
           <div class="stat-card"><strong id="statTotalServed">0</strong><span>累计接待</span></div>
-          <div class="stat-card"><strong id="statMyHoles">0</strong><span>我的树洞</span></div>
-          <div class="stat-card"><strong id="statMyHugs">0</strong><span>收到抱抱</span></div>
+          <div class="stat-card" role="button" tabindex="0" style="cursor:pointer;" onclick="jumpToMyHoles()"><strong id="statMyHoles">0</strong><span>我的树洞 ›</span></div>
+          <div class="stat-card" role="button" tabindex="0" style="cursor:pointer;" onclick="jumpToMyHoles()"><strong id="statMyHugs">0</strong><span>收到抱抱 ›</span></div>
         </div>
       </div>
 
@@ -1719,6 +1752,22 @@
     }
 
     /* 4-7-8 呼吸练习 */
+    function pickMood(el, text) {
+      document.querySelectorAll('#moodTabs .tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('moodText').textContent = text;
+    }
+    const TINY_TASKS = [
+      '喝一杯温水，慢慢喝完。', '把手机放远十分钟，看看窗外。', '洗个热水脸，或者冲个澡。',
+      '给树洞放一句话，不用想好再说。', '把明天要穿的衣服先放好。', '听一首以前喜欢的歌。',
+      '伸个懒腰，活动一下肩膀。', '写下今天唯一一件还不错的小事。', '早点关灯，睡不着也闭眼休息。'
+    ];
+    function drawTinyTask() {
+      const el = document.getElementById('tinyTask');
+      let next = TINY_TASKS[Math.floor(Math.random() * TINY_TASKS.length)];
+      if (next === el.textContent) next = TINY_TASKS[(TINY_TASKS.indexOf(next) + 1) % TINY_TASKS.length];
+      el.textContent = next;
+    }
     function toggleBreath() {
       const circle = document.getElementById('breathCircle');
       if (breathTimer) { stopBreathIfRunning(); return; }
