@@ -684,6 +684,9 @@
     @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
     #reportModal, #exitModal, #rateModal, #tagModal, #avatarModal { animation: modalFade .22s ease; }
     #reportModal > div, #exitModal > div, #rateModal > div, #tagModal > div, #avatarModal > div { animation: modalPop .3s cubic-bezier(.2,.9,.3,1.15); }
+
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    #volProfileModal > div { animation: sheetUp .38s cubic-bezier(.2,.9,.25,1); }
   </style>
 </head>
 <body>
@@ -1973,19 +1976,22 @@
       openHoleProfile(item.code || '', item.nick || '匿名同伴', item.avatar || '', item.vol ? 1 : 0);
     }
     async function openHoleProfile(code, nick, avatar, vol) {
-      let extra = '';
-      try {
-        const d = await (await fetch(API_BASE + '/volunteers')).json();
-        const v = (d.volunteers || []).find(x => x.code === code);
-        if (v) extra = '<div style="color:#D9A441;font-weight:700;margin-top:6px;">★ ' + v.avg + ' · 已陪伴 ' + v.count + ' 次</div>' +
-          '<h4 style="margin:18px 0 8px;color:#46617A;">💌 大家的话</h4>' +
-          ((v.comments || []).length ? v.comments.map(c => '<div class="reply-box" style="margin:0 0 8px;"><span class="stars">' + '★'.repeat(c.stars) + '</span> ' + esc(c.text) + ' <span class="hole-code">' + esc(c.time) + ' · 匿名</span></div>').join('') : '<p class="muted">还没有文字评价。</p>');
-      } catch(e) {}
+      document.getElementById('volProfileBody').innerHTML = '<p class="muted" style="text-align:center;">加载中…</p>';
+      document.getElementById('volProfileModal').style.display = 'flex';
+      let d = { holes: [], rating: null };
+      try { d = await (await fetch(API_BASE + '/profile?code=' + encodeURIComponent(code))).json(); } catch(e) {}
+      const r = d.rating;
+      const medal = r ? (r.count >= 100 ? '🏆 余温守护者' : r.count >= 50 ? '☀️ 暖阳' : r.count >= 10 ? '🌅 初光' : '🌱 新芽') : '';
       document.getElementById('volProfileBody').innerHTML =
         '<div style="text-align:center;">' + avatarHtml(code, avatar) +
         '<div style="font-size:19px;font-weight:700;margin-top:8px;">' + esc(nick) + '</div>' +
-        '<div style="margin:6px 0;">' + founderMini(code) + volMini(vol, code) + ' <span class="hole-code">' + esc(code) + '</span></div></div>' + extra;
-      document.getElementById('volProfileModal').style.display = 'flex';
+        '<div style="margin:6px 0;">' + founderMini(code) + volMini(vol, code) + ' <span class="hole-code">' + esc(code) + '</span></div>' +
+        (r ? '<div style="color:#D9A441;font-weight:700;">★ ' + r.avg + ' · 已陪伴 ' + r.count + ' 次</div><div style="font-size:13px;color:#7A8FA3;margin-top:4px;">' + medal + '</div>' : '') +
+        '</div>' +
+        '<h4 style="margin:18px 0 8px;color:#46617A;">🌙 他发布的树洞</h4>' +
+        ((d.holes || []).length ? d.holes.map(x => '<div class="reply-box" style="margin:0 0 8px;">' + esc(x.text) + '<div class="hole-code" style="margin-top:4px;">' + esc(x.time) + ' · 抱抱 ' + x.hugs + '</div></div>').join('') : '<p class="muted">还没有发布树洞。</p>') +
+        (r ? '<h4 style="margin:18px 0 8px;color:#46617A;">💌 大家的话</h4>' +
+          ((r.comments || []).length ? r.comments.map(c => '<div class="reply-box" style="margin:0 0 8px;"><span class="stars">' + '★'.repeat(c.stars) + '</span> ' + esc(c.text) + ' <span class="hole-code">' + esc(c.time) + ' · 匿名</span></div>').join('') : '<p class="muted">还没有文字评价。</p>') : '');
     }
     function openVolProfile(vi) {
       const v = (window._volWallList || [])[vi]; if (!v) return;
@@ -2010,7 +2016,7 @@
         if (!list.length) { box.innerHTML = '<p class="muted" style="margin:0;">还没有志愿者收到评价。等第一位余温传递者陪完一个人，这里就会亮起来。</p>'; return; }
         window._volWallList = list;
         box.innerHTML = list.map((v, vi) =>
-          '<div class="vol-wall-item" style="cursor:pointer;" onclick="openVolProfile(' + vi + ')"><div class="hole-head" style="margin-bottom:6px;">' +
+          '<div class="vol-wall-item" style="cursor:pointer;" onclick="openHoleProfile(\'' + v.code + '\',\'' + esc(v.nick) + '\',\'' + (v.avatar || '') + '\',1)"><div class="hole-head" style="margin-bottom:6px;">' +
           avatarHtml(v.code, v.avatar) +
           '<span class="hole-who"><span class="hole-nick">' + esc(v.nick) + '</span>' +
           '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>' +
