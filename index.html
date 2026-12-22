@@ -833,6 +833,12 @@
         </div>
       </div>
 
+      <div class="card" id="adminCard" style="display:none;border:1px solid #EFD3D9;">
+        <div class="meta"><span>✦ 管理员</span><span>仅创始人可见</span></div>
+        <p class="muted" id="adminStats" style="margin:0 0 12px;">点下面查看余温社数据；在树洞里你能看到删除按钮，可清理违规纸条。</p>
+        <button type="button" class="btn primary" onclick="loadAdminStats()">查看数据</button>
+      </div>
+
       <div class="card">
         <div class="meta"><span>我的匿名头像</span><span>只显示图案，不暴露身份</span></div>
         <div class="avatar-grid" id="avatarGrid"></div>
@@ -1099,6 +1105,7 @@
 
     function safeStorageSet(key, value) {
 
+    const IMG_AVATARS = ['cat','bunny','bear','fox','panda','penguin','girl','boy','pixel-cat','pixel-girl','pixel-bunny','pixel-boy'];
     const AVATARS = [
       ['🌙','#DCE8F2'],['⭐','#F6ECD4'],['☁️','#E6EEF5'],['🐱','#F3E2E6'],
       ['🍃','#E2EFE3'],['🌧️','#DCE8F2'],['🕯️','#F6E7D8'],['✈️','#E6EEF5'],
@@ -1108,14 +1115,21 @@
     ];
     let myAvatarIdx = Number(safeStorageGet('yuwen_avatar_idx') || 0);
     if (!(myAvatarIdx >= 0 && myAvatarIdx < AVATARS.length)) myAvatarIdx = 0;
+    let myAvatarImg = safeStorageGet('yuwen_avatar_img') || (typeof userCode !== 'undefined' && userCode === 'YW001' ? 'xiaoguai' : '');
     function renderAvatars() {
       const grid = document.getElementById('avatarGrid');
-      if (grid) grid.innerHTML = AVATARS.map((a, i) =>
-        '<button type="button" class="avatar-opt' + (i === myAvatarIdx ? ' picked' : '') + '" style="background:' + a[1] + ';" onclick="pickAvatar(' + i + ')" aria-label="头像' + (i+1) + '">' + a[0] + '</button>').join('');
+      if (grid) grid.innerHTML =
+        IMG_AVATARS.map(n => '<button type="button" class="avatar-opt' + (myAvatarImg === n ? ' picked' : '') + '" style="overflow:hidden;padding:0;" onclick="pickAvatarImg(\'' + n + '\')" aria-label="头像' + n + '"><img src="avatars/' + n + '.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"></button>').join('')
+        + AVATARS.map((a, i) => '<button type="button" class="avatar-opt' + (!myAvatarImg && i === myAvatarIdx ? ' picked' : '') + '" style="background:' + a[1] + ';" onclick="pickAvatar(' + i + ')" aria-label="头像' + (i+1) + '">' + a[0] + '</button>').join('');
       const mine = document.getElementById('myAvatar');
-      if (mine) { mine.textContent = AVATARS[myAvatarIdx][0]; mine.style.background = AVATARS[myAvatarIdx][1]; }
+      if (mine) {
+        if (myAvatarImg) { mine.innerHTML = '<img src="avatars/' + myAvatarImg + '.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">'; mine.style.background = 'transparent'; }
+        else { mine.textContent = AVATARS[myAvatarIdx][0]; mine.style.background = AVATARS[myAvatarIdx][1]; }
+      }
     }
+    function pickAvatarImg(n) { myAvatarImg = n; safeStorageSet('yuwen_avatar_img', n); renderAvatars(); }
     function pickAvatar(i) {
+      myAvatarImg = ''; safeStorageSet('yuwen_avatar_img', '');
       myAvatarIdx = i;
       safeStorageSet('yuwen_avatar_idx', String(i));
       renderAvatars();
@@ -1576,6 +1590,28 @@
       renderHoles();
     }
 
+
+    function isAdmin() { return userCode === 'YW001' || userCode === 'YW002'; }
+    function adminPass() {
+      let pw = sessionStorage.getItem('yuwen_admin_pw') || '';
+      if (!pw) { pw = prompt('输入你的登录密码确认管理员身份') || ''; if (pw) sessionStorage.setItem('yuwen_admin_pw', pw); }
+      return pw;
+    }
+    async function loadAdminStats() {
+      const el = document.getElementById('adminStats');
+      try {
+        const res = await fetch(API_BASE + '/admin/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: userCode, password: adminPass() }) });
+        const d = await res.json();
+        if (!res.ok) { sessionStorage.removeItem('yuwen_admin_pw'); el.textContent = d.error || '失败'; return; }
+        el.textContent = '注册用户 ' + d.users + ' 人 · 树洞纸条 ' + d.holes + ' 张 · 回信 ' + d.replies + ' 条 · 正在排队匹配 ' + d.waiting + ' 人';
+      } catch (e) { el.textContent = '网络开小差了，再试一次'; }
+    }
+    async function adminDeleteHole(id) {
+      if (!confirm('删除这张纸条和它的回信？')) return;
+      const res = await fetch(API_BASE + '/admin/hole/' + id + '/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: userCode, password: adminPass() }) });
+      if (res.ok) { holes = holes.filter(x => x.id !== id); renderHoles(); }
+      else { sessionStorage.removeItem('yuwen_admin_pw'); alert('删除失败，密码可能不对'); }
+    }
     function jumpToMyHoles() {
       go(1);
       const myTab = document.querySelector('#holeFilterTabs .tab[data-tag="mine"]');
@@ -1629,7 +1665,10 @@
               <div class="hug-wrap">
                 <button type="button" class="hug-btn ${hugged ? 'active' : ''}" onclick="hugHole(${h.id}, this)">${hugged ? '已抱抱' : '抱抱'} · <span>${h.hugs}</span></button>
               </div>
-              <button type="button" class="btn drawer-toggle ${isOpen ? 'open' : ''}" id="toggle-${h.id}" onclick="toggleDrawer(${h.id})"><span>${isOpen ? '收起回信' : '查看回信'} (${replies.length})</span><span class="chev">▾</span></button>
+              <span style="display:flex;gap:8px;align-items:center;">
+                ${isAdmin() ? `<button type="button" class="btn rose" style="padding:6px 12px;font-size:12px;" onclick="adminDeleteHole(${h.id})">删除</button>` : ''}
+                <button type="button" class="btn drawer-toggle ${isOpen ? 'open' : ''}" id="toggle-${h.id}" onclick="toggleDrawer(${h.id})"><span>${isOpen ? '收起回信' : '查看回信'} (${replies.length})</span><span class="chev">▾</span></button>
+              </span>
             </div>
             <div class="drawer ${isOpen ? 'open' : ''}" id="drawer-${h.id}">
               <div class="drawer-inner">
@@ -1886,7 +1925,9 @@
       document.getElementById('profileNick').textContent = userNick || '未登录';
       document.getElementById('profileCode').textContent = `编号：${userCode || '—'}`;
       const badge = document.getElementById('profileRoleBadge');
-      badge.textContent = volState.isVolunteer ? '余温传递者' : '普通成员';
+      badge.textContent = (userCode === 'YW001' || userCode === 'YW002') ? '✦ 创始人 · 管理员' : (volState.isVolunteer ? '余温传递者' : '普通成员');
+      const adminCard = document.getElementById('adminCard');
+      if (adminCard) adminCard.style.display = (userCode === 'YW001' || userCode === 'YW002') ? 'block' : 'none';
       badge.classList.toggle('vol', volState.isVolunteer);
       document.getElementById('statTodayServed').textContent = `${volState.todayServed} / 3`;
       document.getElementById('statTotalServed').textContent = String(volState.totalServed);
