@@ -679,6 +679,11 @@
     #rateModal h3 { color: #C08A2D !important; }
     #exitModal h3 { color: #5E84A6 !important; }
     .match-orb-card { background: linear-gradient(150deg, rgba(228,238,247,.9), rgba(247,233,237,.9)) !important; }
+
+    @keyframes modalPop { from { opacity: 0; transform: translateY(28px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+    #reportModal, #exitModal, #rateModal, #tagModal, #avatarModal { animation: modalFade .22s ease; }
+    #reportModal > div, #exitModal > div, #rateModal > div, #tagModal > div, #avatarModal > div { animation: modalPop .3s cubic-bezier(.2,.9,.3,1.15); }
   </style>
 </head>
 <body>
@@ -2415,7 +2420,8 @@
           if (vpi) vpi.innerHTML = '<div class="peer-info">' + avatarHtml(m.peerCode, m.peerAvatar) +
             '<div><div class="hole-who"><span class="hole-nick">' + esc(m.peerNick || '匿名') + '</span>' +
             founderMini(m.peerCode) + '<span class="hole-code">' + esc(m.peerCode || '') + '</span></div>' +
-            '<div class="peer-reason">' + (m.peerReason ? '他此刻的状态：' + esc(m.peerReason) : '他没有留下状态，先轻轻打个招呼吧。') + '</div></div></div>';
+            '<div class="peer-reason">' + (m.peerReason ? '他此刻的状态：' + esc(m.peerReason) : '他没有留下状态，先轻轻打个招呼吧。') + '</div>' +
+            '<div class="peer-reason" style="color:#B05A6E;font-weight:600;">💡 小提示：先留意他来的原因，顺着他的状态轻轻开口，不评判、不催促。</div></div></div>';
           log.innerHTML = '<div class="reply-box msg-other">已接通，你可以先温和地打个招呼。</div>';
           document.getElementById('volChatCard').style.display = 'flex';
           startVolChatTimer();
