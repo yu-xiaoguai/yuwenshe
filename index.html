@@ -580,6 +580,17 @@
       border: 1px solid rgba(240,217,168,0.5); }
     .founder-mini img { width: 16px; height: 16px; border-radius: 50%; display: block; }
     .reply-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+
+    .tag-group { margin-bottom: 12px; }
+    .tag-group-title { font-size: 12px; color: #93A7B8; margin-bottom: 7px; letter-spacing: 0.05em; }
+    .tag-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag-chip { border: 1px solid #DCE6EE; background: #fff; color: #5A7186; border-radius: 999px;
+      padding: 6px 13px; font-size: 13px; cursor: pointer; transition: opacity .15s; }
+    .tag-chip:active { opacity: .65; }
+    .tag-chip.on { background: #5E84A6; border-color: #5E84A6; color: #fff; font-weight: 600; }
+    .tag-chip.want.on { background: #C98A97; border-color: #C98A97; }
+    .peer-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+    .peer-tag { font-size: 11px; background: #EEF3F8; color: #5A7186; border-radius: 999px; padding: 3px 9px; }
   </style>
 </head>
 <body>
@@ -696,6 +707,8 @@
           <button type="button" class="tab" onclick="toggleReason(this)">睡不着</button>
         </div>
         <input type="text" id="reasonInput" maxlength="120" placeholder="想补充一句也可以（可选，最多 120 字）" />
+        <p class="muted" style="margin:12px 0 8px;">希望对方是什么样的人（可选，选了优先匹配相似标签）：</p>
+        <div id="wantTagPicker"></div>
         <div class="row">
           <button type="button" class="btn primary" onclick="beginMatch()">开始匹配同辈陪伴</button>
         </div>
@@ -720,6 +733,7 @@
             <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="exitUserChat()">退出对话</button>
           </div>
         </div>
+        <div class="peer-tags" id="peerTags"></div>
         <div class="chat-log" id="chatLog">
           <div class="reply-box msg-other">在呢，今晚想聊点什么？</div>
         </div>
@@ -863,8 +877,8 @@
           <span class="role-badge" id="profileRoleBadge">普通成员</span>
         </div>
         <div style="display:flex;align-items:center;gap:14px;">
-          <div class="my-avatar" id="myAvatar">🌙</div>
-          <strong id="profileNick" style="font-size:19px;">未登录</strong>
+          <div class="my-avatar" id="myAvatar" role="button" tabindex="0" title="点头像换头像" style="cursor:pointer;" onclick="openAvatarPicker()">🌙</div>
+          <div><strong id="profileNick" style="font-size:19px;">未登录</strong><div class="muted" style="font-size:11px;margin-top:2px;">点头像可以换头像</div></div>
         </div>
         <div class="stat-grid">
           <div class="stat-card"><strong id="statTodayServed">0 / 3</strong><span>今日接待</span></div>
@@ -881,8 +895,8 @@
       </div>
 
       <div class="card">
-        <div class="meta"><span>我的匿名头像</span><span>只显示图案，不暴露身份</span></div>
-        <div class="avatar-grid" id="avatarGrid"></div>
+        <div class="meta"><span>我的标签</span><span>匹配时优先遇到相似的人</span></div>
+        <div id="tagPicker"></div>
       </div>
 
       <div class="card">
@@ -1183,7 +1197,51 @@
       safeStorageSet('yuwen_avatar_idx', String(i));
       renderAvatars();
     }
+
     function myAvatarEmoji() { return AVATARS[myAvatarIdx][0]; }
+    function openAvatarPicker() { renderAvatars(); const m=document.getElementById('avatarModal'); if(m) m.style.display='flex'; }
+    function closeAvatarPicker() { const m=document.getElementById('avatarModal'); if(m) m.style.display='none'; }
+
+    const TAG_GROUPS = [
+      ['性格', ['温柔倾听','话痨','安静陪伴','理性分析','幽默','慢热','共情强','直来直去']],
+      ['爱好', ['音乐','游戏','动漫','读书','运动','美食','猫猫','电影','追剧','手工']],
+      ['想聊的', ['学业','工作','感情','家庭','失眠','孤独','焦虑','日常闲聊']],
+      ['MBTI', ['INFP','INFJ','INTP','INTJ','ENFP','ENFJ','ENTP','ENTJ','ISFP','ISFJ','ISTP','ISTJ','ESFP','ESFJ','ESTP','ESTJ']],
+    ];
+    let myTags = safeStorageGet('yuwen_my_tags') || [];
+    if (!Array.isArray(myTags)) myTags = [];
+    let wantTags = safeStorageGet('yuwen_want_tags') || [];
+    if (!Array.isArray(wantTags)) wantTags = [];
+    function renderTagPicker() {
+      const box = document.getElementById('tagPicker'); if (!box) return;
+      box.innerHTML = TAG_GROUPS.map(g =>
+        '<div class="tag-group"><div class="tag-group-title">' + g[0] + (g[0]==='MBTI' ? '（单选）' : '') + '</div><div class="tag-chips">' +
+        g[1].map(t => '<button type="button" class="tag-chip' + (myTags.includes(t) ? ' on' : '') + '" onclick="toggleMyTag(\'' + t + '\',\'' + g[0] + '\')">' + t + '</button>').join('') +
+        '</div></div>').join('')
+        + '<p class="muted" style="margin:4px 0 0;font-size:12px;">已选 ' + myTags.length + ' 个。志愿者和倾诉者都会带上自己的标签，匹配时系统优先把标签相似的人配到一起；没有相似的也不会让你干等。</p>';
+      const wbox = document.getElementById('wantTagPicker');
+      if (wbox) {
+        const flat = TAG_GROUPS.flatMap(g => g[1]);
+        wbox.innerHTML = '<div class="tag-chips">' + flat.map(t =>
+          '<button type="button" class="tag-chip want' + (wantTags.includes(t) ? ' on' : '') + '" onclick="toggleWantTag(\'' + t + '\')">' + t + '</button>').join('') + '</div>';
+      }
+    }
+    function toggleMyTag(t, group) {
+      if (group === 'MBTI') {
+        const mbtis = TAG_GROUPS[3][1];
+        const had = myTags.includes(t);
+        myTags = myTags.filter(x => !mbtis.includes(x));
+        if (!had) myTags.push(t);
+      } else if (myTags.includes(t)) myTags = myTags.filter(x => x !== t);
+      else { if (myTags.length >= 12) return; myTags.push(t); }
+      safeStorageSet('yuwen_my_tags', myTags); renderTagPicker();
+    }
+    function toggleWantTag(t) {
+      if (wantTags.includes(t)) wantTags = wantTags.filter(x => x !== t);
+      else { if (wantTags.length >= 8) return; wantTags.push(t); }
+      safeStorageSet('yuwen_want_tags', wantTags); renderTagPicker();
+    }
+
 
     function clampText(val, maxLen) { return String(val || '').trim().slice(0, maxLen); }
     function esc(s) {
@@ -1536,7 +1594,7 @@
       if (matchWs) { try { matchWs.close(); } catch(e){} }
       matchWs = new WebSocket(MATCH_WS_URL);
       matchWs.onopen = () => {
-        matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker', avatar: myAvatarEmoji() }));
+        matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker', avatar: myAvatarKey(), tags: myTags, want: wantTags }));
         clearInterval(matchPingTimer);
         matchPingTimer = setInterval(() => { if (matchWs && matchWs.readyState === 1) matchWs.send(JSON.stringify({type:'ping'})); }, 25000);
       };
@@ -1549,7 +1607,9 @@
           userChatEnded = false;
           document.getElementById('matchBox').style.display = 'none';
           document.getElementById('chatBox').style.display = 'block';
-          document.getElementById('peerName').textContent = (m.peerAvatar ? m.peerAvatar + ' ' : '') + (m.peerRole === 'volunteer' ? '陪伴者 ' : '同伴 ') + (m.peerNick || '匿名');
+          document.getElementById('peerName').textContent = (m.peerRole === 'volunteer' ? '陪伴者 ' : '同伴 ') + (m.peerNick || '匿名');
+          const pt = document.getElementById('peerTags');
+          if (pt) pt.innerHTML = (m.peerTags || []).map(t => '<span class="peer-tag">' + esc(t) + '</span>').join('');
           log.innerHTML = '<div class="reply-box msg-other">你好，我在呢。今晚想聊点什么，慢慢说。</div>';
           startUserChatTimer();
           syncResumeBanner();
@@ -1890,7 +1950,7 @@
       btn.textContent = '正在等待倾诉者…';
       if (volWs) { try { volWs.close(); } catch(e){} }
       volWs = new WebSocket(MATCH_WS_URL);
-      volWs.onopen = () => volWs.send(JSON.stringify({ type: 'join', nick: userNick || '志愿者', role: 'volunteer', avatar: myAvatarEmoji() }));
+      volWs.onopen = () => volWs.send(JSON.stringify({ type: 'join', nick: userNick || '志愿者', role: 'volunteer', avatar: myAvatarKey(), tags: myTags, want: wantTags }));
       volWs.onmessage = (ev) => {
         let m; try { m = JSON.parse(ev.data); } catch(e) { return; }
         const log = document.getElementById('volChatLog');
@@ -1984,6 +2044,7 @@
     /* 我的主页同步 */
     function syncProfileUI() {
       renderAvatars();
+      renderTagPicker();
       document.getElementById('profileNick').textContent = userNick || '未登录';
       document.getElementById('profileCode').textContent = `编号：${userCode || '—'}`;
       const badge = document.getElementById('profileRoleBadge');
