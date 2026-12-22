@@ -1674,6 +1674,7 @@
       `).join('');
       document.getElementById('examErr').textContent = '';
       document.getElementById('examCard').style.display = 'block';
+      document.getElementById('examCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function pickOpt(qIdx, key, btn) {
