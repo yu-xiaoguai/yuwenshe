@@ -1922,6 +1922,7 @@
 
     /* 我的主页同步 */
     function syncProfileUI() {
+      renderAvatars();
       document.getElementById('profileNick').textContent = userNick || '未登录';
       document.getElementById('profileCode').textContent = `编号：${userCode || '—'}`;
       const badge = document.getElementById('profileRoleBadge');
