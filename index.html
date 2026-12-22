@@ -1127,6 +1127,14 @@
     }
 
     function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (e) {
+        showStorageNotice('本地存储异常，已切换为临时模式，刷新后数据可能不保留');
+        return false;
+      }
+    }
 
     const IMG_AVATARS = ['cat','bunny','bear','fox','panda','penguin','girl','boy','pixel-cat','pixel-girl','pixel-bunny','pixel-boy'];
     const AVATARS = [
@@ -1158,14 +1166,6 @@
       renderAvatars();
     }
     function myAvatarEmoji() { return AVATARS[myAvatarIdx][0]; }
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-        return true;
-      } catch (e) {
-        showStorageNotice('本地存储异常，已切换为临时模式，刷新后数据可能不保留');
-        return false;
-      }
-    }
 
     function clampText(val, maxLen) { return String(val || '').trim().slice(0, maxLen); }
     function esc(s) {
