@@ -1506,15 +1506,35 @@
       btn.textContent = capped ? '今日已锁定（休息中）' : '开始接待 / 匹配倾诉者';
     }
 
+    let volWs = null;
     function startVolMatch() {
-      // TODO 待后端实现：志愿者接单匹配逻辑位置（需服务端原子分配来访者，并在数据库层强校验单日 3 人接待上限，防止清除 localStorage 绕过）
       if (volState.todayServed >= 3) return;
-      currentVisitor = visitorsPool[volState.totalServed % visitorsPool.length];
-      document.getElementById('volVisitorMeta').textContent = `来访者 ${currentVisitor.code} · ${currentVisitor.tag}`;
-      document.getElementById('volChatLog').innerHTML = `<div class="reply-box msg-other">${esc(currentVisitor.opening)}</div>`;
-      document.getElementById('volChatCard').style.display = 'block';
-      startVolChatTimer();
-      document.getElementById('volChatCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const btn = document.getElementById('volMatchBtn');
+      btn.disabled = true;
+      btn.textContent = '正在等待倾诉者…';
+      if (volWs) { try { volWs.close(); } catch(e){} }
+      volWs = new WebSocket(MATCH_WS_URL);
+      volWs.onopen = () => volWs.send(JSON.stringify({ type: 'join', nick: userNick || '志愿者', role: 'volunteer' }));
+      volWs.onmessage = (ev) => {
+        let m; try { m = JSON.parse(ev.data); } catch(e) { return; }
+        const log = document.getElementById('volChatLog');
+        if (m.type === 'matched') {
+          volChatEnded = false;
+          document.getElementById('volVisitorMeta').textContent = '来访者 ' + (m.peerNick || '匿名');
+          log.innerHTML = '<div class="reply-box msg-other">已接通，你可以先温和地打个招呼。</div>';
+          document.getElementById('volChatCard').style.display = 'block';
+          startVolChatTimer();
+          document.getElementById('volChatCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (m.type === 'chat') {
+          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.text) + '</div>');
+          log.scrollTop = log.scrollHeight;
+        } else if (m.type === 'ended') {
+          volChatEnded = true;
+          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.reason || '本次陪伴已结束') + '</div>');
+          stopVolChatTimer();
+        }
+      };
+      volWs.onclose = () => { syncVolUI(); };
     }
 
     function useVolQuick(text) {
@@ -1532,9 +1552,11 @@
       log.insertAdjacentHTML('beforeend', `<div class="reply-box msg-self">${esc(v)}</div>`);
       inp.value = '';
       log.scrollTop = log.scrollHeight;
+      if (volWs && volWs.readyState === 1) volWs.send(JSON.stringify({ type: 'chat', text: v }));
     }
 
     function endVolSession() {
+      if (volWs) { try { volWs.send(JSON.stringify({type:'leave'})); volWs.close(); } catch(e){} volWs = null; }
       // TODO 待后端实现：结束接待时需由后端事务更新 todayServed / totalServed 并归档/清理临时会话
       stopVolChatTimer();
       volChatEnded = false;
