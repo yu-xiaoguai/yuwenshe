@@ -683,6 +683,12 @@
         </button>
       </div>
 
+      
+      <div class="card" id="dailyQuoteCard" style="text-align:center;padding:22px 20px;">
+        <div class="meta" style="justify-content:center;"><span>今日一句</span></div>
+        <p id="dailyQuote" style="margin:6px 0 8px;font-size:16px;line-height:1.8;color:#33475C;"></p>
+        <p id="dailyQuoteAuthor" class="muted" style="margin:0;font-size:12px;"></p>
+      </div>
       <div class="card" id="homeLatestHole">
         <div class="meta"><span id="homeHoleMeta">树洞 · 最新纸条</span><span id="homeHoleTime"></span></div>
         <p class="safe-text" id="homeHoleText" style="margin:0;font-size:14px;line-height:1.68;">树洞里还没有纸条，来放下第一句没处说的话吧。</p>
@@ -722,6 +728,10 @@
         </div>
         <p style="margin:6px 0;font-weight:600;font-size:16px;letter-spacing:0.02em;color:#33475C;">正在轻轻为你匹配志愿者<span class="match-dots"></span></p>
         <p class="muted" style="margin:0 0 12px;">不催促，也不需要提前想好怎么表达。</p>
+        <div id="matchWaitTip" style="display:none;margin:0 0 12px;">
+          <p class="muted" style="margin:0 0 10px;">现在志愿者可能都在忙。你可以继续等，也可以先去树洞留一张纸条，有人会回信的。</p>
+          <button type="button" class="btn" onclick="cancelMatch();go(1);">去树洞留纸条</button>
+        </div>
         <button type="button" class="btn" onclick="cancelMatch()">取消匹配 / 退出</button>
       </div>
 
@@ -730,6 +740,7 @@
           <span id="peerName">陪伴者</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="timer-badge" id="userChatTimer">00:00 / 45:00</span>
+            <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="reportPeer()">举报</button>
             <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="exitUserChat()">退出对话</button>
           </div>
         </div>
@@ -892,6 +903,8 @@
         <div class="meta"><span>✦ 管理员</span><span>仅创始人可见</span></div>
         <p class="muted" id="adminStats" style="margin:0 0 12px;">点下面查看余温社数据；在树洞里你能看到删除按钮，可清理违规纸条。</p>
         <button type="button" class="btn primary" onclick="loadAdminStats()">查看数据</button>
+        <button type="button" class="btn" onclick="loadAdminReports()">查看举报</button>
+        <div id="adminReports" style="margin-top:10px;"></div>
       </div>
 
       <div class="card">
@@ -1212,6 +1225,58 @@
     if (!Array.isArray(myTags)) myTags = [];
     let wantTags = safeStorageGet('yuwen_want_tags') || [];
     if (!Array.isArray(wantTags)) wantTags = [];
+
+    const DAILY_QUOTES = [
+      ['人间有味是清欢。','苏轼'],
+      ['人生如逆旅，我亦是行人。','苏轼'],
+      ['山重水复疑无路，柳暗花明又一村。','陆游'],
+      ['莫愁前路无知己，天下谁人不识君。','高适'],
+      ['海内存知己，天涯若比邻。','王勃'],
+      ['但愿人长久，千里共婵娟。','苏轼'],
+      ['此情可待成追忆，只是当时已惘然。','李商隐'],
+      ['人生自是有情痴，此恨不关风与月。','欧阳修'],
+      ['问世间，情是何物，直教生死相许。','元好问'],
+      ['两情若是久长时，又岂在朝朝暮暮。','秦观'],
+      ['衣带渐宽终不悔，为伊消得人憔悴。','柳永'],
+      ['世事一场大梦，人生几度秋凉。','苏轼'],
+      ['浮生若梦，为欢几何。','李白'],
+      ['长风破浪会有时，直挂云帆济沧海。','李白'],
+      ['天生我材必有用，千金散尽还复来。','李白'],
+      ['不畏浮云遮望眼，自缘身在最高层。','王安石'],
+      ['千磨万击还坚劲，任尔东西南北风。','郑燮'],
+      ['纸上得来终觉浅，绝知此事要躬行。','陆游'],
+      ['不经一番寒彻骨，怎得梅花扑鼻香。','黄蘖禅师'],
+      ['世界上最宽阔的是海洋，比海洋更宽阔的是天空，比天空更宽阔的是人的心灵。','雨果'],
+      ['生活就像海洋，只有意志坚强的人，才能到达彼岸。','马克思'],
+      ['人的一生可能燃烧也可能腐朽，我不能腐朽，我愿意燃烧起来。','奥斯特洛夫斯基'],
+      ['冬天已经到来，春天还会远吗？','雪莱'],
+      ['如果你因失去了太阳而流泪，那么你也将失去群星了。','泰戈尔'],
+      ['生如夏花之绚烂，死如秋叶之静美。','泰戈尔'],
+      ['我们热爱这个世界时，才真正活在这个世界上。','泰戈尔'],
+      ['一个人可以被毁灭，但不能被打败。','海明威'],
+      ['幸福的家庭都是相似的，不幸的家庭各有各的不幸。','列夫·托尔斯泰'],
+      ['人是为了活着本身而活着，而不是为了活着之外的任何事物而活着。','余华'],
+      ['世界上只有一种真正的英雄主义，那就是认清生活的真相后依然热爱生活。','罗曼·罗兰'],
+      ['黑夜无论怎样悠长，白昼总会到来。','莎士比亚'],
+      ['不要为已消逝的年华叹息，必须正视匆匆溜走的时光。','布莱希特'],
+      ['愿你出走半生，归来仍是少年。','苏轼（化用）'],
+      ['心之所向，素履以往；生如逆旅，一苇以航。','七堇年'],
+      ['所有的失去，都会以另一种方式归来。','约翰·肖尔斯'],
+      ['你若爱，生活哪里都可爱。','丰子恺'],
+      ['不乱于心，不困于情，不畏将来，不念过往。','丰子恺'],
+      ['人生最大的幸福，是发现自己爱的人正好也爱着自己。','张爱玲'],
+      ['于千万人之中遇见你所要遇见的人，于千万年之中，时间无涯的荒野里，没有早一步，也没有晚一步。','张爱玲'],
+      ['岁月极美，在于它必然的流逝。春花、秋月、夏日、冬雪。','三毛'],
+    ];
+    function renderDailyQuote() {
+      const now = new Date();
+      const day = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+      const q = DAILY_QUOTES[day % DAILY_QUOTES.length];
+      const el = document.getElementById('dailyQuote');
+      const au = document.getElementById('dailyQuoteAuthor');
+      if (el) el.textContent = '“' + q[0] + '”';
+      if (au) au.textContent = '—— ' + q[1];
+    }
     function renderTagPicker() {
       const box = document.getElementById('tagPicker'); if (!box) return;
       box.innerHTML = TAG_GROUPS.map(g =>
@@ -1587,7 +1652,11 @@
     let matchPingTimer = null;
     const MATCH_WS_URL = 'wss://yuwenshe-match.1193857904.workers.dev/ws';
     const API_BASE = 'https://yuwenshe-match.1193857904.workers.dev';
+    let matchWaitTimer = null;
     function beginMatch() {
+      clearTimeout(matchWaitTimer);
+      const tip = document.getElementById('matchWaitTip'); if (tip) tip.style.display = 'none';
+      matchWaitTimer = setTimeout(() => { const t = document.getElementById('matchWaitTip'); if (t && isMatching) t.style.display = 'block'; }, 60000);
       isMatching = true;
       document.getElementById('talkReasonBox').style.display = 'none';
       document.getElementById('matchBox').style.display = 'block';
@@ -1637,6 +1706,14 @@
       };
     }
 
+    function reportPeer() {
+      const reason = prompt('简单说说发生了什么（管理员会看到，不会告诉对方）：');
+      if (reason === null) return;
+      const peer = document.getElementById('peerName').textContent;
+      fetch(API_BASE + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: userCode || '', peer, reason }) }).catch(() => {});
+      alert('已收到，谢谢你告诉我们。管理员会处理，你可以随时退出对话。');
+    }
     function cancelMatch() {
       isMatching = false;
       if (matchWs) { try { matchWs.send(JSON.stringify({type:'leave'})); matchWs.close(); } catch(e){} matchWs = null; }
@@ -2045,6 +2122,7 @@
     function syncProfileUI() {
       renderAvatars();
       renderTagPicker();
+      renderDailyQuote();
       document.getElementById('profileNick').textContent = userNick || '未登录';
       document.getElementById('profileCode').textContent = `编号：${userCode || '—'}`;
       const badge = document.getElementById('profileRoleBadge');
