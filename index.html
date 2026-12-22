@@ -778,6 +778,7 @@
         <button type="button" class="btn" onclick="closeSettings();go(4);setTimeout(()=>openTagModal(),300)">改标签</button>
         <button type="button" class="btn" onclick="changePassword()">修改密码</button>
         <button type="button" class="btn" onclick="clearChatHistory()">清除本机聊天记录</button>
+        <button type="button" class="btn" onclick="sendFeedback()">💬 意见反馈</button>
       </div>
       <p class="muted" id="settingsInfo" style="text-align:left;margin:0 0 12px;"></p>
       <button type="button" class="btn rose" style="width:100%;" onclick="logout()">退出登录</button>
@@ -1955,6 +1956,14 @@
       if (!confirm('清除这台手机上保存的聊天记录？')) return;
       try { localStorage.removeItem('yuwen_chat_history'); } catch(e){}
       alert('已清除');
+    }
+    async function sendFeedback() {
+      const text = prompt('有什么想反馈的？bug、建议、想法都可以，写完会发到管理员邮箱');
+      if (!text || !text.trim()) return;
+      try {
+        const res = await fetch(API_BASE + '/feedback', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ code: userCode, nick: userNick, text: text.trim() }) });
+        alert(res.ok ? '反馈收到啦，谢谢你🌙' : '发送失败，再试一次');
+      } catch(e) { alert('网络开小差了'); }
     }
     function syncResumeBanner() {
       document.getElementById('resumeBanner').classList.toggle('show', hasActiveUserChat || isMatching || hasActiveVolChat);
