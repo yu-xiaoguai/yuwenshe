@@ -1899,6 +1899,7 @@
           isMatching = false;
           hasActiveUserChat = true;
           userChatEnded = false;
+          try { localStorage.setItem('yuwen_active_session', JSON.stringify({role:'seeker', at:Date.now()})); } catch(e){}
           document.getElementById('matchBox').style.display = 'none';
           document.getElementById('chatBox').style.display = 'flex';
           history.pushState({ yuwenChat: 1 }, '');
@@ -1927,8 +1928,13 @@
         } else if (m.type === 'chat') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.text) + '</div>');
           log.scrollTop = log.scrollHeight;
+        } else if (m.type === 'peerAway') {
+          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">对方暂时离开了页面，5分钟内回来就能继续聊，先等等他。</div>'); log.scrollTop = log.scrollHeight;
+        } else if (m.type === 'peerBack') {
+          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">对方回来啦，继续聊吧。</div>'); log.scrollTop = log.scrollHeight;
         } else if (m.type === 'ended') {
           userChatEnded = true;
+          try { localStorage.removeItem('yuwen_active_session'); } catch(e){}
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.reason || '这次陪伴到这里啦，愿你今晚能睡个好觉。') + '</div>');
           log.scrollTop = log.scrollHeight;
           stopUserChatTimer();
@@ -2495,6 +2501,7 @@
         if (m.type === 'matched') {
           volChatEnded = false;
           hasActiveVolChat = true;
+          try { localStorage.setItem('yuwen_active_session', JSON.stringify({role:'volunteer', at:Date.now()})); } catch(e){}
           document.getElementById('volVisitorMeta').textContent = '来访者 ' + (m.peerNick || '匿名');
           const vpt = document.getElementById('volPeerTags');
           if (vpt) vpt.innerHTML = (m.peerTags || []).map(t => '<span class="peer-tag">' + esc(t) + '</span>').join('');
@@ -2511,8 +2518,13 @@
         } else if (m.type === 'chat') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.text) + '</div>');
           log.scrollTop = log.scrollHeight;
+        } else if (m.type === 'peerAway') {
+          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">来访者暂时离开了页面，5分钟内回来就能继续聊，先等等他。</div>'); log.scrollTop = log.scrollHeight;
+        } else if (m.type === 'peerBack') {
+          log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">来访者回来啦，继续陪他吧。</div>'); log.scrollTop = log.scrollHeight;
         } else if (m.type === 'ended') {
           volChatEnded = true;
+          try { localStorage.removeItem('yuwen_active_session'); } catch(e){}
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.reason || '这次陪伴到这里啦，愿你今晚能睡个好觉。') + '</div>');
           stopVolChatTimer();
         }
@@ -2554,6 +2566,7 @@
       stopVolChatTimer();
       volChatEnded = false;
       hasActiveVolChat = false;
+      try { localStorage.removeItem('yuwen_active_session'); } catch(e){}
       document.getElementById('volChatCard').style.display = 'none';
       volState.todayServed += 1;
       volState.totalServed += 1;
@@ -2642,6 +2655,13 @@
       if (el && el.parentNode !== document.body) document.body.appendChild(el);
     });
     loadAllState();
+    // 断线重连：5分钟内刷新/重进，自动接回对话
+    try {
+      const saved = JSON.parse(localStorage.getItem('yuwen_active_session') || 'null');
+      if (saved && Date.now() - saved.at < 5 * 60 * 1000 && userCode) {
+        setTimeout(() => { if (saved.role === 'volunteer') startVolMatch(); else beginMatch(); }, 600);
+      } else if (saved) localStorage.removeItem('yuwen_active_session');
+    } catch(e){}
     syncHomeHugBtn();
     syncVolUI();
     syncProfileUI();
