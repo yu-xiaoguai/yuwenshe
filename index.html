@@ -2692,6 +2692,7 @@
     // 志愿者页排版：工作台置顶，风采墙在下
     try { const desk = document.getElementById('deskCard'), wall = document.getElementById('volWallCard'); if (desk && wall) wall.parentNode.insertBefore(desk, wall); } catch(e){}
     loadAllState();
+    syncVolUI();
     // 断线重连：5分钟内刷新/重进，自动接回对话
     try {
       const saved = JSON.parse(localStorage.getItem('yuwen_active_session') || 'null');
