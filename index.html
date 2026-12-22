@@ -2504,8 +2504,8 @@
         document.getElementById('volChatCard').style.display = 'none';
         return;
       }
-      const capped = volState.todayServed >= 3;
-      document.getElementById('deskCapText').textContent = `今日接待：${volState.todayServed} / 3`;
+      const capped = volState.todayServed >= 3 && !(userCode === 'YW001' || userCode === 'YW002');
+      document.getElementById('deskCapText').textContent = (userCode === 'YW001' || userCode === 'YW002') ? `今日接待：${volState.todayServed} · 创始人不限次` : `今日接待：${volState.todayServed} / 3`;
       document.getElementById('volTodayStat').textContent = `${volState.todayServed} / 3`;
       document.getElementById('volTotalStat').textContent = String(volState.totalServed);
       document.getElementById('deskTitle').textContent = capped ? '今日已达保护上限，先休息吧' : '工作台已就绪';
@@ -2521,7 +2521,7 @@
 
     let volWs = null;
     function startVolMatch() {
-      if (volState.todayServed >= 3) return;
+      if (volState.todayServed >= 3 && !(userCode === 'YW001' || userCode === 'YW002')) return;
       const btn = document.getElementById('volMatchBtn');
       btn.disabled = true;
       btn.textContent = '正在等待倾诉者…';
