@@ -763,7 +763,14 @@
       </div>
 
       
-      <div class="card" id="dailyQuoteCard" style="text-align:center;padding:22px 20px;">
+            <div class="card" id="userLetterCard">
+        <div class="meta"><span>✉️ 《写给来到余温社的你》</span><span>来之前先看看</span></div>
+        <p class="muted" style="margin:0 0 10px;">欢迎你。你可以慢慢读，也可以随时离开。</p>
+        <div id="userLetterBody" style="display:none;"><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">欢迎你。你可以慢慢读，也可以随时离开。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">1. 我们是什么</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">这里是一个匿名情绪陪伴空间。有余温的同伴陪你走一小段，听你说，不评判、不催促、不逼你“快点好起来”。你也可以在树洞留言，异步地被看见。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">2. 我们不是什么</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">我们不是心理咨询、不是治疗、不是危机干预机构。不能诊断，不能替代专业帮助，也不能保证随时有人在线、每次都是同一个人。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">3. 陪伴是限时的</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">志愿者是流动的。他/她可能因为自己的状态需要离开，可能没有预告。这不是你的错，也不代表你不值得被陪伴。我们不承诺“我会一直在”，但树洞会一直在。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">4. 你可以随时终止</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">任何不舒服、不想继续说的时候，都可以直接离开，不需要解释。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">5. 匿名与隐私</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">我们不收集姓名、手机号等隐私。前台匿名，但后台保留最小风控标识用于防骚扰和举报处理。聊天默认不长期保存；举报或高危时，会保存必要片段供审核。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">6. 这里的规则</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">禁止评判、说教、比较苦难；树洞禁止抬杠、指责、人身攻击、曝光他人隐私或未经核实地指控他人。违规内容会被隐藏。请保护自己，也不要伤害别人。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">7. 如果你现在有危险</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">如果你有自伤、轻生等念头，或处于立即危险中，请先联系当地心理危机干预热线（如已开通的12356）、110或120，或告诉身边可信的人。平台不能保证即时救援，你的安全优先。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">8. 关于未成年人</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">试运行阶段，一对一陪伴暂仅面向18岁及以上。如果你未满18岁，请先告诉可信的成年人，或使用树洞前让监护人知情。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">9. 如果你反复需要陪伴</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">如果你发现自己只依赖某一位志愿者，或频繁陷入“获得—失去”的循环，可以试试树洞、自助资源，或专业心理支持。一对一不该成为唯一的支柱。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">10. 最后一句</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">你不需要快点好起来。先在这里待一会儿就好。</p></div>
+        <button type="button" class="btn" id="userLetterBtn" onclick="toggleUserLetter()">展开阅读</button>
+      </div>
+
+<div class="card" id="dailyQuoteCard" style="text-align:center;padding:22px 20px;">
         <div class="meta" style="justify-content:center;"><span>今日一句</span></div>
         <p id="dailyQuote" style="margin:6px 0 8px;font-size:16px;line-height:1.8;color:#33475C;"></p>
         <p id="dailyQuoteAuthor" class="muted" style="margin:0;font-size:12px;"></p>
@@ -1605,6 +1612,12 @@
       document.getElementById('letterModal').classList.remove('hidden');
     }
 
+    function toggleUserLetter() {
+      const b = document.getElementById('userLetterBody');
+      const open = b.style.display !== 'block';
+      b.style.display = open ? 'block' : 'none';
+      document.getElementById('userLetterBtn').textContent = open ? '收起' : '展开阅读';
+    }
     function toggleVolLetter() {
       const b = document.getElementById('volLetterBody');
       const open = b.style.display !== 'block';
