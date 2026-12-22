@@ -1033,6 +1033,8 @@
           <p class="muted" style="grid-column:1/-1;margin:0;">点下面刷新数据；在树洞里你能看到删除按钮，可清理违规纸条。</p>
         </div>
         <button type="button" class="btn primary" onclick="loadAdminStats()">刷新数据</button>
+        <button type="button" class="btn" onclick="loadAdminUsers()">用户列表</button>
+        <div id="adminUsers" style="margin-top:10px;"></div>
       </div>
       <div class="card" id="adminReportCard" style="display:none;border:1px solid #EFD3D9;">
         <div class="meta"><span>🚨 举报处理</span><span id="adminReportCount"></span></div>
@@ -2226,6 +2228,19 @@
         const rc = document.getElementById('adminReportCount');
         if (rc) rc.textContent = (d.reports || 0) + ' 条';
       } catch (e) { grid.innerHTML = '<p class="muted" style="grid-column:1/-1;">网络开小差了，再试一次</p>'; }
+    }
+    async function loadAdminUsers() {
+      const box = document.getElementById('adminUsers');
+      box.innerHTML = '<p class="muted">加载中…</p>';
+      try {
+        const res = await fetch(API_BASE + '/admin/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: userCode, password: adminPass() }) });
+        const d = await res.json();
+        if (!res.ok) { sessionStorage.removeItem('yuwen_admin_pw'); box.innerHTML = '<p class="muted">' + esc(d.error || '失败') + '</p>'; return; }
+        box.innerHTML = d.users.map(u =>
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EDF2F7;padding:9px 0;font-size:13.5px;">' +
+          '<span><strong>' + esc(u.nick || '匿名') + '</strong> <span class="hole-code">' + esc(u.code) + '</span>' + (u.banned ? ' <span style="color:#C47A8A;">已封禁</span>' : '') + '</span>' +
+          '<span class="hole-time">' + esc(u.time || '') + '</span></div>').join('');
+      } catch (e) { box.innerHTML = '<p class="muted">网络开小差了</p>'; }
     }
     async function loadAdminReports() {
       const box = document.getElementById('adminReports');
