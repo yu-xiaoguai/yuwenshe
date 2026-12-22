@@ -868,6 +868,12 @@
         </div>
       </div>
 
+      <div class="card" id="volLetterCard">
+        <div class="meta"><span>✉️ 《写给愿意成为余温传递者的你》</span><span>给志愿者的话</span></div>
+        <div id="volLetterBody" style="display:none;margin-top:10px;"><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">谢谢你愿意来。这里不是一份工作，也没有KPI。你带来的不是专业技能，而是一段“有余温的在场”。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">1. 你的位置</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">你是倾听者和陪伴者，不是心理咨询师、治疗师，也不是来“拯救”谁的人。我们不诊断、不治疗、不承诺“会好起来”。你能做的是：听见、不评判、不催促。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">2. 你可以随时暂停</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">状态好、有余力就上线；状态差，随时离岗，不用愧疚，也不用说明理由。但请尽量做一个最低限度的告别，比如：</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">“我需要先照顾一下自己，今天先到这里。你刚才说的我都听到了，谢谢你愿意告诉我。树洞随时在。”</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">如果来不及，系统会补发一条中性结束提示。不要承诺“我会一直在”，诚实比承诺更安全。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">3. 单日上限与储备池</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">请遵守单日接待上限，防止情绪耗竭。你休息时，由储备池中状态在线的人补上；你难受时，也可以成为被接住的人。内部同伴支持不是专业督导，但你可以说“我今天接不住”。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">4. 上岗前</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">需完成基础培训：共情话术、禁语清单、高危信号识别、转接流程、如何结束一段陪伴。通过模拟回应和伦理承诺后，先进入见习期，不直接进一对一。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">5. 红线</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">不评判、不说教、不灌鸡汤、不比较苦难；不诊断、不承诺治愈；不私下加来访者好友；不截图、不外传倾诉内容；不索要姓名、手机号等隐私；不越过危机转接边界。试运行阶段，一对一不接待未成年人。违反红线，即移出志愿者池。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">6. 高危情况</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">遇到自伤、轻生等信号，停止陪伴，明确建议对方联系当地心理危机干预热线（如已开通的12356）或110/120，并通知后台值班人员。不要独自硬扛，也不要替对方做决定。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">7. 隐私与记录</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">聊天默认不长期保存；举报或高危时，仅保存必要片段供审核。你看到的内容，留在对话里。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">8. 最后一句</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">你先是被接住的人，然后才是传递余温的人。撑不住就停，这不是失败。</p></div>
+        <button type="button" class="btn" id="volLetterBtn" onclick="toggleVolLetter()">展开阅读</button>
+      </div>
+
       <div class="card" id="volWallCard">
         <div class="meta"><span>余温传递者 · 风采墙</span><span>匿名评价</span></div>
         <div id="volWall"><p class="muted" style="margin:0;">正在加载志愿者评价…</p></div>
@@ -1599,6 +1605,12 @@
       document.getElementById('letterModal').classList.remove('hidden');
     }
 
+    function toggleVolLetter() {
+      const b = document.getElementById('volLetterBody');
+      const open = b.style.display !== 'block';
+      b.style.display = open ? 'block' : 'none';
+      document.getElementById('volLetterBtn').textContent = open ? '收起' : '展开阅读';
+    }
     function openVolLetter(readOnly) {
       document.getElementById('letterTitle').textContent = '写给愿意成为余温传递者的你';
       document.getElementById('letterItems').innerHTML = VOL_LETTER.map(t => `<li>${esc(t)}</li>`).join('');
