@@ -2270,7 +2270,7 @@
         return `
           <div class="card">
             <div class="hole-head">
-              <span style="cursor:pointer;display:inline-flex;" onclick="openHoleProfileById(${h.id})">${avatarHtml(h.code, h.avatar)}</span>
+              <button type="button" style="cursor:pointer;display:inline-flex;background:none;border:none;padding:0;" onclick="openHoleProfileById(${h.id})" aria-label="查看详情">${avatarHtml(h.code, h.avatar)}</button>
               <span class="hole-who">
                 <span class="hole-nick">${esc(h.nick || '匿名同伴')}</span>
                 ${founderMini(h.code)}${volMini(h.vol, h.code)}
