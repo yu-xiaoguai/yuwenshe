@@ -986,9 +986,14 @@
       </div>
 
       <div class="card" id="adminCard" style="display:none;border:1px solid #EFD3D9;">
-        <div class="meta"><span>✦ 管理员</span><span>仅创始人可见</span></div>
-        <p class="muted" id="adminStats" style="margin:0 0 12px;">点下面查看余温社数据；在树洞里你能看到删除按钮，可清理违规纸条。</p>
-        <button type="button" class="btn primary" onclick="loadAdminStats()">查看数据</button>
+        <div class="meta"><span>✦ 管理员 · 数据看板</span><span>仅创始人可见</span></div>
+        <div id="adminStatsGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;">
+          <p class="muted" style="grid-column:1/-1;margin:0;">点下面刷新数据；在树洞里你能看到删除按钮，可清理违规纸条。</p>
+        </div>
+        <button type="button" class="btn primary" onclick="loadAdminStats()">刷新数据</button>
+      </div>
+      <div class="card" id="adminReportCard" style="display:none;border:1px solid #EFD3D9;">
+        <div class="meta"><span>🚨 举报处理</span><span id="adminReportCount"></span></div>
         <button type="button" class="btn" onclick="loadAdminReports()">查看举报</button>
         <div id="adminReports" style="margin-top:10px;"></div>
       </div>
@@ -2034,13 +2039,26 @@
       return pw;
     }
     async function loadAdminStats() {
-      const el = document.getElementById('adminStats');
+      const grid = document.getElementById('adminStatsGrid');
       try {
         const res = await fetch(API_BASE + '/admin/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: userCode, password: adminPass() }) });
         const d = await res.json();
-        if (!res.ok) { sessionStorage.removeItem('yuwen_admin_pw'); el.textContent = d.error || '失败'; return; }
-        el.textContent = '注册用户 ' + d.users + ' 人 · 树洞纸条 ' + d.holes + ' 张 · 回信 ' + d.replies + ' 条 · 正在排队匹配 ' + d.waiting + ' 人';
-      } catch (e) { el.textContent = '网络开小差了，再试一次'; }
+        if (!res.ok) { sessionStorage.removeItem('yuwen_admin_pw'); grid.innerHTML = '<p class="muted" style="grid-column:1/-1;">' + esc(d.error || '失败') + '</p>'; return; }
+        const cell = (icon, num, label, color) =>
+          '<div style="background:' + color + ';border-radius:16px;padding:14px;">' +
+          '<div style="font-size:20px;">' + icon + '</div>' +
+          '<div style="font-size:26px;font-weight:700;color:#33475C;line-height:1.2;">' + num + '</div>' +
+          '<div style="font-size:12px;color:#7A8FA3;">' + label + '</div></div>';
+        grid.innerHTML =
+          cell('🟢', (d.chatting || 0) + (d.waiting || 0), '在线人数（聊天中 ' + (d.chatting || 0) + ' · 排队 ' + (d.waiting || 0) + '）', '#EAF5EE') +
+          cell('👥', d.users, '注册用户', '#EAF1F8') +
+          cell('🌙', d.holes, '树洞纸条', '#F3EEFA') +
+          cell('💌', d.replies, '回信', '#F9ECEF') +
+          cell('🚨', d.reports || 0, '累计举报', '#FDF0E6') +
+          cell('💬', d.chatting || 0, '正在陪伴对话人数', '#EAF5EE');
+        const rc = document.getElementById('adminReportCount');
+        if (rc) rc.textContent = (d.reports || 0) + ' 条';
+      } catch (e) { grid.innerHTML = '<p class="muted" style="grid-column:1/-1;">网络开小差了，再试一次</p>'; }
     }
     async function loadAdminReports() {
       const box = document.getElementById('adminReports');
@@ -2443,6 +2461,8 @@
       badge.innerHTML = parts.length ? parts.join('') : '普通成员';
       const adminCard = document.getElementById('adminCard');
       if (adminCard) adminCard.style.display = (userCode === 'YW001' || userCode === 'YW002') ? 'block' : 'none';
+      const arc = document.getElementById('adminReportCard');
+      if (arc) arc.style.display = (userCode === 'YW001' || userCode === 'YW002') ? 'block' : 'none';
       badge.classList.toggle('vol', volState.isVolunteer);
       document.getElementById('statTodayServed').textContent = `${volState.todayServed} / 3`;
       document.getElementById('statTotalServed').textContent = String(volState.totalServed);
