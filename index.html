@@ -591,6 +591,16 @@
     .tag-chip.want.on { background: #C98A97; border-color: #C98A97; }
     .peer-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
     .peer-tag { font-size: 11px; background: #EEF3F8; color: #5A7186; border-radius: 999px; padding: 3px 9px; }
+
+    .vol-mini { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 3px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+      background: linear-gradient(120deg, #EAF1F8, #F9ECEF); color: #5E84A6;
+      border: 1px solid #CFDEEB; }
+    .vol-mini img { width: 16px; height: 16px; border-radius: 50%; display: block; }
+    .role-badge.volunteer { gap: 6px; padding: 4px 12px 4px 5px;
+      background: linear-gradient(120deg, #EAF1F8, #F9ECEF); color: #4E7295; font-weight: 600;
+      border: 1px solid #CFDEEB; }
+    .role-badge.volunteer img { width: 22px; height: 22px; border-radius: 50%; display: block; }
   </style>
 </head>
 <body>
@@ -1825,6 +1835,11 @@
       if (av && /^[a-z-]+$/.test(av)) return '<span class="' + cls + '"><img src="avatars/' + av + '.png" alt=""></span>';
       return '<span class="' + cls + '">' + esc(av || '🌙') + '</span>';
     }
+    function volMini(vol, code) {
+      if (!vol) return '';
+      if (code === 'YW001' || code === 'YW002' || code === 'YW0001' || code === 'YW7165') return '';
+      return '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>';
+    }
     function founderMini(code) {
       return (code === 'YW001' || code === 'YW002' || code === 'YW0001' || code === 'YW7165')
         ? '<span class="founder-mini"><img src="avatars/founder.png" alt="">创始人</span>' : '';
@@ -1852,7 +1867,7 @@
               ${avatarHtml(h.code, h.avatar)}
               <span class="hole-who">
                 <span class="hole-nick">${esc(h.nick || '匿名同伴')}</span>
-                ${founderMini(h.code)}
+                ${founderMini(h.code)}${volMini(h.vol, h.code)}
                 ${h.mine ? '<span class="mine-badge">我的</span>' : ''}
                 <span class="hole-code">${esc(h.code)}</span>
               </span>
@@ -1873,7 +1888,7 @@
                 <div class="reply-list">
                   ${replies.map(r => `
                     <div class="reply-box">
-                      <div class="reply-head">${avatarHtml(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''), r.avatar, true)}<span class="hole-nick" style="font-size:13px;">${esc(r.author)}</span>${founderMini(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''))}<span class="hole-time">${esc(r.time)}</span></div>
+                      <div class="reply-head">${avatarHtml(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''), r.avatar, true)}<span class="hole-nick" style="font-size:13px;">${esc(r.author)}</span>${founderMini(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''))}${volMini(r.vol, r.code)}<span class="hole-time">${esc(r.time)}</span></div>
                       <div class="safe-text">${esc(r.text)}</div>
                     </div>
                   `).join('')}
@@ -1955,7 +1970,7 @@
       if (!item) return;
       if (!Array.isArray(item.replies)) item.replies = [];
       const author = userNick || '匿名同伴';
-      item.replies.push({ author, time: '刚刚', text, code: userCode || '', avatar: myAvatarKey() });
+      item.replies.push({ author, time: '刚刚', text, code: userCode || '', avatar: myAvatarKey(), vol: volState.isVolunteer ? 1 : 0 });
       inp.value = '';
       openDrawerIds.add(id);
       persistReplies();
@@ -1963,7 +1978,7 @@
       renderHoles();
       fetch(API_BASE + '/holes/' + id + '/reply', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ author, text, code: userCode || '', avatar: myAvatarKey() })
+        body: JSON.stringify({ author, text, code: userCode || '', avatar: myAvatarKey(), vol: volState.isVolunteer ? 1 : 0 })
       }).catch(() => {});
       if (item.mine) {
         addNotification({ type: 'reply', holeId: item.id, title: `${author} 回复了你的树洞`, snippet: text });
@@ -1986,7 +2001,7 @@
       syncProfileUI();
       fetch(API_BASE + '/holes', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: userCode || 'YW7831', nick: userNick || '', avatar: myAvatarKey(), tag: 'tired', text })
+        body: JSON.stringify({ code: userCode || 'YW7831', nick: userNick || '', avatar: myAvatarKey(), vol: volState.isVolunteer ? 1 : 0, tag: 'tired', text })
       }).then(r => r.json()).then(d => {
         if (d && d.id) {
           const item = holes.find(x => x.id === newId);
@@ -2128,8 +2143,10 @@
       const badge = document.getElementById('profileRoleBadge');
       const isFounder = (userCode === 'YW001' || userCode === 'YW002');
       badge.classList.toggle('founder', isFounder);
+      badge.classList.toggle('volunteer', !isFounder && volState.isVolunteer);
       if (isFounder) badge.innerHTML = '<img src="avatars/founder.png" alt="">创始人 · 管理员';
-      else badge.textContent = volState.isVolunteer ? '余温传递者' : '普通成员';
+      else if (volState.isVolunteer) badge.innerHTML = '<img src="avatars/volunteer.png" alt="">余温传递者';
+      else badge.textContent = '普通成员';
       const adminCard = document.getElementById('adminCard');
       if (adminCard) adminCard.style.display = (userCode === 'YW001' || userCode === 'YW002') ? 'block' : 'none';
       badge.classList.toggle('vol', volState.isVolunteer);
