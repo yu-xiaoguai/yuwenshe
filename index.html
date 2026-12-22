@@ -695,6 +695,16 @@
         <div class="hotline-box"><strong>110</strong>公安报警与紧急安全求助</div>
         <div class="hotline-box"><strong>120</strong>医疗急救与院前危机转运</div>
       </div>
+      <div class="card">
+        <div class="meta"><span>隐私与匿名说明</span><span>余温社的承诺</span></div>
+        <p class="muted" style="margin:0;line-height:1.8;">
+          · 不收集真实姓名、手机号和学校，进来只有一个你自己起的匿名昵称。<br>
+          · 1v1 聊天只实时转发，不保存聊天记录，会话结束即消失。<br>
+          · 树洞只保存匿名编号和纸条内容，不记录你的身份。<br>
+          · 志愿者看不到你的任何身份信息，你也看不到志愿者的。<br>
+          · 这里不是心理诊所；如果情绪危机，请拨打 12356 全国心理援助热线。
+        </p>
+      </div>
     </section>
 
     <!-- 4. 我的 -->
@@ -1258,7 +1268,7 @@
       VIEWS.forEach((id, i) => document.getElementById(id).classList.toggle('active', i === idx));
       document.querySelectorAll('.glass-nav button').forEach((b, i) => b.classList.toggle('active', i === idx));
       syncNavThumb(idx);
-      if (idx === 1) renderHoles();
+      if (idx === 1) { renderHoles(); loadHolesFromServer(); }
       if (idx === 2) syncVolUI();
       if (idx === 4) syncProfileUI();
       syncResumeBanner();
@@ -1288,6 +1298,7 @@
     let isMatching = false;
     let matchPingTimer = null;
     const MATCH_WS_URL = 'wss://yuwenshe-match.1193857904.workers.dev/ws';
+    const API_BASE = 'https://yuwenshe-match.1193857904.workers.dev';
     function beginMatch() {
       isMatching = true;
       document.getElementById('talkReasonBox').style.display = 'none';
@@ -1396,6 +1407,20 @@
       filterHole('mine', myTab);
     }
 
+
+    async function loadHolesFromServer() {
+      try {
+        const res = await fetch(API_BASE + '/holes');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data.holes)) return;
+        const myIds = new Set(holes.filter(x => x.mine).map(x => x.id));
+        holes = data.holes.map(x => ({ ...x, mine: myIds.has(x.id) }));
+        if (holes.length === 0) holes = defaultHoles.map(x => ({ ...x, replies: [...x.replies] }));
+        renderHoles();
+      } catch (e) { /* 网络失败时保留本地演示数据 */ }
+    }
+
     function renderHoles() {
       const box = document.getElementById('holeList');
       const items = currentFilter === 'all'
@@ -1495,6 +1520,10 @@
       btn.classList.toggle('active', next);
       btn.innerHTML = `${next ? '已抱抱' : '抱抱'} · <span>${item.hugs}</span>`;
       playHugAnim(btn, next);
+      fetch(API_BASE + '/holes/' + id + '/hug', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta: next ? 1 : -1 })
+      }).catch(() => {});
       if (next && item.mine) {
         addNotification({ type: 'hug', holeId: item.id, title: '有人轻轻抱了抱你的树洞', snippet: item.text });
       }
@@ -1515,6 +1544,10 @@
       persistReplies();
       persistMyHoles();
       renderHoles();
+      fetch(API_BASE + '/holes/' + id + '/reply', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author, text })
+      }).catch(() => {});
       if (item.mine) {
         addNotification({ type: 'reply', holeId: item.id, title: `${author} 回复了你的树洞`, snippet: text });
       }
@@ -1534,18 +1567,17 @@
       persistMyHoles();
       renderHoles();
       syncProfileUI();
-      setTimeout(() => {
-        const target = holes.find(h => h.id === newId);
-        if (!target) return;
-        target.hugs = (Number(target.hugs) || 0) + 1;
-        if (!Array.isArray(target.replies)) target.replies = [];
-        target.replies.push({ author: 'YW0012', time: '刚刚', text: '树洞收到你的纸条了，不用急着好起来，先歇一会儿。' });
-        persistMyHoles();
-        persistReplies();
-        addNotification({ type: 'reply', holeId: newId, title: 'YW0012 抱了抱并回信了你的树洞', snippet: '树洞收到你的纸条了，不用急着好起来，先歇一会儿。' });
-        if (currentNavIdx === 1) renderHoles();
-        if (currentNavIdx === 4) syncProfileUI();
-      }, 1800);
+      fetch(API_BASE + '/holes', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: userCode || 'YW7831', tag: 'tired', text })
+      }).then(r => r.json()).then(d => {
+        if (d && d.id) {
+          const item = holes.find(x => x.id === newId);
+          if (item) item.id = d.id;
+          persistMyHoles();
+          loadHolesFromServer();
+        }
+      }).catch(() => {});
     }
 
     /* 志愿者工作台 */
