@@ -408,6 +408,14 @@
     .typing-dots span:nth-child(2){ animation-delay:.15s; } .typing-dots span:nth-child(3){ animation-delay:.3s; }
     @keyframes typingBounce { 0%,60%,100%{ transform:translateY(0); opacity:.5;} 30%{ transform:translateY(-5px); opacity:1;} }
     .vol-wall-item { background:linear-gradient(135deg,#F2F7FB,#FBF3F5); border:1px solid #E3EDF4; border-radius:18px; padding:14px; margin-bottom:12px; }
+    body.dark { background: linear-gradient(160deg, #141D29 0%, #1A2433 45%, #241E2A 100%); color:#E6EDF4; }
+    body.dark .card, body.dark .modal-card { background: rgba(30,42,58,.92); color:#E6EDF4; border-color:#33465E; }
+    body.dark .muted, body.dark p, body.dark .hole-code, body.dark .hole-time { color:#A9BCCF !important; }
+    body.dark .btn, body.dark .cta-sub, body.dark .tab { background:#24344A; color:#D7E4F0; border-color:#3A4F6B; }
+    body.dark input, body.dark textarea { background:#1E2C3E; color:#E6EDF4; border-color:#3A4F6B; }
+    body.dark .reply-box { background:#24344A; color:#E6EDF4; }
+    body.dark .topbar { background: rgba(20,29,41,.85); }
+    body.dark .brand { color:#E6EDF4; }
     /* 弹窗遮罩（关闭时严格 display: none + pointer-events: none） */
     .modal-mask {
       position: fixed; inset: 0; z-index: 60;
@@ -746,6 +754,21 @@
     </div>
   </div>
 
+  <div class="modal-mask hidden" id="settingsModal" onclick="if(event.target===this)closeSettings()">
+    <div class="modal-card">
+      <strong style="font-size:17px;">⚙️ 设置</strong>
+      <div style="margin:16px 0;text-align:left;">
+        <p class="muted" style="margin:0 0 8px;">外观主题</p>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="themeAuto" onclick="setTheme('auto')">跟随系统</button>
+          <button type="button" class="btn" id="themeLight" onclick="setTheme('light')">浅色</button>
+          <button type="button" class="btn" id="themeDark" onclick="setTheme('dark')">夜晚</button>
+        </div>
+      </div>
+      <button type="button" class="btn rose" style="width:100%;" onclick="logout()">退出登录</button>
+      <button type="button" class="cta-main" style="margin-top:12px;" onclick="closeSettings()">完成</button>
+    </div>
+  </div>
   <!-- 顶栏 -->
   <header class="topbar">
     <div class="topbar-inner">
@@ -753,7 +776,7 @@
         <span class="brand-dot">余</span>
         <span class="brand">余温社</span>
       </div>
-      <button type="button" class="id-pill" id="badge" onclick="go(4)">未登录</button>
+      <span style="display:flex;gap:8px;align-items:center;"><button type="button" class="id-pill" onclick="openSettings()" aria-label="设置">⚙️ 设置</button><button type="button" class="id-pill" id="badge" onclick="go(4)">未登录</button></span>
     </div>
   </header>
 
@@ -1881,6 +1904,21 @@
       if (volState.isVolunteer) { go(2); setTimeout(() => startVolMatch(), 300); }
       else go(2);
     }
+    function applyTheme() {
+      const t = localStorage.getItem('yuwen_theme') || 'auto';
+      const dark = t === 'dark' || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.body.classList.toggle('dark', dark);
+      ['auto','light','dark'].forEach(x => { const b = document.getElementById('theme' + x[0].toUpperCase() + x.slice(1)); if (b) b.classList.toggle('primary', t === x); });
+    }
+    function setTheme(t) { try { localStorage.setItem('yuwen_theme', t); } catch(e){} applyTheme(); }
+    function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); applyTheme(); }
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function logout() {
+      if (!confirm('确定退出登录吗？下次用编号和密码登录。')) return;
+      try { localStorage.removeItem(USER_KEY); localStorage.removeItem('yuwen_active_session'); sessionStorage.removeItem('yuwen_admin_pw'); } catch(e){}
+      location.reload();
+    }
+    if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
     function syncResumeBanner() {
       document.getElementById('resumeBanner').classList.toggle('show', hasActiveUserChat || isMatching || hasActiveVolChat);
     }
@@ -2708,6 +2746,7 @@
     try { const desk = document.getElementById('deskCard'), wall = document.getElementById('volWallCard'); if (desk && wall) wall.parentNode.insertBefore(desk, wall); } catch(e){}
     loadAllState();
     syncVolUI();
+    applyTheme();
     // 断线重连：5分钟内刷新/重进，自动接回对话
     try {
       const saved = JSON.parse(localStorage.getItem('yuwen_active_session') || 'null');
