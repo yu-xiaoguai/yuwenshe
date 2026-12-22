@@ -1096,6 +1096,12 @@
       <button type="button" class="cta-main" style="margin-top:16px;" onclick="closeTagModal()">完成</button>
     </div>
   </div>
+  <div id="volProfileModal" onclick="if(event.target===this)closeVolProfile()" style="display:none;position:fixed;inset:0;background:rgba(51,71,92,.45);z-index:340;align-items:flex-end;justify-content:center;">
+    <div style="background:linear-gradient(180deg,#FDFBFC,#F4EFF5);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));max-height:86dvh;overflow-y:auto;">
+      <div id="volProfileBody"></div>
+      <button type="button" class="btn" style="width:100%;margin-top:14px;" onclick="closeVolProfile()">关闭</button>
+    </div>
+  </div>
   <div id="reportModal" onclick="if(event.target===this)closeReportModal()" style="display:none;position:fixed;inset:0;z-index:330;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
       <h3 style="margin:0 0 6px;font-size:17px;">举报对方</h3>
