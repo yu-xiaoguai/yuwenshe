@@ -1627,21 +1627,22 @@
       document.getElementById('gateErr').textContent = '';
     }
 
+    function showToast(m){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 16px;border-radius:20px;z-index:9999;font-size:14px';document.body.appendChild(d);}d.textContent=m;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2500);}
     let codeCooldown = 0;
     async function sendVerifyCode() {
       const err = document.getElementById('gateErr');
       let account = document.getElementById('accountInput').value.trim();
       account = account.replace(/@qq\.com$/i,''); if (!/^[1-9][0-9]{4,10}$/.test(account)) { err.textContent = '请填写正确的QQ邮箱（如 123456@qq.com）'; return; }
       if (codeCooldown > 0) return;
-      err.textContent = '正在发送验证码到你的QQ邮箱…';
+      err.textContent = '正在发送验证码到你的QQ邮箱…'; showToast('正在发送验证码…');
       try {
         const res = await fetch(API_BASE + '/auth/send-code', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ account })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) { err.textContent = data.error || '发送失败，请重试'; return; }
-        err.textContent = '验证码已发送，请查看QQ邮箱（可能在垃圾箱）';
+        if (!res.ok) { err.textContent = data.error || '发送失败，请重试'; showToast(data.error || '发送失败，请重试'); return; }
+        err.textContent = '验证码已发送，请查看QQ邮箱（可能在垃圾箱）'; showToast('验证码已发送，看QQ邮箱');
         codeCooldown = 60;
         const btn = document.getElementById('sendCodeBtn');
         const tick = () => {
@@ -1652,7 +1653,7 @@
           setTimeout(tick, 1000);
         };
         tick();
-      } catch (e) { err.textContent = '网络连接失败，请重试'; }
+      } catch (e) { err.textContent = '网络连接失败，请重试'; showToast('网络连接失败，请重试'); }
     }
 
     async function enterSociety() {
