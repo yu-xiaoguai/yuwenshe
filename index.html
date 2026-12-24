@@ -1516,12 +1516,26 @@
         else { mine.textContent = AVATARS[myAvatarIdx][0]; mine.style.background = AVATARS[myAvatarIdx][1]; }
       }
     }
-    function pickAvatarImg(n) { myAvatarImg = n; safeStorageSet('yuwen_avatar_img', n); renderAvatars(); }
+    function pickAvatarImg(n) { myAvatarImg = n; safeStorageSet('yuwen_avatar_img', n); renderAvatars(); syncAvatarToServer(); }
     function pickAvatar(i) {
       myAvatarImg = ''; safeStorageSet('yuwen_avatar_img', '');
       myAvatarIdx = i;
       safeStorageSet('yuwen_avatar_idx', String(i));
       renderAvatars();
+      syncAvatarToServer();
+    }
+    function applyAvatarKey(key) {
+      if (!key) return false;
+      if (/^[a-z-]+$/.test(key)) { myAvatarImg = key; safeStorageSet('yuwen_avatar_img', key); }
+      else { const i = AVATARS.findIndex(a => a[0] === key); if (i < 0) return false; myAvatarImg = ''; myAvatarIdx = i; safeStorageSet('yuwen_avatar_img', ''); safeStorageSet('yuwen_avatar_idx', String(i)); }
+      renderAvatars(); return true;
+    }
+    async function syncAvatarToServer() {
+      if (!userCode || !userToken) return;
+      try {
+        const res = await fetch(API_BASE + '/auth/avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: userCode, token: userToken, avatar: myAvatarKey() }) });
+        if (res.ok) loadHolesFromServer();
+      } catch(e) {}
     }
 
     function myAvatarEmoji() { return AVATARS[myAvatarIdx][0]; }
@@ -1765,7 +1779,7 @@
         document.getElementById('gate').classList.add('hidden');
         err.textContent = '';
         syncProfileUI();
-        loadHolesFromServer();
+        if (data.avatar) { applyAvatarKey(data.avatar); loadHolesFromServer(); } else syncAvatarToServer();
         if (authMode === 'register') openUserLetter();
       } catch (e) {
         err.textContent = '网络连接失败，请检查网络后重试';
@@ -2270,7 +2284,7 @@
       const r = d.rating;
       const medal = r ? (r.count >= 100 ? '🏆 余温守护者' : r.count >= 50 ? '☀️ 暖阳' : r.count >= 10 ? '🌅 初光' : '🌱 新芽') : '';
       document.getElementById('volProfileBody').innerHTML =
-        '<div style="text-align:center;"><div style="display:flex;justify-content:center;">' + avatarHtml(realCode, avatar) + '</div>' +
+        '<div style="text-align:center;"><div style="display:flex;justify-content:center;">' + avatarHtml(realCode, d.avatar || avatar) + '</div>' +
         '<div style="font-size:19px;font-weight:700;margin-top:8px;">' + esc(nick) + '</div>' +
         '<div style="margin:6px 0;">' + founderMini(realCode) + (r ? '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>' : volMini(vol, realCode)) + ' <span class="hole-code">' + esc(realCode) + '</span></div>' +
         (r ? '<div style="color:#D9A441;font-weight:700;">★ ' + r.avg + ' · 已陪伴 ' + r.count + ' 次</div><div style="font-size:13px;color:#7A8FA3;margin-top:4px;">' + medal + '</div>' : '') +
@@ -3009,6 +3023,7 @@
     syncNotifBadge();
     renderHoles();
     syncNavThumb(currentNavIdx);
+    syncAvatarToServer();
     loadHolesFromServer();
     window.addEventListener('resize', () => syncNavThumb(currentNavIdx));
 
