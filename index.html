@@ -322,7 +322,14 @@
       font-size: 11px; font-variant-numeric: tabular-nums; color: var(--mist);
       background: var(--mist-soft); white-space: nowrap;
     }
-    .timer-badge.warn { color: var(--rose-deep); background: var(--rose-soft); }
+    .timer-badge { opacity: .55; transition: opacity .3s ease; }
+    .timer-badge.warn { color: var(--rose-deep); background: var(--rose-soft); opacity: 1; font-weight: 600; }
+    @keyframes matchedFlash { 0% { opacity: .35; transform: scale(.995); } 100% { opacity: 1; transform: scale(1); } }
+    .matched-flash { animation: matchedFlash .8s ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+      .match-anim .halo, .match-anim .core, .match-anim .ring, .match-anim .dot, .orb, .resume-banner.show { animation: none !important; }
+    }
     .msg-sys {
       align-self: center; max-width: 92%; text-align: center; font-size: 12px;
       line-height: 1.55; color: var(--rose-deep); background: rgba(253, 244, 246, 0.96);
@@ -896,10 +903,10 @@
           <span class="core"></span>
           <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="dot d4"></span>
         </div>
-        <p style="margin:6px 0;font-weight:600;font-size:16px;letter-spacing:0.02em;color:#33475C;">正在轻轻为你匹配余温传递者<span class="match-dots"></span></p>
+        <p id="matchWaitText" style="margin:6px 0;font-weight:600;font-size:16px;letter-spacing:0.02em;color:#33475C;">正在轻轻为你匹配余温传递者<span class="match-dots"></span></p>
         <p class="muted" style="margin:0 0 12px;">不催促，也不需要提前想好怎么表达。</p>
         <div id="matchWaitTip" style="display:none;margin:0 0 12px;">
-          <p class="muted" style="margin:0 0 10px;">现在余温传递者可能都在忙。你可以继续等，也可以先去树洞留一张纸条，有人会回信的。</p>
+          <p class="muted" style="margin:0 0 10px;">传递者暂时都在忙。你可以继续等，也可以先去树洞留一张纸条，有人会回信的。</p>
           <button type="button" class="btn" onclick="cancelMatch();go(1);">去树洞留纸条</button>
         </div>
         <button type="button" class="btn" onclick="cancelMatch()">取消匹配 / 退出</button>
@@ -921,7 +928,7 @@
           <div class="reply-box msg-other">在呢，今晚想聊点什么？</div>
         </div>
         <div class="reply-form">
-          <input type="text" id="chatInput" oninput="sendTyping('seeker')" maxlength="300" placeholder="慢慢说…" onkeydown="if(event.key==='Enter')sendMsg()" />
+          <input type="text" id="chatInput" oninput="sendTyping('seeker')" maxlength="300" placeholder="慢慢说…" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)sendMsg()" />
           <button type="button" class="btn primary" id="chatSendBtn" onclick="sendMsg()">发送</button>
         </div>
       </div>
@@ -1010,7 +1017,7 @@
           <button type="button" class="tab" onclick="useVolQuick('今天能撑到现在已经很不容易了。')">快捷：轻柔肯定</button>
         </div>
         <div class="reply-form">
-          <input type="text" id="volChatInput" oninput="sendTyping('volunteer')" maxlength="300" placeholder="用有余温的话回应…" onkeydown="if(event.key==='Enter')sendVolMsg()" />
+          <input type="text" id="volChatInput" oninput="sendTyping('volunteer')" maxlength="300" placeholder="用有余温的话回应…" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)sendVolMsg()" />
           <button type="button" class="btn primary" id="volChatSendBtn" onclick="sendVolMsg()">发送</button>
         </div>
       </div>
@@ -1328,6 +1335,7 @@
     let volState = { isVolunteer: false, todayServed: 0, totalServed: 0 };
     let notifications = [];
     let userCode = '';
+    let userToken = '';
     let userNick = '';
     let currentFilter = 'all';
     let currentNavIdx = 0;
@@ -1381,12 +1389,16 @@
         userChatElapsed += 1;
         if (badge) badge.textContent = `${formatMMSS(userChatElapsed)} / 45:00`;
         if (userChatElapsed === SESSION_WARN_SEC) {
-          if (badge) badge.classList.add('warn');
           const log = document.getElementById('chatLog');
           if (log) {
             log.insertAdjacentHTML('beforeend', `<div class="msg-sys">本次陪伴已进行 30 分钟，再过 15 分钟将自动结束。如果需要，可以慢慢准备收尾。</div>`);
             log.scrollTop = log.scrollHeight;
           }
+        }
+        if (userChatElapsed === 40 * 60) {
+          if (badge) badge.classList.add('warn');
+          const log40 = document.getElementById('chatLog');
+          if (log40) { log40.insertAdjacentHTML('beforeend', `<div class="msg-sys">还剩最后 5 分钟啦，慢慢把想说的话收个尾。</div>`); log40.scrollTop = log40.scrollHeight; }
         }
         if (userChatElapsed >= SESSION_MAX_SEC) {
           stopUserChatTimer();
@@ -1423,12 +1435,16 @@
         volChatElapsed += 1;
         if (badge) badge.textContent = `${formatMMSS(volChatElapsed)} / 45:00`;
         if (volChatElapsed === SESSION_WARN_SEC) {
-          if (badge) badge.classList.add('warn');
           const log = document.getElementById('volChatLog');
           if (log) {
             log.insertAdjacentHTML('beforeend', `<div class="msg-sys">本次陪伴已进行 30 分钟，再过 15 分钟将自动结束。如果需要，可以慢慢准备收尾。</div>`);
             log.scrollTop = log.scrollHeight;
           }
+        }
+        if (volChatElapsed === 40 * 60) {
+          if (badge) badge.classList.add('warn');
+          const log40 = document.getElementById('volChatLog');
+          if (log40) { log40.insertAdjacentHTML('beforeend', `<div class="msg-sys">还剩最后 5 分钟啦，慢慢把想说的话收个尾。</div>`); log40.scrollTop = log40.scrollHeight; }
         }
         if (volChatElapsed >= SESSION_MAX_SEC) {
           stopVolChatTimer();
@@ -1743,7 +1759,8 @@
         if (!res.ok) { err.textContent = data.error || '出了点问题，请重试'; if (gateBtn) gateBtn.disabled = false; return; }
         userNick = data.nick;
         userCode = data.code;
-        safeStorageSet(USER_KEY, { nick: userNick, code: userCode, account });
+        userToken = data.token || '';
+        safeStorageSet(USER_KEY, { nick: userNick, code: userCode, account, token: userToken });
         document.getElementById('badge').textContent = `${userNick} ${userCode}`;
         document.getElementById('gate').classList.add('hidden');
         err.textContent = '';
@@ -1808,17 +1825,28 @@
       btn.classList.add('picked');
     }
 
-    function submitExam() {
-      // TODO 待后端实现：志愿者身份、考核结果只存在浏览器本地 → 需服务端鉴权与角色状态表
+    async function submitExam() {
       const pass = Object.keys(examAns).every(k => picked[k] === examAns[k]);
       if (!pass) {
         document.getElementById('examErr').textContent = '还有题目未选对，请再看一遍边界与保护规则。';
         return;
       }
-      volState.isVolunteer = true;
-      persistVolState();
-      syncVolUI();
-      syncProfileUI();
+      if (!userCode) { document.getElementById('examErr').textContent = '先登录再参加考核。'; return; }
+      if (!await ensureVolToken()) { document.getElementById('examErr').textContent = '身份确认没通过，再试一次。'; return; }
+      try {
+        const answers = [0,1,2,3,4,5,6,7].map(i => picked[i]);
+        const res = await fetch(API_BASE + '/volunteer/pass', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ code: userCode, token: userToken, answers }) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok && d.code === 'auth') { userToken = ''; if (await ensureVolToken()) return submitExam(); }
+        if (!res.ok) { document.getElementById('examErr').textContent = d.error || '提交失败，再试一次。'; return; }
+        if (d.token) userToken = d.token;
+        volState.isVolunteer = true;
+        if (typeof d.today === 'number' && !(userCode === 'YW001' || userCode === 'YW002')) volState.todayServed = d.today;
+        persistVolState();
+        syncVolUI();
+        syncProfileUI();
+        showToast('考核通过啦，欢迎成为余温传递者');
+      } catch(e) { document.getElementById('examErr').textContent = '网络开小差了，再试一次。'; }
     }
 
     /* 初始化读取本地存储 */
@@ -1826,6 +1854,7 @@
       const savedUser = safeStorageGet(USER_KEY, null);
       if (savedUser && typeof savedUser === 'object' && savedUser.code && savedUser.account) {
         userCode = String(savedUser.code);
+        userToken = String(savedUser.token || '');
         userNick = clampText(savedUser.nick || '66', LIMITS.nick) || '66';
         document.getElementById('badge').textContent = `${userNick} ${userCode}`;
         document.getElementById('nickInput').value = userNick;
@@ -1958,7 +1987,7 @@
       syncNavThumb(idx);
       if (idx === 1) { renderHoles(); loadHolesFromServer(); }
         if (idx === 2) { loadVolWall(); }
-      if (idx === 2) syncVolUI();
+      if (idx === 2) { syncVolUI(); refreshVolStatus(); }
       if (idx === 4) syncProfileUI();
       syncResumeBanner();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1999,7 +2028,7 @@
     function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
     function logout() {
       if (!confirm('确定退出登录吗？下次用编号和密码登录。')) return;
-      try { localStorage.removeItem(USER_KEY); localStorage.removeItem('yuwen_active_session'); sessionStorage.removeItem('yuwen_admin_pw'); } catch(e){}
+      try { localStorage.removeItem(USER_KEY); userToken = ''; localStorage.removeItem('yuwen_active_session'); sessionStorage.removeItem('yuwen_admin_pw'); } catch(e){}
       location.reload();
     }
     if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -2031,6 +2060,47 @@
         alert(res.ok ? '反馈收到啦，谢谢你🌙' : '发送失败，再试一次');
       } catch(e) { alert('网络开小差了'); }
     }
+    const ORIG_TITLE = document.title;
+    let titleFlashTimer = null;
+    function notifyNewMsg() {
+      try { if (navigator.vibrate) navigator.vibrate(80); } catch(e){}
+      if (!document.hidden || titleFlashTimer) return;
+      let on = false;
+      titleFlashTimer = setInterval(() => { on = !on; document.title = on ? '💬 有新消息 · 余温社' : ORIG_TITLE; }, 1000);
+    }
+    function clearTitleFlash() { if (titleFlashTimer) { clearInterval(titleFlashTimer); titleFlashTimer = null; } document.title = ORIG_TITLE; }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) clearTitleFlash(); });
+    window.addEventListener('focus', clearTitleFlash);
+    function crisisHtml(self) {
+      return self
+        ? '听见你很难受。先陪你待一会儿；如果此刻有伤害自己的念头，请立刻拨打 12356 / 110 / 120，或告诉身边可信的人。你的安全最重要。'
+        : '对方可能正处在危机里。先温柔陪着，明确建议他联系 12356 / 110 / 120，不要独自硬扛，也不要承诺一直陪着。';
+    }
+    async function ensureVolToken() {
+      if (userToken) return true;
+      const pw = prompt('输入你的登录密码确认传递者身份（只确认这一次）');
+      if (!pw) return false;
+      try {
+        const res = await fetch(API_BASE + '/auth/token', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ code: userCode, password: pw }) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.token) { showToast(d.error || '密码不对'); return false; }
+        userToken = d.token;
+        const saved = safeStorageGet(USER_KEY, {}) || {};
+        safeStorageSet(USER_KEY, { ...saved, nick: userNick, code: userCode, token: userToken });
+        return true;
+      } catch(e) { showToast('网络开小差了'); return false; }
+    }
+    async function refreshVolStatus() {
+      if (!userCode || !userToken) return;
+      try {
+        const res = await fetch(API_BASE + '/volunteer/status', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ code: userCode, token: userToken }) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) return;
+        if (d.passed) volState.isVolunteer = true;
+        if (!(userCode === 'YW001' || userCode === 'YW002')) volState.todayServed = Number(d.today || 0);
+        persistVolState(); syncVolUI(); syncProfileUI();
+      } catch(e){}
+    }
     function syncResumeBanner() {
       document.getElementById('resumeBanner').classList.toggle('show', hasActiveUserChat || isMatching || hasActiveVolChat);
     }
@@ -2056,10 +2126,14 @@
     const MATCH_WS_URL = 'wss://yuwenshe-match.1193857904.workers.dev/ws';
     const API_BASE = 'https://yuwenshe-match.1193857904.workers.dev';
     let matchWaitTimer = null;
+    let matchWaitTextTimer = null;
     function beginMatch() {
-      clearTimeout(matchWaitTimer);
+      clearTimeout(matchWaitTimer); clearTimeout(matchWaitTextTimer);
       const tip = document.getElementById('matchWaitTip'); if (tip) tip.style.display = 'none';
-      matchWaitTimer = setTimeout(() => { const t = document.getElementById('matchWaitTip'); if (t && isMatching) t.style.display = 'block'; }, 60000);
+      const waitText = document.getElementById('matchWaitText');
+      if (waitText) waitText.innerHTML = '正在轻轻为你匹配余温传递者<span class="match-dots"></span>';
+      matchWaitTextTimer = setTimeout(() => { const t = document.getElementById('matchWaitText'); if (t && isMatching) t.innerHTML = '传递者暂时都在忙，再等一小会儿<span class="match-dots"></span>'; }, 20000);
+      matchWaitTimer = setTimeout(() => { const t = document.getElementById('matchWaitTip'); if (t && isMatching) t.style.display = 'block'; const w = document.getElementById('matchWaitText'); if (w && isMatching) w.innerHTML = '此刻在线的传递者不多，你的等待我都记着<span class="match-dots"></span>'; }, 60000);
       isMatching = true;
       document.getElementById('talkReasonBox').style.display = 'none';
       document.getElementById('matchBox').style.display = 'block';
@@ -2069,7 +2143,7 @@
         const reasonParts = [...document.querySelectorAll('#talkReasonBox .tab.active')].map(el => el.textContent.trim());
         const reasonText = document.getElementById('reasonInput').value.trim();
         const reason = (reasonParts.join('、') + (reasonText ? ' · ' + reasonText : '')).slice(0, 160);
-        matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker', avatar: myAvatarKey(), tags: myTags, want: wantTags, code: userCode || '', reason }));
+        matchWs.send(JSON.stringify({ type: 'join', nick: userNick || '匿名', role: 'seeker', avatar: myAvatarKey(), tags: [...new Set(myTags)].slice(0,8), want: [...new Set(wantTags)].slice(0,8), stateTags: reasonParts, code: userCode || '', reason }));
         clearInterval(matchPingTimer);
         matchPingTimer = setInterval(() => { if (matchWs && matchWs.readyState === 1) matchWs.send(JSON.stringify({type:'ping'})); }, 25000);
       };
@@ -2081,7 +2155,12 @@
           hasActiveUserChat = true;
           userChatEnded = false;
           try { localStorage.setItem('yuwen_active_session', JSON.stringify({role:'seeker', at:Date.now()})); } catch(e){}
-          document.getElementById('matchBox').style.display = 'none';
+          const mb = document.getElementById('matchBox');
+          const wt = document.getElementById('matchWaitText');
+          if (wt && !m.resumed) wt.textContent = '配到了，慢慢说';
+          document.getElementById('chatBox').classList.remove('matched-flash'); void document.getElementById('chatBox').offsetWidth;
+          document.getElementById('chatBox').classList.add('matched-flash');
+          setTimeout(() => { mb.style.display = 'none'; }, m.resumed ? 0 : 500);
           document.getElementById('chatBox').style.display = 'flex';
           history.pushState({ yuwenChat: 1 }, '');
           document.getElementById('peerName').textContent = (m.peerRole === 'volunteer' ? '陪伴者 ' : '同伴 ') + (m.peerNick || '匿名');
@@ -2109,7 +2188,17 @@
           syncResumeBanner();
         } else if (m.type === 'chat') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.text) + '</div>');
-          log.scrollTop = log.scrollHeight;
+          log.scrollTop = log.scrollHeight; notifyNewMsg();
+        } else if (m.type === 'crisis') {
+          log.insertAdjacentHTML('beforeend', '<div class="msg-sys">' + esc(crisisHtml(m.self)) + '</div>'); log.scrollTop = log.scrollHeight;
+        } else if (m.type === 'cooldown') {
+          isMatching = false; showToast('刚取消匹配，缓几秒再来');
+          document.getElementById('matchBox').style.display = 'none';
+          document.getElementById('talkReasonBox').style.display = 'block'; syncResumeBanner();
+        } else if (m.type === 'rejected') {
+          isMatching = false; showToast(m.reason || '暂时不能匹配');
+          document.getElementById('matchBox').style.display = 'none';
+          document.getElementById('talkReasonBox').style.display = 'block'; syncResumeBanner();
         } else if (m.type === 'typing') { showTyping('chatLog');
         } else if (m.type === 'peerAway') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">对方暂时离开了页面，5分钟内回来就能继续聊，先等等他。</div>'); log.scrollTop = log.scrollHeight;
@@ -2266,22 +2355,26 @@
         if (m && e.target === m) m.style.display = 'none';
       });
     });
-    function submitReportPeer() {
+    async function submitReportPeer() {
       const extra = document.getElementById('reportText').value.trim();
       const reason = (reportReasonSel || '其他') + (extra ? '：' + extra : '');
-      fetch(API_BASE + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: userCode || '', peer: currentPeer ? currentPeer.nick : '',
-          peerCode: currentPeer ? currentPeer.code : '', reason,
-          block: document.getElementById('reportBlock').checked,
-          evidence: [...document.querySelectorAll('#chatLog .reply-box')].slice(-20)
-            .map(el => (el.classList.contains('msg-self') ? '我：' : '对方：') + el.textContent).join('\n') }) }).catch(() => {});
+      const willBlock = document.getElementById('reportBlock').checked;
+      try {
+        await fetch(API_BASE + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: userCode || '', peer: currentPeer ? currentPeer.nick : '',
+            peerCode: currentPeer ? currentPeer.code : '', reason,
+            block: willBlock,
+            evidence: [...document.querySelectorAll('#chatLog .reply-box')].slice(-20)
+              .map(el => (el.classList.contains('msg-self') ? '我：' : '对方：') + el.textContent).join('\n') }) });
+      } catch(e) {}
       closeReportModal();
-      alert('已收到，谢谢你告诉我们。管理员会处理，你先好好休息。');
+      alert(willBlock ? '已收到，谢谢你告诉我们。以后不会再匹配到TA，管理员会处理，你先好好休息。' : '已收到，谢谢你告诉我们。管理员会处理，你先好好休息。');
       exitUserChat('有点不舒服，先离开');
     }
     function cancelMatch() {
+      const wasMatching = isMatching && !hasActiveUserChat;
       isMatching = false;
-      if (matchWs) { try { matchWs.send(JSON.stringify({type:'leave'})); matchWs.close(); } catch(e){} matchWs = null; }
+      if (matchWs) { try { matchWs.send(JSON.stringify(wasMatching ? {type:'cancel', code: userCode || ''} : {type:'leave'})); matchWs.close(); } catch(e){} matchWs = null; }
       clearTimeout(matchTimer);
       matchTimer = null;
       hasActiveUserChat = false;
@@ -2554,7 +2647,7 @@
                   `).join('')}
                 </div>
                 <div class="reply-form">
-                  <input type="text" id="reply-input-${h.id}" maxlength="200" placeholder="写一句温柔的回信…" onkeydown="if(event.key==='Enter')sendHoleReply(${h.id})" />
+                  <input type="text" id="reply-input-${h.id}" maxlength="200" placeholder="写一句温柔的回信…" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)sendHoleReply(${h.id})" />
                   <button type="button" class="btn primary" style="padding:8px 14px;white-space:nowrap;" onclick="sendHoleReply(${h.id})">发送回信</button>
                 </div>
               </div>
@@ -2717,14 +2810,15 @@
     }
 
     let volWs = null;
-    function startVolMatch() {
+    async function startVolMatch() {
       if (volState.todayServed >= 3 && !(userCode === 'YW001' || userCode === 'YW002')) return;
+      if (!await ensureVolToken()) return;
       const btn = document.getElementById('volMatchBtn');
       btn.disabled = true;
       btn.textContent = '正在等待倾诉者…';
       if (volWs) { try { volWs.close(); } catch(e){} }
       volWs = new WebSocket(MATCH_WS_URL);
-      volWs.onopen = () => volWs.send(JSON.stringify({ type: 'join', nick: userNick || '余温传递者', role: 'volunteer', avatar: myAvatarKey(), tags: myTags, want: wantTags, code: userCode || '' }));
+      volWs.onopen = () => volWs.send(JSON.stringify({ type: 'join', nick: userNick || '余温传递者', role: 'volunteer', avatar: myAvatarKey(), tags: [...new Set(myTags)].slice(0,8), want: [...new Set(wantTags)].slice(0,8), code: userCode || '', token: userToken }));
       volWs.onmessage = (ev) => {
         let m; try { m = JSON.parse(ev.data); } catch(e) { return; }
         const log = document.getElementById('volChatLog');
@@ -2740,7 +2834,8 @@
             '<div><div class="hole-who"><span class="hole-nick">' + esc(m.peerNick || '匿名') + '</span>' +
             founderMini(m.peerCode) + '<span class="hole-code">' + esc(m.peerCode || '') + '</span></div>' +
             '<div class="peer-reason">' + (m.peerReason ? '他此刻的状态：' + esc(m.peerReason) : '他没有留下状态，先轻轻打个招呼吧。') + '</div>' +
-            '<div class="peer-reason" style="color:#B05A6E;font-weight:600;">💡 小提示：先留意他来的原因，顺着他的状态轻轻开口，不评判、不催促。</div></div></div>';
+            '<div class="peer-reason" style="color:#B05A6E;font-weight:600;">💡 小提示：先留意他来的原因，顺着他的状态轻轻开口，不评判、不催促。</div>' +
+            (m.openingHint ? '<button type="button" class="tab" style="margin-top:6px;" onclick="useVolQuick(this.dataset.hint)" data-hint="' + esc(m.openingHint) + '">开场参考（点一下填入，不自动发送）：' + esc(m.openingHint) + '</button>' : '') + '</div></div>';
           if (m.resumed) { try { const hh = JSON.parse(localStorage.getItem('yuwen_chat_history') || '{}'); log.innerHTML = hh.v || '<div class="reply-box msg-other">你回来啦，继续陪他吧。</div>'; } catch(e){ log.innerHTML = '<div class="reply-box msg-other">你回来啦，继续陪他吧。</div>'; } }
           else log.innerHTML = '<div class="reply-box msg-other">已接通，你可以先温和地打个招呼。</div>';
           document.getElementById('volChatCard').style.display = 'flex';
@@ -2748,7 +2843,14 @@
           document.getElementById('volChatCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else if (m.type === 'chat') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">' + esc(m.text) + '</div>');
-          log.scrollTop = log.scrollHeight;
+          log.scrollTop = log.scrollHeight; notifyNewMsg();
+        } else if (m.type === 'crisis') {
+          log.insertAdjacentHTML('beforeend', '<div class="msg-sys">' + esc(crisisHtml(m.self)) + '</div>'); log.scrollTop = log.scrollHeight;
+        } else if (m.type === 'rejected') {
+          showToast(m.reason || '暂时不能接待');
+          if (m.code === 'vol_not_passed') { volState.isVolunteer = false; persistVolState(); syncVolUI(); syncProfileUI(); showExam(); }
+          else if (m.code === 'auth') { userToken = ''; const sv = safeStorageGet(USER_KEY, {}) || {}; delete sv.token; safeStorageSet(USER_KEY, sv); syncVolUI(); }
+          else if (m.code === 'vol_daily_cap') { volState.todayServed = 3; persistVolState(); syncVolUI(); }
         } else if (m.type === 'typing') { showTyping('volChatLog');
         } else if (m.type === 'peerAway') {
           log.insertAdjacentHTML('beforeend', '<div class="reply-box msg-other">来访者暂时离开了页面，5分钟内回来就能继续聊，先等等他。</div>'); log.scrollTop = log.scrollHeight;
@@ -2766,7 +2868,7 @@
 
     function useVolQuick(text) {
       if (volChatEnded) return;
-      document.getElementById('volChatInput').value = text;
+      const vi = document.getElementById('volChatInput'); vi.value = text; vi.focus();
     }
 
     function sendVolMsg() {
@@ -2805,6 +2907,7 @@
       persistVolState();
       syncVolUI();
       syncProfileUI();
+      refreshVolStatus();
     }
 
     function submitReport(targetType, targetId, reason, snippet) {
@@ -2888,6 +2991,7 @@
     });
     // 志愿者页排版：工作台置顶，风采墙在下
     try { const desk = document.getElementById('deskCard'), wall = document.getElementById('volWallCard'); if (desk && wall) wall.parentNode.insertBefore(desk, wall); } catch(e){}
+    ['chatInput','volChatInput'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('focus', () => setTimeout(() => { const log = document.getElementById(id === 'chatInput' ? 'chatLog' : 'volChatLog'); if (log) log.scrollTop = log.scrollHeight; }, 300)); });
     loadAllState();
     syncVolUI();
     applyTheme();
