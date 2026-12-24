@@ -213,6 +213,21 @@
       padding: 11px 14px; font-size: 13px; cursor: pointer;
     }
 
+
+    /* 安心小站 */
+    .calm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .calm-entry{text-align:left;border:1px solid #DCE6EE;background:#F7FAFC;border-radius:16px;padding:14px;cursor:pointer;min-height:64px}
+    .calm-entry strong{display:block;font-size:14.5px;color:#33475C}
+    .calm-entry span{display:block;font-size:12px;color:#7A8FA3;margin-top:3px;line-height:1.5}
+    .quiz-bar{height:8px;background:#E8EFF5;border-radius:99px;overflow:hidden;margin-top:8px}
+    .quiz-bar i{display:block;height:100%;background:#7A9BB8;border-radius:99px;transition:width .3s}
+    .quiz-opt{display:block;width:100%;text-align:left;border:1px solid #DCE6EE;background:#fff;border-radius:14px;padding:14px;margin:10px 0;font-size:15px;line-height:1.6;cursor:pointer;min-height:52px;color:#33475C}
+    .quiz-opt.on{border-color:#7A9BB8;background:#EFF4F9}
+    .quiz-result-card{background:#F7FAFC;border:1px solid #E3EBF2;border-radius:16px;padding:6px 14px;margin:14px 0}
+    .quiz-result-card p{margin:10px 0;line-height:1.7;font-size:14px}
+    .calm-textarea{width:100%;box-sizing:border-box;border:1px solid #DCE6EE;border-radius:14px;padding:12px;font-size:16px;min-height:64px}
+    body.dark .calm-entry,body.dark .quiz-opt,body.dark .quiz-result-card{background:#24344A;color:#E6EDF4;border-color:#33465E}
+    body.dark .calm-entry strong,body.dark .quiz-opt{color:#E6EDF4}
     /* 标签与按钮 */
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .tab {
@@ -1003,6 +1018,19 @@
 
     <!-- 3. 安心 -->
     <section class="view" id="v-help">
+<!-- 安心工具入口 -->
+      <div class="card calm-hero">
+        <div class="meta"><span>安心小站</span><span>结果只存本机</span></div>
+        <p class="muted" style="margin:0 0 12px;line-height:1.7;">先照顾好此刻的自己。测评是筛查与探索，不是诊断；结果不上传、不展示给他人、不用于匹配。</p>
+        <div class="calm-grid">
+          <button type="button" class="calm-entry" onclick="startQuiz('mbti')"><strong>🧭 性格探索</strong><span>48题专业长版 · 荣格四维</span></button>
+          <button type="button" class="calm-entry" onclick="startQuiz('sds')"><strong>🌧 抑郁自评 SDS</strong><span>20题 · 近一周 · 专业版</span></button>
+          <button type="button" class="calm-entry" onclick="startQuiz('sas')"><strong>🌀 焦虑自评 SAS</strong><span>20题 · 近一周 · 专业版</span></button>
+          <button type="button" class="calm-entry" onclick="startQuiz('phq')"><strong>⚡ 快速自查</strong><span>PHQ-9 抑郁 · 9题</span></button>
+          <button type="button" class="calm-entry" onclick="startQuiz('gad')"><strong>⚡ 快速自查</strong><span>GAD-7 焦虑 · 7题</span></button>
+          <button type="button" class="calm-entry" onclick="document.getElementById('calmTools').scrollIntoView({behavior:'smooth'})"><strong>🫧 放松工具</strong><span>呼吸 · 着陆 · 白噪音</span></button>
+        </div>
+      </div>
       <div class="card">
         <div class="meta"><span>4-7-8 呼吸练习</span><span>离开本页自动暂停</span></div>
         <div class="circle" id="breathCircle">准备开始</div>
@@ -1033,6 +1061,31 @@
         <div class="meta"><span>今晚只做一件小事</span><span>点一下抽一张</span></div>
         <p class="muted" id="tinyTask" style="margin:0 0 12px;">喝一杯温水，或者把手机放远十分钟。</p>
         <button type="button" class="btn primary" onclick="drawTinyTask()">换一件小事</button>
+      </div>
+
+      <div class="card" id="calmTools">
+        <div class="meta"><span>🫧 放松工具</span><span>都在本机运行</span></div>
+        <div class="circle" id="calmBreathCircle">准备开始</div>
+        <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn primary" id="calmBreathBtn" onclick="toggleCalmBreath()">开始 4-4-6 呼吸</button>
+          <button type="button" class="btn" id="noiseBtn" onclick="toggleNoise()">打开雨声白噪音</button>
+        </div>
+        <p class="muted" style="margin:14px 0 8px;line-height:1.8;" id="groundText">5-4-3-2-1 着陆练习：慌的时候，跟着一步步回到此刻。</p>
+        <button type="button" class="btn" id="groundBtn" onclick="nextGround()">开始着陆练习</button>
+        <p class="muted" id="comfortText" style="margin:16px 0 8px;line-height:1.8;">抽一张安慰卡片，送给此刻的自己。</p>
+        <button type="button" class="btn" onclick="drawComfort()">抽一张安慰卡片</button>
+      </div>
+      <div class="card">
+        <div class="meta"><span>📔 情绪日记小记</span><span>只存本机</span></div>
+        <textarea class="calm-textarea" id="diaryText" maxlength="300" placeholder="写一句今天的心情…"></textarea>
+        <button type="button" class="btn primary" style="margin-top:10px;" onclick="saveDiary()">记下来</button>
+        <div id="diaryList"></div>
+      </div>
+      <div class="card">
+        <div class="meta"><span>💌 给未来的自己</span><span>只存本机</span></div>
+        <div id="futureShow"></div>
+        <textarea class="calm-textarea" id="futureText" maxlength="200" placeholder="留一句话给未来的自己…"></textarea>
+        <button type="button" class="btn primary" style="margin-top:10px;" onclick="saveFuture()">留给未来的自己</button>
       </div>
       <div class="card">
         <div class="meta"><span>专业支持与危机热线</span><span>随时可拨打</span></div>
@@ -1165,6 +1218,12 @@
       </label>
       <button type="button" class="cta-main" style="margin-top:14px;background:#C47A8A;" onclick="submitReportPeer()">提交举报并退出对话</button>
       <button type="button" class="btn" style="width:100%;margin-top:10px;" onclick="closeReportModal()">取消</button>
+    </div>
+  </div>
+
+  <div id="quizModal" onclick="if(event.target===this)closeQuiz()" style="display:none;position:fixed;inset:0;z-index:360;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+    <div style="background:#fff;width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
+      <div id="quizBody"></div>
     </div>
   </div>
   <!-- iOS 液态玻璃 5 槽位底栏 -->
@@ -2845,6 +2904,239 @@
     syncNavThumb(currentNavIdx);
     loadHolesFromServer();
     window.addEventListener('resize', () => syncNavThumb(currentNavIdx));
+
+    /* ===== 安心小站：性格探索 + 专业量表 + 放松工具（纯前端，结果只存本机） ===== */
+    const MBTI_Q = [
+      ['EI','周末没课，你更想怎样充电？','约朋友出门逛逛、吃顿好的','一个人待着，看看剧或睡个好觉'],
+      ['SN','老师讲一个新概念，你先抓住的是？','具体的例子和操作步骤','背后的原理和整体框架'],
+      ['TF','朋友跟你吐槽被老师批评了，你先？','帮他分析问题出在哪、怎么改','先安慰他，让他把委屈说完'],
+      ['JP','小组作业分工后，你通常？','列个清单，按节点推进','先想想思路，灵感来了再动手'],
+      ['EI','社团第一次聚会，面对一屋子陌生人，你？','主动找人搭话，聊着聊着就熟了','先观察一会儿，跟身边一两个人聊'],
+      ['SN','选课时你更看重？','课程内容实用、考核方式清楚','课程有意思、能打开新世界'],
+      ['TF','做决定时，你更信？','数据和逻辑推导','自己和相关人的感受'],
+      ['JP','出门旅行前，你的行李？','提前一天收拾好，列好清单','出发前一小时快速装好'],
+      ['EI','上了一天课回到宿舍，你更想？','跟室友聊聊今天发生的事','戴上耳机，安安静静待一会儿'],
+      ['SN','看一部电影，你更容易记住？','画面、台词和具体情节','主题、隐喻和导演想表达的东西'],
+      ['TF','室友半夜打游戏吵到你，你会？','直接说明影响，商量一个规则','先忍一忍，找个温和时机委婉提醒'],
+      ['JP','考试周复习，你的节奏是？','提前排好每天复习哪一科','临近考试集中冲刺，效率更高'],
+      ['EI','在班级群里，你通常是？','经常发言、接梗、组织活动','潜水看消息，重要时才说话'],
+      ['SN','学一个新软件，你习惯？','跟着教程一步步操作','先自己摸索，理解它的逻辑'],
+      ['TF','评价一件事做得好不好，你先看？','结果是否达到目标','过程里大家是否被照顾到'],
+      ['JP','你的桌面和书桌通常是？','东西各有位置，定期整理','有点乱，但自己找得到'],
+      ['EI','心情不好的时候，你倾向？','找朋友说出来，说完就好多了','自己消化，想清楚了再说'],
+      ['SN','朋友描述一个地方，你更想听？','具体在哪、有什么、怎么去','那里的氛围和给人的感觉'],
+      ['TF','辩论或讨论时，你更在意？','观点是否站得住脚','气氛是否融洽、没人被冒犯'],
+      ['JP','计划好的安排被临时打乱，你？','有点烦躁，想尽快重新安排','无所谓，顺着新情况走'],
+      ['EI','你更喜欢的课堂形式是？','讨论、展示、互动多的','听讲、记笔记、自己思考的'],
+      ['SN','做手工或实验时，你更享受？','按步骤做出成品的踏实感','尝试新做法、看看会发生什么'],
+      ['TF','朋友借钱迟迟不还，你会？','算清数目，直接提醒他','顾及情面，再等等看'],
+      ['JP','写作业或论文，你通常？','先搭框架，再逐段填充','想到哪写到哪，最后再整理'],
+      ['EI','生日你更希望？','热热闹闹一群人庆祝','和一两个亲近的人简单过'],
+      ['SN','你更相信哪种经验？','亲身经历过、验证过的','直觉和预感，常常很准'],
+      ['TF','选专业或职业方向时，你更看重？','前景、收入和发展空间','热爱、意义和内心认同'],
+      ['JP','每天的作息，你更接近？','相对固定，几点做什么心里有数','随状态走，困了就睡饿了就吃'],
+      ['EI','认识新朋友后，你会？','很快熟络，主动约下一次','慢慢来，观察合不合得来'],
+      ['SN','读一本书，你更喜欢？','故事扎实、细节丰富的','思想深刻、留白多的'],
+      ['TF','被批评时，你先反应是？','想想他说的有没有道理','先感到难受，过一会儿再想'],
+      ['JP','手机里的照片和文件，你？','分好相册和文件夹','都堆在一起，需要时再搜'],
+      ['EI','长时间独处后，你感觉？','有点闷，想找人说说话','很舒服，电量满格'],
+      ['SN','解决问题时，你先？','找现成的经验和方法','想有没有全新的解法'],
+      ['TF','团队里出现分歧，你倾向？','摆事实讲道理，定个方案','先照顾情绪，再慢慢协调'],
+      ['JP','deadline临近时，你通常？','已经完成大半，心里踏实','在压力下爆发，赶在最后交'],
+      ['EI','你表达想法时更习惯？','边说边想，越聊越清楚','想清楚了再开口'],
+      ['SN','你更注意生活中？','眼前的具体事物和变化','事物之间的联系和可能性'],
+      ['TF','安慰别人时，你更常说？','“我们想想办法解决它”','“我在呢，难受就哭一会儿”'],
+      ['JP','周末安排，你更喜欢？','提前定好去哪做什么','睡醒再决定，看心情'],
+      ['EI','在陌生场合需要发言，你？','不算太难，甚至有点兴奋','需要做心理准备，能躲就躲'],
+      ['SN','学习新知识时，你需要？','多练几道题才踏实','理解概念后自然会做'],
+      ['TF','你更欣赏哪种人？','理性果断、做事靠谱的','温暖体贴、善解人意的'],
+      ['JP','事情做到一半，你更想？','一口气做完再休息','穿插着做，保持新鲜感'],
+      ['EI','你的朋友圈大概是？','朋友很多，圈子交叠','朋友不多，但都很深'],
+      ['SN','畅想未来时，你想的更多是？','具体的生活安排和目标','各种可能性和理想图景'],
+      ['TF','规则和人情冲突时，你倾向？','按规则来，对所有人公平','看具体情况，照顾特殊处境'],
+      ['JP','你对“计划赶不上变化”的态度？','尽量提前预留余量应对','变化本身就是生活的一部分'],
+    ];
+    const MBTI_TYPES = {
+      INTJ:['远见建筑师','习惯先看清全局，再一步步落子。','独立思考、规划长远、执行果断','容易忽略他人感受，耐心需要练习','聊天偏深度讨论，不爱闲聊寒暄','适合当传递者，用理性陪人理清思路'],
+      INTP:['好奇思想家','对世界充满问号，享受拆解问题。','逻辑强、点子多、包容开放','容易拖延，想法多落地少','聊天跳跃有趣，喜欢探讨可能性','倾诉与传递都行，适合陪人头脑风暴'],
+      ENTJ:['果敢指挥官','天生的组织者，目标感极强。','领导力、决断力、推进力','容易显得强势，柔软需要练习','聊天直接高效，喜欢有结论的讨论','适合当传递者，帮人把困局拆成步骤'],
+      ENTP:['灵感辩手','脑子转得快，喜欢碰撞出新火花。','机智灵活、创意丰富、适应力强','容易三分钟热度，耐心不足','聊天活泼爱接梗，越聊越来劲','适合当传递者，用幽默化解沉闷'],
+      INFJ:['温柔洞察者','安静而坚定，总能看见人心深处。','共情深、有远见、真诚可靠','容易内耗，把别人的事背在身上','聊天走心，喜欢一对一深谈','适合当传递者，温柔接住倾诉'],
+      INFP:['治愈梦想家','心里有一片柔软的花园。','真诚善良、想象力丰富、重情义','容易想太多，行动容易卡住','聊天温柔细腻，愿意听人说心里话','倾诉与传递都行，先被接住再接住别人'],
+      ENFJ:['暖心引路人','天生想让身边的人都好起来。','感染力强、体贴周到、有担当','容易操心过度，忘了照顾自己','聊天热情真诚，很会鼓励人','适合当传递者，是天生的陪伴者'],
+      ENFP:['快乐探索家','热情像小太阳，对世界充满好奇。','乐观有感染力、创意多、真诚','容易分心，情绪起伏明显','聊天热闹跳跃，分享欲很强','适合当传递者，把阳光分给别人'],
+      ISTJ:['踏实守护者','说到做到，是让人安心的存在。','可靠细致、条理清晰、有责任心','容易固执，变化适应慢','聊天实在，不绕弯子','适合当传递者，稳稳陪人过难关'],
+      ISFJ:['细腻守护者','默默照顾所有人，温柔而坚韧。','体贴耐心、记性好、忠诚','不擅拒绝，容易委屈自己','聊天温和，记得别人说过的小事','适合当传递者，细水长流的陪伴'],
+      ESTJ:['实干组织者','做事有章法，是团队的主心骨。','执行力强、公正务实、能扛事','容易显得严厉，弹性不足','聊天直来直去，喜欢解决问题','适合当传递者，帮人稳住局面'],
+      ESFJ:['热心邻家者','把身边人的冷暖都放在心上。','热情周到、合群、乐于助人','容易在意评价，怕被讨厌','聊天亲切热络，很会照顾气氛','适合当传递者，温暖又靠谱'],
+      ISTP:['冷静手艺人','话不多，但动手能力一流。','冷静灵活、擅长解决实际问题','不擅表达情感，容易被误解冷淡','聊天简洁，喜欢聊具体的事','倾诉与传递都行，适合安静陪伴'],
+      ISFP:['温柔艺术家','用感受生活，用行动表达温柔。','审美在线、随和包容、活在当下','容易回避冲突，规划性弱','聊天柔和，不评判不催促','倾诉与传递都行，适合无声陪伴'],
+      ESTP:['活力行动派','想到就做，现场反应一流。','果断大胆、适应力强、有魅力','容易冲动，耐心不足','聊天爽快有趣，气氛担当','适合当传递者，带人走出低气压'],
+      ESFP:['快乐表演者','天生的气氛组，快乐会传染。','乐观热情、感染力强、重情义','容易逃避沉重话题','聊天热闹真诚，分享欲旺盛','适合当传递者，用快乐陪人'],
+    };
+    const SCALE_DEFS = {
+      phq:{title:'PHQ-9 抑郁筛查',sub:'过去两周，你有多长时间受到下列问题的困扰？',opts:['完全不会','有几天','一半以上时间','几乎每天'],base:0,max:27,rev:[],items:['做事时提不起劲或没有兴趣','感到心情低落、沮丧或绝望','入睡困难、睡不安稳或睡眠过多','感觉疲倦或没有活力','食欲不振或吃太多','觉得自己很糟，或觉得自己很失败，或让自己或家人失望','对事情专注有困难，例如看书或看电视时不能集中注意力','动作或说话速度缓慢到别人已经察觉；或正好相反，烦躁或坐立不安、动来动去的情况比平时更多','有不如死掉或用某种方式伤害自己的念头'],bands:[[4,'无或最小','最近两周抑郁相关困扰很少。保持作息和社交，就是很好的维护。'],[9,'轻度','有一些低落信号。先照顾睡眠和吃饭，找信任的人聊聊，观察一两周。'],[14,'中度','困扰已经比较明显。建议找专业人员评估，学校心理中心是很好的第一步。'],[19,'中重度','困扰程度较高。请尽快到正规医疗机构精神科或心理科就诊评估。'],[27,'重度','困扰程度很高。请尽快就医评估，不要一个人硬扛。']]},
+      gad:{title:'GAD-7 焦虑筛查',sub:'过去两周，你有多长时间受到下列问题的困扰？',opts:['完全不会','有几天','一半以上时间','几乎每天'],base:0,max:21,rev:[],items:['感觉紧张、焦虑或急切','不能够停止或控制担忧','对各种各样的事情担忧过多','很难放松下来','由于不安而无法静坐','变得容易烦恼或急躁','感到似乎将有可怕的事情发生而害怕'],bands:[[4,'无或最小','最近两周焦虑困扰很少。'],[9,'轻度','有一些紧张担忧。试试呼吸练习和规律作息，观察变化。'],[14,'中度','焦虑已经影响状态。建议找专业人员评估聊聊。'],[21,'重度','焦虑程度较高。请尽快到正规医疗机构就诊评估。']]},
+      sds:{title:'SDS 抑郁自评量表',sub:'最近一周，按你的实际感受作答。标准分 = 粗分 × 1.25 取整。',opts:['没有或很少时间','小部分时间','相当多时间','绝大部分或全部时间'],base:1,max:100,rev:[2,5,6,11,12,14,16,17,18,20],items:['我觉得闷闷不乐，情绪低沉','我觉得一天之中早晨最好','我一阵阵哭出来或觉得想哭','我晚上睡眠不好','我吃得跟平常一样多','我与异性密切接触时和以往一样感到愉快','我发觉我的体重在下降','我有便秘的苦恼','我心跳比平时快','我无缘无故地感到疲乏','我的头脑跟平常一样清楚','我觉得经常做的事情并没有困难','我觉得不安而平静不下来','我对将来抱有希望','我比平常容易生气激动','我觉得作出决定是容易的','我觉得自己是个有用的人，有人需要我','我的生活过得很有意思','我认为如果我死了别人会生活得好些','平常感兴趣的事我仍然照样感兴趣'],bands:[[49,'正常范围','近一周情绪状态在常见范围内。'],[59,'轻度','有低落或动力不足信号。先照顾睡眠吃饭，找人聊聊，观察一两周。'],[69,'中度','情绪基调持续偏低。建议找专业人员评估，学校心理中心是很好的第一步。'],[100,'重度','困扰程度很高。请尽快到正规医疗机构精神科或心理科就诊评估。']]},
+      sas:{title:'SAS 焦虑自评量表',sub:'最近一周，按你的实际感受作答。标准分 = 粗分 × 1.25 取整。',opts:['没有或很少时间','小部分时间','相当多时间','绝大部分或全部时间'],base:1,max:100,rev:[5,9,13,17,19],items:['我觉得比平时容易紧张和着急','我无缘无故地感到害怕','我容易心里烦乱或觉得惊恐','我觉得我可能将要发疯','我觉得一切都很好，也不会发生什么不幸','我手脚发抖打颤','我因为头痛、颈痛和背痛而苦恼','我感觉容易衰弱和疲乏','我觉得心平气和，并且容易安静坐着','我觉得心跳得很快','我因为一阵阵头晕而苦恼','我有晕倒发作，或觉得要晕倒似的','我吸气呼气都感到很容易','我的手脚麻木和刺痛','我因为胃痛和消化不良而苦恼','我常常要小便','我的手脚常常是干燥温暖的','我脸红发热','我容易入睡并且一夜睡得很好','我做恶梦'],bands:[[49,'正常范围','近一周焦虑状态在常见范围内。'],[59,'轻度','紧张担心出现得比较频繁。试试呼吸练习，观察变化。'],[69,'中度','焦虑已经比较明显。建议找专业人员评估聊聊。'],[100,'重度','焦虑程度很高。请尽快到正规医疗机构就诊评估。']]},
+    };
+    let quizState = null;
+    function quizSave(){ try{ localStorage.setItem('yuwen_quiz_progress', JSON.stringify(quizState)); }catch(e){} }
+    function startQuiz(kind){
+      let saved=null; try{ saved=JSON.parse(localStorage.getItem('yuwen_quiz_progress')||'null'); }catch(e){}
+      if(saved && saved.kind===kind && saved.answers && saved.answers.some(a=>a!==null) && !saved.done){ quizState=saved; }
+      else { const n = kind==='mbti'?MBTI_Q.length:SCALE_DEFS[kind].items.length; quizState={kind,idx:0,answers:Array(n).fill(null),done:false}; quizSave(); }
+      document.getElementById('quizModal').style.display='flex'; renderQuiz();
+    }
+    function closeQuiz(){ quizSave(); document.getElementById('quizModal').style.display='none'; }
+    function quizTitle(){ return quizState.kind==='mbti'?'性格探索 · 专业长版':SCALE_DEFS[quizState.kind].title; }
+    function renderQuiz(){
+      const box=document.getElementById('quizBody'); const s=quizState;
+      const total=s.answers.length; const answered=s.answers.filter(a=>a!==null).length;
+      if(s.done){ renderQuizResult(); return; }
+      const i=s.idx; const pct=Math.round(answered/total*100);
+      let head='<div class="meta"><span>'+quizTitle()+'</span><span>'+(i+1)+' / '+total+'</span></div>'
+        +'<div class="quiz-bar"><i style="width:'+pct+'%"></i></div>';
+      if(s.kind==='mbti'){
+        if(i===0) head+='<p class="muted" style="margin:10px 0;line-height:1.7;">基于荣格心理类型理论自编，非官方 MBTI 测评。凭第一感觉选更像你的那个，没有对错。</p>';
+        const q=MBTI_Q[i];
+        box.innerHTML=head+'<h3 style="margin:14px 0;font-size:17px;line-height:1.6;">'+esc(q[1])+'</h3>'
+          +'<button type="button" class="quiz-opt'+(s.answers[i]===0?' on':'')+'" onclick="answerQuiz(0)">'+esc(q[2])+'</button>'
+          +'<button type="button" class="quiz-opt'+(s.answers[i]===1?' on':'')+'" onclick="answerQuiz(1)">'+esc(q[3])+'</button>'+quizNav();
+      } else {
+        const def=SCALE_DEFS[s.kind];
+        if(i===0) head+='<p class="muted" style="margin:10px 0;line-height:1.7;">'+esc(def.sub)+' 这是筛查工具，不是诊断。结果只存本机，不上传。</p>';
+        box.innerHTML=head+'<h3 style="margin:14px 0;font-size:17px;line-height:1.6;">'+(i+1)+'. '+esc(def.items[i])+'</h3>'
+          +def.opts.map((o,k)=>'<button type="button" class="quiz-opt'+(s.answers[i]===k?' on':'')+'" onclick="answerQuiz('+k+')">'+esc(o)+'</button>').join('')+quizNav();
+      }
+    }
+    function quizNav(){
+      const s=quizState;
+      return '<div style="display:flex;gap:10px;margin-top:16px;">'
+        +(s.idx>0?'<button type="button" class="btn" style="flex:1;" onclick="quizBack()">上一题</button>':'')
+        +'<button type="button" class="btn" style="flex:1;" onclick="closeQuiz()">先退出（已答会保留）</button></div>'
+        +'<p class="muted" style="margin:12px 0 0;font-size:12px;text-align:center;">需要马上有人说话：12356 心理援助热线 · 紧急情况 110 / 120</p>';
+    }
+    function quizBack(){ if(quizState.idx>0){ quizState.idx--; quizSave(); renderQuiz(); } }
+    function answerQuiz(v){
+      const s=quizState; s.answers[s.idx]=v;
+      if(s.idx<s.answers.length-1){ s.idx++; }
+      else if(s.answers.every(a=>a!==null)){ s.done=true; }
+      else { s.idx=s.answers.findIndex(a=>a===null); }
+      quizSave(); renderQuiz();
+    }
+    function hotlineBox(strong){
+      return '<div class="hotline-box" style="'+(strong?'border:2px solid #C47A8A;background:#FDF0F2;':'')+'"><strong>12356</strong> 全国统一心理援助热线（免费、专业、保密）<br><strong>110</strong> 紧急安全求助 · <strong>120</strong> 医疗急救</div>';
+    }
+    function renderQuizResult(){
+      const box=document.getElementById('quizBody'); const s=quizState;
+      if(s.kind==='mbti'){
+        const dims={EI:[0,0],SN:[0,0],TF:[0,0],JP:[0,0]};
+        MBTI_Q.forEach((q,i)=>{ dims[q[0]][s.answers[i]]++; });
+        const letters={EI:'EI',SN:'SN',TF:'TF',JP:'JP'};
+        let code=''; const bars=Object.keys(dims).map(d=>{
+          const [a,b]=dims[d]; const pa=Math.round(a/(a+b)*100); const win=a>=b?0:1; code+=letters[d][win];
+          return '<div style="margin:10px 0;"><div style="display:flex;justify-content:space-between;font-size:13px;"><span>'+letters[d][0]+' '+pa+'%</span><span>'+(100-pa)+'% '+letters[d][1]+'</span></div><div class="quiz-bar"><i style="width:'+pa+'%"></i></div></div>';
+        }).join('');
+        const t=MBTI_TYPES[code]||['','','','',''];
+        try{ localStorage.setItem('yuwen_mbti_result', JSON.stringify({code,dims,at:Date.now()})); }catch(e){}
+        box.innerHTML='<div class="meta"><span>性格探索结果</span><span>非官方测评</span></div>'
+          +'<div style="text-align:center;margin:16px 0 4px;"><div style="font-size:40px;font-weight:700;letter-spacing:4px;color:#46617A;">'+code+'</div><div style="font-size:16px;color:#8E545E;margin-top:4px;">'+esc(t[0])+'</div></div>'
+          +'<p class="muted" style="text-align:center;margin:6px 0 10px;line-height:1.7;">'+esc(t[1])+'</p>'+bars
+          +'<div class="quiz-result-card"><p><strong>优势</strong>　'+esc(t[2])+'</p><p><strong>盲点</strong>　'+esc(t[3])+'</p><p><strong>聊天风格</strong>　'+esc(t[4])+'</p><p><strong>在余温社</strong>　'+esc(t[5])+'</p></div>'
+          +'<p class="muted" style="font-size:12px;line-height:1.7;">类型是倾向不是标签，你比四个字母丰富得多。平局维度说明两种倾向你都沾一点。</p>'
+          +'<button type="button" class="cta-main" onclick="setMbtiTag(\''+code+'\')">一键设为我的 MBTI 标签</button>'
+          +'<div style="display:flex;gap:10px;margin-top:10px;"><button type="button" class="btn" style="flex:1;" onclick="copyMbtiShare(\''+code+'\')">复制分享文案</button><button type="button" class="btn" style="flex:1;" onclick="retakeQuiz()">重新测一次</button></div>'
+          +'<button type="button" class="btn" style="width:100%;margin-top:10px;" onclick="closeQuiz()">完成</button>';
+        return;
+      }
+      const def=SCALE_DEFS[s.kind]; let raw=0;
+      s.answers.forEach((v,i)=>{ let sc=def.base+v; if(def.rev.includes(i+1)) sc=5-sc; raw+=sc; });
+      const score=(s.kind==='sds'||s.kind==='sas')?Math.round(raw*1.25):raw;
+      const band=def.bands.find(b=>score<=b[0])||def.bands[def.bands.length-1];
+      const danger=(s.kind==='phq'&&s.answers[8]>0)||(s.kind==='sds'&&s.answers[18]>=2);
+      const high=score>=def.bands[def.bands.length-2][0]+1||danger;
+      try{ localStorage.setItem('yuwen_scale_'+s.kind, JSON.stringify({score,raw,at:Date.now()})); }catch(e){}
+      box.innerHTML='<div class="meta"><span>'+def.title+' · 结果</span><span>筛查非诊断</span></div>'
+        +(danger?'<div class="hotline-box" style="border:2px solid #C47A8A;background:#FDF0F2;margin:14px 0;"><strong>先停一下，听我说。</strong><br>你刚才的作答里出现了伤害自己的念头信号。请现在就拨打 <strong>12356</strong> 心理援助热线，或联系身边可信的人；有立即危险请打 <strong>110 / 120</strong>。请尽快到正规医疗机构精神科或心理科评估。你的安全比任何分数都重要。</div>':'')
+        +'<div style="text-align:center;margin:16px 0;"><div style="font-size:40px;font-weight:700;color:#46617A;">'+score+'<span style="font-size:15px;color:#8AA0B4;"> / '+def.max+'</span></div><div style="font-size:16px;color:#8E545E;margin-top:4px;">'+esc(band[1])+'</div></div>'
+        +'<p class="muted" style="line-height:1.8;">'+esc(band[2])+'</p>'
+        +'<p class="muted" style="font-size:12.5px;line-height:1.7;">这是筛查参考，不是诊断，分数不能代替专业评估。结果只存在你的手机里，不上传、不展示给他人、不用于匹配。</p>'
+        +hotlineBox(high)
+        +'<div style="display:flex;gap:10px;margin-top:14px;"><button type="button" class="btn primary" style="flex:1;" onclick="closeQuiz();go(0)">找传递者聊聊</button><button type="button" class="btn" style="flex:1;" onclick="closeQuiz();go(1)">去树洞留句话</button></div>'
+        +'<div style="display:flex;gap:10px;margin-top:10px;"><button type="button" class="btn" style="flex:1;" onclick="retakeQuiz()">重新测一次</button><button type="button" class="btn" style="flex:1;" onclick="closeQuiz()">完成</button></div>';
+    }
+    function retakeQuiz(){ const kind=quizState.kind; quizState=null; try{localStorage.removeItem('yuwen_quiz_progress');}catch(e){} startQuiz(kind); }
+    function setMbtiTag(code){
+      const mbtis=TAG_GROUPS[3][1]; myTags=myTags.filter(x=>!mbtis.includes(x)); myTags.push(code);
+      safeStorageSet('yuwen_my_tags',myTags); renderTagPicker(); syncProfileUI();
+      alert('已设为你的 MBTI 标签：'+code);
+    }
+    function copyMbtiShare(code){
+      const t=MBTI_TYPES[code]||['',''];
+      const text='我在余温社做了性格探索，结果是 '+code+'「'+t[0]+'」。'+t[1]+' 来余温社，匿名聊聊心事吧。';
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(()=>alert('分享文案已复制')); }
+      else { prompt('复制这段分享文案：',text); }
+    }
+    /* 放松工具 */
+    let calm2Timer=null, calm2Phase=0;
+    function toggleCalmBreath(){
+      const c=document.getElementById('calmBreathCircle'); const btn=document.getElementById('calmBreathBtn');
+      if(calm2Timer){ clearTimeout(calm2Timer); calm2Timer=null; c.textContent='准备开始'; c.style.transform='scale(1)'; btn.textContent='开始 4-4-6 呼吸'; return; }
+      btn.textContent='暂停呼吸练习';
+      const phases=[['吸气 4 秒',4000,1.25],['屏住 4 秒',4000,1.25],['呼气 6 秒',6000,1]];
+      const step=()=>{ const p=phases[calm2Phase%3]; c.textContent=p[0]; c.style.transition='transform '+(p[1]/1000)+'s ease-in-out'; c.style.transform='scale('+p[2]+')'; calm2Phase++; calm2Timer=setTimeout(step,p[1]); };
+      step();
+    }
+    const GROUND_STEPS=['看见 5 样东西，慢慢在心里念出它们的名字','摸到 4 种触感：衣服、桌面、头发、自己的手','听见 3 种声音，远的近的都算','闻到 2 种气味，深呼吸去找','尝到 1 种味道，喝一口水感受它'];
+    let groundIdx=-1;
+    function nextGround(){
+      groundIdx++;
+      const el=document.getElementById('groundText'); const btn=document.getElementById('groundBtn');
+      if(groundIdx>=GROUND_STEPS.length){ el.textContent='完成了。你已经回到此刻，这里是安全的。'; btn.textContent='再来一轮着陆练习'; groundIdx=-1; return; }
+      el.textContent='第 '+(groundIdx+1)+' 步：'+GROUND_STEPS[groundIdx]; btn.textContent=groundIdx===GROUND_STEPS.length-1?'完成这一步':'下一步';
+    }
+    const COMFORT_CARDS=['你不需要快点好起来，先在这里待一会儿就好。','难受不是你的错，情绪来了也会走。','今天能撑到现在，已经很不容易了。','把肩膀放下来，慢慢呼一口气。','有人愿意听你说，不评判、不催促。','先喝一杯温水，照顾好身体这一小步。','你值得被温柔对待，包括被你自己。','夜再长，也会亮的。今晚先陪你过完。','说不出口的话，写在树洞里也算说出来了。','休息不是偷懒，是给自己充电。'];
+    function drawComfort(){ const el=document.getElementById('comfortText'); el.textContent=COMFORT_CARDS[Math.floor(Math.random()*COMFORT_CARDS.length)]; }
+    let noiseCtx=null, noiseNode=null;
+    function toggleNoise(){
+      const btn=document.getElementById('noiseBtn');
+      if(noiseNode){ noiseNode.stop(); noiseNode=null; btn.textContent='打开雨声白噪音'; return; }
+      try{
+        noiseCtx=noiseCtx||new (window.AudioContext||window.webkitAudioContext)();
+        const len=noiseCtx.sampleRate*2; const buf=noiseCtx.createBuffer(1,len,noiseCtx.sampleRate); const d=buf.getChannelData(0); let last=0;
+        for(let i=0;i<len;i++){ const w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.2; }
+        const src=noiseCtx.createBufferSource(); src.buffer=buf; src.loop=true;
+        const filter=noiseCtx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=900;
+        const gain=noiseCtx.createGain(); gain.gain.value=0.05;
+        src.connect(filter); filter.connect(gain); gain.connect(noiseCtx.destination); src.start(); noiseNode=src;
+        btn.textContent='关闭雨声白噪音';
+      }catch(e){ alert('这个浏览器不支持声音生成'); }
+    }
+    function saveDiary(){
+      const ta=document.getElementById('diaryText'); const v=ta.value.trim(); if(!v) return;
+      let list=[]; try{ list=JSON.parse(localStorage.getItem('yuwen_diary')||'[]'); }catch(e){}
+      list.unshift({t:Date.now(),v}); list=list.slice(0,60);
+      try{ localStorage.setItem('yuwen_diary',JSON.stringify(list)); }catch(e){}
+      ta.value=''; renderDiary();
+    }
+    function renderDiary(){
+      const box=document.getElementById('diaryList'); if(!box) return;
+      let list=[]; try{ list=JSON.parse(localStorage.getItem('yuwen_diary')||'[]'); }catch(e){}
+      box.innerHTML=list.length?list.slice(0,5).map(x=>'<p class="muted" style="margin:8px 0;line-height:1.7;"><span style="font-size:11px;">'+new Date(x.t).toLocaleString('zh-CN')+'</span><br>'+esc(x.v)+'</p>').join(''):'<p class="muted" style="margin:8px 0;">还没有小记。写一句今天的心情，只存在你的手机里。</p>';
+    }
+    function saveFuture(){
+      const ta=document.getElementById('futureText'); const v=ta.value.trim(); if(!v) return;
+      try{ localStorage.setItem('yuwen_future_letter',JSON.stringify({t:Date.now(),v})); }catch(e){}
+      ta.value=''; renderFuture();
+    }
+    function renderFuture(){
+      const box=document.getElementById('futureShow'); if(!box) return;
+      let x=null; try{ x=JSON.parse(localStorage.getItem('yuwen_future_letter')||'null'); }catch(e){}
+      box.innerHTML=x?'<p class="muted" style="margin:8px 0;line-height:1.7;">'+new Date(x.t).toLocaleDateString('zh-CN')+' 的你说：<br>「'+esc(x.v)+'」</p>':'';
+    }
+
+    renderDiary(); renderFuture();
   </script>
 </body>
 </html>
