@@ -154,7 +154,7 @@
       border-radius: 999px; font-size: 11px; color: var(--mist); background: var(--mist-soft);
     }
     .role-badge {
-      display: inline-flex; align-items: center; padding: 3px 10px;
+      display: inline-flex; align-items: center; padding: 3px 10px; white-space: nowrap; flex: none;
       border-radius: 999px; font-size: 12px; font-weight: 500;
       color: var(--mist); background: var(--mist-soft);
     }
@@ -1074,8 +1074,9 @@
           <p class="muted" style="grid-column:1/-1;margin:0;">点下面刷新数据；在树洞里你能看到删除按钮，可清理违规纸条。</p>
         </div>
         <button type="button" class="btn primary" onclick="loadAdminStats()">刷新数据</button>
-        <button type="button" class="btn" onclick="loadAdminUsers()">用户列表</button>
+        <button type="button" class="btn" onclick="loadAdminUsers()">用户列表</button> <button type="button" class="btn" onclick="loadAdminFeedback()">查看反馈</button> <button type="button" class="btn" onclick="adminUnblock()">解除拉黑</button>
         <div id="adminUsers" style="margin-top:10px;"></div>
+        <div id="adminFeedback" style="margin-top:10px;"></div>
       </div>
       <div class="card" id="adminReportCard" style="display:none;border:1px solid #EFD3D9;">
         <div class="meta"><span>🚨 举报处理</span><span id="adminReportCount"></span></div>
@@ -2097,7 +2098,7 @@
       if (!currentPeer) { closeRate(); return; }
       fetch(API_BASE + '/rate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ volCode: currentPeer.code, volNick: currentPeer.nick,
-          volAvatar: currentPeer.avatar, stars: rateStars,
+          volAvatar: currentPeer.avatar, stars: rateStars, raterCode: userCode,
           text: document.getElementById('rateText').value.trim() }) }).catch(() => {});
       closeRate();
       loadVolWall();
@@ -2326,6 +2327,31 @@
           '<span><strong>' + esc(u.nick || '匿名') + '</strong> <span class="hole-code">' + esc(u.code) + '</span>' + (u.banned ? ' <span style="color:#C47A8A;">已封禁</span>' : '') + '</span>' +
           '<span class="hole-time">' + esc(u.time || '') + '</span></div>').join('');
       } catch (e) { box.innerHTML = '<p class="muted">网络开小差了</p>'; }
+    }
+    async function loadAdminFeedback() {
+      const box = document.getElementById('adminFeedback');
+      box.innerHTML = '<p class="muted">加载中…</p>';
+      try {
+        const res = await fetch(API_BASE + '/admin/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: userCode, password: adminPass() }) });
+        const d = await res.json();
+        if (!res.ok) { sessionStorage.removeItem('yuwen_admin_pw'); box.innerHTML = '<p class="muted">' + esc(d.error || '失败') + '</p>'; return; }
+        if (!d.feedback.length) { box.innerHTML = '<p class="muted">暂无反馈。</p>'; return; }
+        box.innerHTML = d.feedback.map(f =>
+          '<div style="border-top:1px solid #EDF2F7;padding:10px 0;">' +
+          '<div style="font-size:13px;"><strong>' + esc(f.nick || '匿名') + '</strong> <span class="hole-code">' + esc(f.code || '') + '</span> <span class="hole-time">' + esc(f.time || '') + '</span></div>' +
+          '<div style="font-size:13px;margin-top:4px;white-space:pre-wrap;">' + esc(f.text || '') + '</div></div>').join('');
+      } catch (e) { box.innerHTML = '<p class="muted">网络开小差了</p>'; }
+    }
+    async function adminUnblock() {
+      const v = prompt('输入要解除拉黑的两个编号，空格分隔，如 YW003 YW004');
+      if (v === null) return;
+      const parts = v.trim().toUpperCase().split(/\s+/);
+      const a = parts[0] || '', b = parts[1] || '';
+      if (!/^YW\d+$/.test(a) || !/^YW\d+$/.test(b)) { alert('编号不对'); return; }
+      if (!confirm('解除 ' + a + ' 与 ' + b + ' 的拉黑？')) return;
+      const res = await fetch(API_BASE + '/admin/unblock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: userCode, password: adminPass(), a, b }) });
+      const d = await res.json().catch(() => ({}));
+      alert(res.ok ? ('已解除拉黑 ' + a + ' 与 ' + b) : (d.error || '失败'));
     }
     async function loadAdminReports() {
       const box = document.getElementById('adminReports');
