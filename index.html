@@ -730,7 +730,7 @@
   <div class="storage-toast" id="storageToast" role="status"></div>
 
   <!-- 登录弹窗 -->
-  <div class="modal-mask" id="gate">
+  <div class="modal-mask" id="gate" role="dialog" aria-modal="true" aria-label="余温社注册登录">
     <div class="modal-card">
       <div class="brand-wrap" style="margin-bottom:8px;">
         <span class="brand-dot">余</span>
@@ -772,7 +772,7 @@
     </div>
   </div>
 
-  <div class="modal-mask hidden" id="settingsModal" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-mask hidden" id="settingsModal" role="dialog" aria-modal="true" aria-label="设置" onclick="if(event.target===this)closeSettings()">
     <div class="modal-card">
       <strong style="font-size:17px;">⚙️ 设置</strong>
       <div style="margin:16px 0;text-align:left;">
@@ -1097,7 +1097,7 @@
         <div class="meta"><span>隐私与匿名说明</span><span>余温社的承诺</span></div>
         <p class="muted" style="margin:0;line-height:1.8;">
           · 不收集真实姓名、手机号和学校，进来只有一个你自己起的匿名昵称。<br>
-          · 1v1 聊天只实时转发，不保存聊天记录，会话结束即消失。<br>
+          · 1v1 聊天服务器只实时转发、不留存；记录只保存在你自己的手机里，可随时在设置里清除。<br>
           · 树洞只保存匿名编号和纸条内容，不记录你的身份。<br>
           · 余温传递者看不到你的任何身份信息，你也看不到传递者的。<br>
           · 这里不是心理诊所；如果情绪危机，请拨打 12356 全国心理援助热线。
@@ -1221,7 +1221,7 @@
     </div>
   </div>
 
-  <div id="quizModal" onclick="if(event.target===this)closeQuiz()" style="display:none;position:fixed;inset:0;z-index:360;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
+  <div id="quizModal" role="dialog" aria-modal="true" aria-label="安心小站测评" onclick="if(event.target===this)closeQuiz()" style="display:none;position:fixed;inset:0;z-index:360;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
       <div id="quizBody"></div>
     </div>
@@ -1733,13 +1733,14 @@
       const nick = clampText(document.getElementById('nickInput').value, LIMITS.nick) || '66';
       if (!account || !password) { err.textContent = '请填写账号和密码'; return; }
       err.textContent = '正在处理…';
+      const gateBtn = document.getElementById('gateBtn'); if (gateBtn) gateBtn.disabled = true;
       try {
         const res = await fetch(API_BASE + '/auth/' + authMode, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ account, password, nick, verifyCode: document.getElementById('codeInput').value.trim() })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) { err.textContent = data.error || '出了点问题，请重试'; return; }
+        if (!res.ok) { err.textContent = data.error || '出了点问题，请重试'; if (gateBtn) gateBtn.disabled = false; return; }
         userNick = data.nick;
         userCode = data.code;
         safeStorageSet(USER_KEY, { nick: userNick, code: userCode, account });
@@ -1751,6 +1752,7 @@
         if (authMode === 'register') openUserLetter();
       } catch (e) {
         err.textContent = '网络连接失败，请检查网络后重试';
+        if (gateBtn) gateBtn.disabled = false;
       }
     }
 
@@ -2508,7 +2510,8 @@
               : holes.filter(h => h.tag === currentFilter);
 
       if (items.length === 0) {
-        box.innerHTML = `<div class="card"><p class="muted" style="margin:0;text-align:center;">这里暂时还没有纸条，想到什么都可以轻轻放进来。</p></div>`;
+        const emptyText = currentFilter === 'mine' ? '你还没投过纸条，想说的那句话随时能放进来。' : (currentFilter === 'all' || currentFilter === 'hot' ? '这里暂时还没有纸条，想到什么都可以轻轻放进来。' : '这个分类下暂时还没有纸条，想到什么都可以轻轻放进来。');
+        box.innerHTML = `<div class="card"><p class="muted" style="margin:0;text-align:center;">${emptyText}</p></div>`;
         return;
       }
 
@@ -2666,7 +2669,7 @@
       const ta = document.getElementById('holeInput');
       if (!ta) return;
       const text = clampText(ta.value, LIMITS.hole);
-      if (!text) return;
+      if (!text) { showToast('先写一句再投进树洞，多短都行'); ta.focus(); return; }
       const newId = Date.now();
       holes.unshift({
         id: newId, tag: 'tired', code: userCode || 'YW7831', nick: userNick || '匿名同伴',
