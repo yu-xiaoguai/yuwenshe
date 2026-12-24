@@ -377,6 +377,8 @@
     .notif-title { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.45; }
     .notif-sub { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; overflow-wrap: anywhere; }
     .notif-time { font-size: 11px; color: var(--muted); white-space: nowrap; margin-top: 2px; }
+    .notif-del { flex-shrink:0; border:0; background:transparent; color:#B05A6E; font-size:12px; padding:6px 4px; cursor:pointer; }
+    .notif-fold-btn { padding:3px 10px; font-size:11.5px; }
 
     /* 4-7-8 呼吸圆环 */
     .circle {
@@ -1154,6 +1156,8 @@
           <div style="display:flex;align-items:center;gap:8px;">
             <span id="notifUnreadText" style="font-size:12px;color:var(--rose-deep);"></span>
             <button type="button" class="btn" style="padding:3px 10px;font-size:11.5px;" onclick="markAllNotifsRead()">全部已读</button>
+            <button type="button" class="btn" style="padding:3px 10px;font-size:11.5px;" onclick="clearReadNotifs()">清空已读</button>
+            <button type="button" class="btn notif-fold-btn" id="notifFoldBtn" aria-expanded="true" onclick="toggleNotifFold()">折叠 ▴</button>
           </div>
         </div>
         <div id="notifList"></div>
@@ -1948,19 +1952,21 @@
       const list = document.getElementById('notifList');
       if (!list) return;
       syncNotifBadge();
+      applyNotifFold();
       if (notifications.length === 0) {
         list.innerHTML = `<p class="muted" style="margin:6px 0 0;text-align:center;">暂时还没有新消息。</p>`;
         return;
       }
       list.innerHTML = notifications.map(n => `
-        <button type="button" class="notif-item ${n.read ? '' : 'unread'}" onclick="openNotif(${n.id})">
+        <div class="notif-item ${n.read ? '' : 'unread'}" role="button" tabindex="0" onclick="openNotif(${n.id})" onkeydown="if(event.key==='Enter')openNotif(${n.id})">
           <span class="notif-dot" aria-hidden="true"></span>
           <span class="notif-body">
             <span class="notif-title">${esc(n.title)}</span>
             <span class="notif-sub">${esc(n.snippet)}</span>
           </span>
           <span class="notif-time">${esc(n.time)}</span>
-        </button>
+          <button type="button" class="notif-del" aria-label="删除这条通知" onclick="event.stopPropagation();deleteNotif(${n.id})">删除</button>
+        </div>
       `).join('');
     }
 
@@ -1970,6 +1976,30 @@
       renderNotifs();
     }
 
+    let notifFolded = safeStorageGet('yuwen_notif_folded', false) === true;
+    function applyNotifFold() {
+      const list = document.getElementById('notifList');
+      const btn = document.getElementById('notifFoldBtn');
+      if (list) list.style.display = notifFolded ? 'none' : '';
+      if (btn) { btn.textContent = notifFolded ? '展开 ▾' : '折叠 ▴'; btn.setAttribute('aria-expanded', String(!notifFolded)); }
+    }
+    function toggleNotifFold() {
+      notifFolded = !notifFolded;
+      safeStorageSet('yuwen_notif_folded', notifFolded);
+      applyNotifFold();
+    }
+    function deleteNotif(notifId) {
+      notifications = notifications.filter(n => n.id !== notifId);
+      persistNotifs();
+      renderNotifs();
+    }
+    function clearReadNotifs() {
+      if (!notifications.some(n => n.read)) return;
+      if (!confirm('清空已读通知？未读的会保留。')) return;
+      notifications = notifications.filter(n => !n.read);
+      persistNotifs();
+      renderNotifs();
+    }
     function openNotif(notifId) {
       const n = notifications.find(item => item.id === notifId);
       if (!n) return;
