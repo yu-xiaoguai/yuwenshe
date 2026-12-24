@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>余温社 · 匿名情绪互助</title>
   <style>
     :root {
@@ -118,7 +118,7 @@
     }
     .brand { font-size: 17px; font-weight: 600; letter-spacing: 0.04em; }
     .id-pill {
-      border: 0; border-radius: 999px; padding: 6px 12px;
+      position: relative; border: 0; border-radius: 999px; padding: 8px 12px; min-height: 36px;
       font-size: 12px; font-weight: 500; color: var(--mist);
       background: var(--mist-soft); cursor: pointer;
     }
@@ -126,7 +126,7 @@
     .wrap {
       position: relative; z-index: 1;
       max-width: 720px; margin: 0 auto;
-      padding: 18px 16px 118px;
+      padding: 18px 16px 118px; padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px));
     }
 
     .view { display: none; transform: translate3d(0, 0, 0); }
@@ -217,7 +217,7 @@
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .tab {
       border: 1px solid var(--line); background: rgba(255,255,255,0.78);
-      color: var(--ink); border-radius: 999px; padding: 7px 14px;
+      color: var(--ink); border-radius: 999px; padding: 10px 14px; min-height: 40px;
       font-size: 13px; cursor: pointer;
     }
     .tab.active { background: linear-gradient(135deg, #7A9BB8, #93B2CB); border-color: rgba(255,255,255,0.6); color: #fff; box-shadow: 0 8px 20px rgba(122,155,184,0.30), inset 0 1px 0 rgba(255,255,255,0.6); }
@@ -226,7 +226,7 @@
       border: 1px solid rgba(255,255,255,0.75);
       background: linear-gradient(180deg, rgba(255,255,255,0.82), rgba(244,248,251,0.55));
       color: #46617A; font-weight: 500;
-      border-radius: 999px; padding: 9px 18px; font-size: 13.5px; cursor: pointer;
+      border-radius: 999px; padding: 12px 18px; font-size: 13.5px; cursor: pointer; min-height: 44px;
       box-shadow: 0 6px 18px rgba(122,155,184,0.16), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(122,155,184,0.12);
     }
     .btn.primary { background: linear-gradient(135deg, #7A9BB8, #A8C0D6 60%, #E3AEB8); border-color: rgba(255,255,255,0.6); color: #fff; font-weight: 600; box-shadow: 0 8px 20px rgba(122,155,184,0.28), inset 0 1px 0 rgba(255,255,255,0.6); }
@@ -246,6 +246,8 @@
       background: linear-gradient(135deg, #D89AA4, #CE8B96);
       border-color: transparent; color: #fff;
     }
+    .hug-btn { position: relative; }
+    .hug-btn::before { content: ''; position: absolute; inset: -6px -2px; }
     .hug-btn.pop { animation: hugPop 0.36s var(--spring); }
     @keyframes hugPop {
       0% { transform: scale3d(1, 1, 1); }
@@ -288,10 +290,10 @@
     /* 表单 */
     input, textarea {
       width: 100%; border: 1px solid var(--line); border-radius: 14px;
-      padding: 11px 13px; font: inherit; font-size: 14px;
+      padding: 11px 13px; font: inherit; font-size: 16px;
       background: rgba(255,255,255,0.92); color: var(--ink); outline: none;
     }
-    input:focus, textarea:focus { border-color: var(--mist); }
+    input:focus, textarea:focus { border-color: var(--mist); box-shadow: 0 0 0 3px rgba(122, 155, 184, 0.28); }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
 
     /* 聊天记录 */
@@ -371,7 +373,7 @@
 
     /* iOS 液态玻璃 5 槽位底栏 */
     .glass-nav {
-      position: fixed; left: 50%; bottom: 16px;
+      position: fixed; left: 50%; bottom: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       transform: translate3d(-50%, 0, 0); width: min(94vw, 460px);
       display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px;
       border-radius: 999px; z-index: 40;
@@ -394,6 +396,7 @@
       color: var(--muted); padding: 9px 2px; font-size: 12px; cursor: pointer;
       border-radius: 999px; white-space: nowrap;
     }
+    .glass-nav button::before { content: ''; position: absolute; inset: -5px 0; }
     .glass-nav button.active { color: var(--ink); font-weight: 600; }
     .nav-unread-badge {
       position: absolute; top: 3px; right: 12px; min-width: 16px; height: 16px;
@@ -425,7 +428,7 @@
     }
     .modal-mask.hidden { display: none; pointer-events: none; }
     .modal-card {
-      width: min(94vw, 440px); max-height: 84vh; overflow-y: auto;
+      width: min(94vw, 440px); max-height: 84vh; max-height: 84dvh; overflow-y: auto; overscroll-behavior: contain;
       background: rgba(255, 255, 255, 0.96); border-radius: 24px; padding: 22px;
       box-shadow: 0 20px 48px rgba(30, 41, 51, 0.18);
     }
@@ -1124,7 +1127,7 @@
       <h3 style="margin:0 0 6px;font-size:17px;">这次陪伴，被接住了吗？</h3>
       <p class="muted" style="margin:0 0 10px;font-size:13px;">匿名评价 <span id="ratePeerName"></span>，对方只会看到评分和评价，看不到是你。</p>
       <div id="rateStars" style="font-size:34px;letter-spacing:6px;cursor:pointer;text-align:center;margin:8px 0;"></div>
-      <textarea id="rateText" maxlength="200" placeholder="写一句感谢的话（可选）" style="width:100%;box-sizing:border-box;min-height:72px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:14px;"></textarea>
+      <textarea id="rateText" maxlength="200" placeholder="写一句感谢的话（可选）" style="width:100%;box-sizing:border-box;min-height:72px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:16px;"></textarea>
       <button type="button" class="cta-main" style="margin-top:14px;" onclick="submitRate()">提交评价</button>
       <button type="button" class="btn" style="width:100%;margin-top:10px;" onclick="closeRate()">跳过</button>
     </div>
@@ -1156,7 +1159,7 @@
       <h3 style="margin:0 0 6px;font-size:17px;">举报对方</h3>
       <p class="muted" style="margin:0 0 14px;font-size:13px;">管理员会看到举报理由和最近的聊天记录作为判定证据，不会告诉对方。平时聊天不保存，只有举报时才附上。</p>
       <div id="reportReasons" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
-      <textarea id="reportText" maxlength="200" placeholder="补充说明（可选）" style="width:100%;box-sizing:border-box;min-height:60px;margin-top:12px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:14px;"></textarea>
+      <textarea id="reportText" maxlength="200" placeholder="补充说明（可选）" style="width:100%;box-sizing:border-box;min-height:60px;margin-top:12px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:16px;"></textarea>
       <label style="display:flex;gap:8px;align-items:center;justify-content:flex-start;margin-top:12px;font-size:13.5px;color:#46617A;">
         <input type="checkbox" id="reportBlock" checked /> 拉黑对方，以后不再匹配到他
       </label>
