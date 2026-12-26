@@ -18,6 +18,9 @@
       --rose-soft: rgba(216, 154, 164, 0.18);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+      --fs-scale: 1;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -26,7 +29,12 @@
       margin: 0;
       min-height: 100vh;
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", sans-serif;
+      font-family: var(--font-sans);
+      font-size: calc(15px * var(--fs-scale));
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      letter-spacing: -0.01em;
       background: linear-gradient(160deg, #EDF3F8 0%, #E8EFF6 38%, #F6EEF2 72%, #F3E9EE 100%);
       overflow-x: hidden;
     }
@@ -75,7 +83,7 @@
       max-width: min(92vw, 420px);
       padding: 9px 14px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: calc(12px * var(--fs-scale));
       line-height: 1.4;
       color: var(--rose-deep);
       background: rgba(253, 244, 246, 0.96);
@@ -113,13 +121,13 @@
     .brand-dot {
       width: 24px; height: 24px; border-radius: 8px;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 600; color: var(--mist);
+      font-size: calc(12px * var(--fs-scale)); font-weight: 600; color: var(--mist);
       background: linear-gradient(135deg, rgba(107,146,179,0.22), rgba(216,154,164,0.22));
     }
-    .brand { font-size: 17px; font-weight: 600; letter-spacing: 0.04em; }
+    .brand { font-size: calc(17px * var(--fs-scale)); font-weight: 600; letter-spacing: 0.04em; }
     .id-pill {
       position: relative; border: 0; border-radius: 999px; padding: 8px 12px; min-height: 36px;
-      font-size: 12px; font-weight: 500; color: var(--mist);
+      font-size: calc(12px * var(--fs-scale)); font-weight: 500; color: var(--mist);
       background: var(--mist-soft); cursor: pointer;
     }
 
@@ -144,18 +152,18 @@
       transform: translateZ(0);
     }
 
-    .muted { color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .muted { color: var(--muted); font-size: calc(13px * var(--fs-scale)); line-height: 1.65; }
     .meta {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; color: var(--muted); margin-bottom: 8px; gap: 8px;
+      font-size: calc(12px * var(--fs-scale)); color: var(--muted); margin-bottom: 8px; gap: 8px;
     }
     .mine-badge {
       display: inline-block; margin-left: 6px; padding: 1px 7px;
-      border-radius: 999px; font-size: 11px; color: var(--mist); background: var(--mist-soft);
+      border-radius: 999px; font-size: calc(11px * var(--fs-scale)); color: var(--mist); background: var(--mist-soft);
     }
     .role-badge {
       display: inline-flex; align-items: center; padding: 3px 10px; white-space: nowrap; flex: none;
-      border-radius: 999px; font-size: 12px; font-weight: 500;
+      border-radius: 999px; font-size: calc(12px * var(--fs-scale)); font-weight: 500;
       color: var(--mist); background: var(--mist-soft);
     }
     .role-badge.vol { color: var(--rose-deep); background: var(--rose-soft); }
@@ -165,7 +173,7 @@
     .resume-banner {
       display: none; width: 100%; margin-bottom: 12px; padding: 11px 14px;
       border-radius: 14px; border: 1px solid rgba(107, 146, 179, 0.28);
-      background: rgba(107, 146, 179, 0.12); color: var(--ink); font-size: 13px;
+      background: rgba(107, 146, 179, 0.12); color: var(--ink); font-size: calc(13px * var(--fs-scale));
       justify-content: space-between; align-items: center; cursor: pointer;
     }
     .resume-banner.show { display: flex; }
@@ -176,13 +184,13 @@
       background: linear-gradient(135deg, rgba(107,146,179,0.12), rgba(216,154,164,0.12));
     }
     .breath-tag {
-      font-size: 12px; color: var(--mist); background: rgba(255,255,255,0.9);
+      font-size: calc(12px * var(--fs-scale)); color: var(--mist); background: rgba(255,255,255,0.9);
       padding: 4px 10px; border-radius: 999px; white-space: nowrap;
     }
 
     .cta-main {
       width: 100%; border: 1px solid rgba(255,255,255,0.55); border-radius: 18px; padding: 15px 18px;
-      font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: #fff;
+      font-size: calc(15px * var(--fs-scale)); font-weight: 600; letter-spacing: 0.02em; color: #fff;
       background: linear-gradient(135deg, rgba(122,155,184,0.96), rgba(148,176,201,0.92) 55%, rgba(227,174,184,0.88));
       cursor: pointer; backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%);
       box-shadow: 0 12px 28px rgba(122,155,184,0.34), inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -1px 0 rgba(90,120,150,0.18);
@@ -203,29 +211,29 @@
       text-align: left; border: 1px solid var(--line); border-radius: 16px;
       padding: 13px 14px; background: rgba(255,255,255,0.88); cursor: pointer;
     }
-    .cta-sub strong { display: block; font-size: 14px; font-weight: 500; color: var(--ink); }
-    .cta-sub span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .cta-sub strong { display: block; font-size: calc(14px * var(--fs-scale)); font-weight: 500; color: var(--ink); }
+    .cta-sub span { display: block; font-size: calc(12px * var(--fs-scale)); color: var(--muted); margin-top: 2px; }
 
     .help-strip {
       width: 100%; margin-top: 12px; display: flex; justify-content: space-between;
       align-items: center; border: 1px solid rgba(216,154,164,0.38);
       background: #FDF4F6; color: var(--rose-deep); border-radius: 14px;
-      padding: 11px 14px; font-size: 13px; cursor: pointer;
+      padding: 11px 14px; font-size: calc(13px * var(--fs-scale)); cursor: pointer;
     }
 
 
     /* 安心小站 */
     .calm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .calm-entry{text-align:left;border:1px solid #DCE6EE;background:#F7FAFC;border-radius:16px;padding:14px;cursor:pointer;min-height:64px}
-    .calm-entry strong{display:block;font-size:14.5px;color:#33475C}
-    .calm-entry span{display:block;font-size:12px;color:#7A8FA3;margin-top:3px;line-height:1.5}
+    .calm-entry strong{display:block;font-size:calc(14.5px * var(--fs-scale));color:#33475C}
+    .calm-entry span{display:block;font-size:calc(12px * var(--fs-scale));color:#7A8FA3;margin-top:3px;line-height:1.5}
     .quiz-bar{height:8px;background:#E8EFF5;border-radius:99px;overflow:hidden;margin-top:8px}
     .quiz-bar i{display:block;height:100%;background:#7A9BB8;border-radius:99px;transition:width .3s}
-    .quiz-opt{display:block;width:100%;text-align:left;border:1px solid #DCE6EE;background:#fff;border-radius:14px;padding:14px;margin:10px 0;font-size:15px;line-height:1.6;cursor:pointer;min-height:52px;color:#33475C}
+    .quiz-opt{display:block;width:100%;text-align:left;border:1px solid #DCE6EE;background:#fff;border-radius:14px;padding:14px;margin:10px 0;font-size:calc(15px * var(--fs-scale));line-height:1.6;cursor:pointer;min-height:52px;color:#33475C}
     .quiz-opt.on{border-color:#7A9BB8;background:#EFF4F9}
     .quiz-result-card{background:#F7FAFC;border:1px solid #E3EBF2;border-radius:16px;padding:6px 14px;margin:14px 0}
-    .quiz-result-card p{margin:10px 0;line-height:1.7;font-size:14px}
-    .calm-textarea{width:100%;box-sizing:border-box;border:1px solid #DCE6EE;border-radius:14px;padding:12px;font-size:16px;min-height:64px}
+    .quiz-result-card p{margin:10px 0;line-height:1.7;font-size:calc(14px * var(--fs-scale))}
+    .calm-textarea{width:100%;box-sizing:border-box;border:1px solid #DCE6EE;border-radius:14px;padding:12px;font-size:calc(16px * var(--fs-scale));min-height:64px}
     body.dark .calm-entry,body.dark .quiz-opt,body.dark .quiz-result-card{background:#24344A;color:#E6EDF4;border-color:#33465E}
     body.dark .calm-entry strong,body.dark .quiz-opt{color:#E6EDF4}
     /* 标签与按钮 */
@@ -233,7 +241,7 @@
     .tab {
       border: 1px solid var(--line); background: rgba(255,255,255,0.78);
       color: var(--ink); border-radius: 999px; padding: 10px 14px; min-height: 40px;
-      font-size: 13px; cursor: pointer;
+      font-size: calc(13px * var(--fs-scale)); cursor: pointer;
     }
     .tab.active { background: linear-gradient(135deg, #7A9BB8, #93B2CB); border-color: rgba(255,255,255,0.6); color: #fff; box-shadow: 0 8px 20px rgba(122,155,184,0.30), inset 0 1px 0 rgba(255,255,255,0.6); }
 
@@ -241,7 +249,7 @@
       border: 1px solid rgba(255,255,255,0.75);
       background: linear-gradient(180deg, rgba(255,255,255,0.82), rgba(244,248,251,0.55));
       color: #46617A; font-weight: 500;
-      border-radius: 999px; padding: 12px 18px; font-size: 13.5px; cursor: pointer; min-height: 44px;
+      border-radius: 999px; padding: 12px 18px; font-size: calc(13.5px * var(--fs-scale)); cursor: pointer; min-height: 44px;
       box-shadow: 0 6px 18px rgba(122,155,184,0.16), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(122,155,184,0.12);
     }
     .btn.primary { background: linear-gradient(135deg, #7A9BB8, #A8C0D6 60%, #E3AEB8); border-color: rgba(255,255,255,0.6); color: #fff; font-weight: 600; box-shadow: 0 8px 20px rgba(122,155,184,0.28), inset 0 1px 0 rgba(255,255,255,0.6); }
@@ -253,7 +261,7 @@
     .hug-btn {
       border: 1px solid rgba(216,154,164,0.45); background: var(--rose-soft);
       color: #8E545E; border-radius: 999px; padding: 7px 13px;
-      font-size: 12.5px; cursor: pointer; pointer-events: auto;
+      font-size: calc(12.5px * var(--fs-scale)); cursor: pointer; pointer-events: auto;
       transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
       transform: translateZ(0);
     }
@@ -271,7 +279,7 @@
     }
     .hug-float {
       position: absolute; left: 50%; top: -6px;
-      transform: translate3d(-50%, 0, 0); font-size: 12px; font-weight: 600;
+      transform: translate3d(-50%, 0, 0); font-size: calc(12px * var(--fs-scale)); font-weight: 600;
       color: #C97C89; pointer-events: none; white-space: nowrap;
       animation: floatUp 0.72s var(--ease) forwards;
     }
@@ -291,21 +299,21 @@
       grid-template-rows: 1fr; opacity: 1; margin-top: 12px;
     }
     .drawer-toggle { display: inline-flex; align-items: center; gap: 4px; }
-    .drawer-toggle .chev { display: inline-block; font-size: 11px; transition: transform 0.26s var(--ease); }
+    .drawer-toggle .chev { display: inline-block; font-size: calc(11px * var(--fs-scale)); transition: transform 0.26s var(--ease); }
     .drawer-toggle.open .chev { transform: rotate(180deg); }
     .reply-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
     .reply-box {
       padding: 10px 13px; border-radius: 14px;
-      background: rgba(107, 146, 179, 0.10); font-size: 13px;
+      background: rgba(107, 146, 179, 0.10); font-size: calc(13px * var(--fs-scale));
       line-height: 1.58; color: var(--ink); word-break: break-word; overflow-wrap: anywhere;
     }
-    .reply-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .reply-meta { display: flex; justify-content: space-between; font-size: calc(11px * var(--fs-scale)); color: var(--muted); margin-bottom: 3px; }
     .reply-form { display: flex; gap: 8px; align-items: center; }
 
     /* 表单 */
     input, textarea {
       width: 100%; border: 1px solid var(--line); border-radius: 14px;
-      padding: 11px 13px; font: inherit; font-size: 16px;
+      padding: 11px 13px; font: inherit; font-size: calc(16px * var(--fs-scale));
       background: rgba(255,255,255,0.92); color: var(--ink); outline: none;
     }
     input:focus, textarea:focus { border-color: var(--mist); box-shadow: 0 0 0 3px rgba(122, 155, 184, 0.28); }
@@ -319,7 +327,7 @@
     }
     .timer-badge {
       display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
-      font-size: 11px; font-variant-numeric: tabular-nums; color: var(--mist);
+      font-size: calc(11px * var(--fs-scale)); font-variant-numeric: tabular-nums; color: var(--mist);
       background: var(--mist-soft); white-space: nowrap;
     }
     .timer-badge { opacity: .55; transition: opacity .3s ease; }
@@ -331,7 +339,7 @@
       .match-anim .halo, .match-anim .core, .match-anim .ring, .match-anim .dot, .orb, .resume-banner.show { animation: none !important; }
     }
     .msg-sys {
-      align-self: center; max-width: 92%; text-align: center; font-size: 12px;
+      align-self: center; max-width: 92%; text-align: center; font-size: calc(12px * var(--fs-scale));
       line-height: 1.55; color: var(--rose-deep); background: rgba(253, 244, 246, 0.96);
       border: 1px solid rgba(216, 154, 164, 0.38); border-radius: 12px; padding: 8px 12px;
     }
@@ -342,7 +350,7 @@
     .opt {
       display: block; width: 100%; text-align: left; margin-top: 8px;
       padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
-      background: #fff; color: var(--ink); font-size: 13px; cursor: pointer;
+      background: #fff; color: var(--ink); font-size: calc(13px * var(--fs-scale)); cursor: pointer;
     }
     .opt.picked { border-color: var(--mist); background: var(--mist-soft); font-weight: 500; }
 
@@ -352,14 +360,14 @@
       padding: 13px 14px; border-radius: 16px;
       background: rgba(107, 146, 179, 0.08); border: 1px solid rgba(107, 146, 179, 0.14);
     }
-    .stat-card strong { display: block; font-size: 20px; font-weight: 600; color: var(--ink); }
-    .stat-card span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .stat-card strong { display: block; font-size: calc(20px * var(--fs-scale)); font-weight: 600; color: var(--ink); }
+    .stat-card span { display: block; font-size: calc(12px * var(--fs-scale)); color: var(--muted); margin-top: 2px; }
 
     .menu-item {
       width: 100%; display: flex; justify-content: space-between; align-items: center;
       padding: 13px 14px; margin-top: 8px; border-radius: 14px;
       border: 1px solid var(--line); background: rgba(255,255,255,0.86);
-      font-size: 13.5px; color: var(--ink); cursor: pointer;
+      font-size: calc(13.5px * var(--fs-scale)); color: var(--ink); cursor: pointer;
     }
 
     /* 消息通知列表 */
@@ -374,26 +382,26 @@
     .notif-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; background: #D89AA4; }
     .notif-item:not(.unread) .notif-dot { background: rgba(107, 146, 179, 0.28); }
     .notif-body { flex: 1; min-width: 0; }
-    .notif-title { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.45; }
-    .notif-sub { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; overflow-wrap: anywhere; }
-    .notif-time { font-size: 11px; color: var(--muted); white-space: nowrap; margin-top: 2px; }
-    .notif-del { flex-shrink:0; border:0; background:transparent; color:#B05A6E; font-size:12px; padding:6px 4px; cursor:pointer; }
-    .notif-fold-btn { padding:3px 10px; font-size:11.5px; }
+    .notif-title { font-size: calc(13px * var(--fs-scale)); font-weight: 500; color: var(--ink); line-height: 1.45; }
+    .notif-sub { font-size: calc(12px * var(--fs-scale)); color: var(--muted); margin-top: 2px; word-break: break-word; overflow-wrap: anywhere; }
+    .notif-time { font-size: calc(11px * var(--fs-scale)); color: var(--muted); white-space: nowrap; margin-top: 2px; }
+    .notif-del { flex-shrink:0; border:0; background:transparent; color:#B05A6E; font-size:calc(12px * var(--fs-scale)); padding:6px 4px; cursor:pointer; }
+    .notif-fold-btn { padding:3px 10px; font-size:calc(11.5px * var(--fs-scale)); }
 
     /* 4-7-8 呼吸圆环 */
     .circle {
       width: 138px; height: 138px; margin: 18px auto; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      background: var(--mist-soft); color: var(--mist); font-size: 15px; font-weight: 600;
+      background: var(--mist-soft); color: var(--mist); font-size: calc(15px * var(--fs-scale)); font-weight: 600;
       transition: transform 1.2s ease, background 1.2s ease, color 1.2s ease;
     }
     .circle.expand { transform: scale(1.2); background: var(--rose-soft); color: var(--rose-deep); }
     .hotline-box {
       padding: 12px 14px; border-radius: 14px; background: #FDF4F6;
       border: 1px solid rgba(216,154,164,0.35); color: var(--rose-deep);
-      margin-top: 10px; font-size: 13px; line-height: 1.6;
+      margin-top: 10px; font-size: calc(13px * var(--fs-scale)); line-height: 1.6;
     }
-    .hotline-box strong { display: block; font-size: 15px; margin-bottom: 2px; }
+    .hotline-box strong { display: block; font-size: calc(15px * var(--fs-scale)); margin-bottom: 2px; }
 
     /* iOS 液态玻璃 5 槽位底栏 */
     .glass-nav {
@@ -417,7 +425,7 @@
     }
     .glass-nav button {
       position: relative; z-index: 1; border: 0; background: transparent;
-      color: var(--muted); padding: 9px 2px; font-size: 12px; cursor: pointer;
+      color: var(--muted); padding: 9px 2px; font-size: calc(12px * var(--fs-scale)); cursor: pointer;
       border-radius: 999px; white-space: nowrap;
     }
     .glass-nav button::before { content: ''; position: absolute; inset: -5px 0; }
@@ -425,7 +433,7 @@
     .nav-unread-badge {
       position: absolute; top: 3px; right: 12px; min-width: 16px; height: 16px;
       padding: 0 4px; border-radius: 999px; background: #D89AA4; color: #fff;
-      font-size: 10px; font-weight: 600; line-height: 16px; text-align: center;
+      font-size: calc(10px * var(--fs-scale)); font-weight: 600; line-height: 16px; text-align: center;
       box-shadow: 0 2px 6px rgba(216, 154, 164, 0.45); pointer-events: none;
     }
     .nav-unread-badge.hidden { display: none; }
@@ -456,11 +464,11 @@
       background: rgba(255, 255, 255, 0.96); border-radius: 24px; padding: 22px;
       box-shadow: 0 20px 48px rgba(30, 41, 51, 0.18);
     }
-    .letter-list { margin: 12px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.72; color: var(--ink); }
+    .letter-list { margin: 12px 0 0; padding-left: 18px; font-size: calc(13px * var(--fs-scale)); line-height: 1.72; color: var(--ink); }
     .letter-list li { margin-bottom: 6px; }
     .agree-row {
       display: flex; gap: 9px; align-items: flex-start; margin-top: 12px;
-      font-size: 12.5px; line-height: 1.55; color: var(--ink);
+      font-size: calc(12.5px * var(--fs-scale)); line-height: 1.55; color: var(--ink);
     }
     .agree-row input[type="checkbox"] { width: auto; margin-top: 3px; }
     .shake { animation: shakeX 0.34s ease; }
@@ -469,7 +477,7 @@
       25% { transform: translateX(-6px); }
       75% { transform: translateX(6px); }
     }
-    .err-tip { color: var(--rose-deep); font-size: 12px; margin-top: 8px; min-height: 18px; }
+    .err-tip { color: var(--rose-deep); font-size: calc(12px * var(--fs-scale)); margin-top: 8px; min-height: 18px; }
 
     /* 匹配等待动画：毛玻璃余温光球，边缘渐隐 */
     #matchBox {
@@ -611,29 +619,29 @@
     .hole-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .hole-ava.small { width: 28px; height: 28px; font-size: 15px; }
     .hole-who { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
-    .hole-nick { font-weight: 600; font-size: 14px; color: #33475C; }
-    .hole-code { font-size: 11px; color: #93A7B8; letter-spacing: 0.04em; }
-    .hole-time { margin-left: auto; font-size: 11px; color: #A9BAC8; flex: none; }
+    .hole-nick { font-weight: 600; font-size: calc(14px * var(--fs-scale)); color: #33475C; }
+    .hole-code { font-size: calc(11px * var(--fs-scale)); color: #93A7B8; letter-spacing: 0.04em; }
+    .hole-time { margin-left: auto; font-size: calc(11px * var(--fs-scale)); color: #A9BAC8; flex: none; }
     .founder-mini { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 3px;
-      border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+      border-radius: 999px; font-size: calc(11px * var(--fs-scale)); font-weight: 600; letter-spacing: 0.05em;
       background: linear-gradient(120deg, #1B2440, #2A3560); color: #F0D9A8;
       border: 1px solid rgba(240,217,168,0.5); }
     .founder-mini img { width: 16px; height: 16px; border-radius: 50%; display: block; }
     .reply-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
 
     .tag-group { margin-bottom: 12px; }
-    .tag-group-title { font-size: 12px; color: #93A7B8; margin-bottom: 7px; letter-spacing: 0.05em; }
+    .tag-group-title { font-size: calc(12px * var(--fs-scale)); color: #93A7B8; margin-bottom: 7px; letter-spacing: 0.05em; }
     .tag-chips { display: flex; flex-wrap: wrap; gap: 7px; }
     .tag-chip { border: 1px solid #DCE6EE; background: #fff; color: #5A7186; border-radius: 999px;
-      padding: 6px 13px; font-size: 13px; cursor: pointer; transition: opacity .15s; }
+      padding: 6px 13px; font-size: calc(13px * var(--fs-scale)); cursor: pointer; transition: opacity .15s; }
     .tag-chip:active { opacity: .65; }
     .tag-chip.on { background: #5E84A6; border-color: #5E84A6; color: #fff; font-weight: 600; }
     .tag-chip.want.on { background: #C98A97; border-color: #C98A97; }
     .peer-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
-    .peer-tag { font-size: 11px; background: #EEF3F8; color: #5A7186; border-radius: 999px; padding: 3px 9px; }
+    .peer-tag { font-size: calc(11px * var(--fs-scale)); background: #EEF3F8; color: #5A7186; border-radius: 999px; padding: 3px 9px; }
 
     .vol-mini { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 3px;
-      border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+      border-radius: 999px; font-size: calc(11px * var(--fs-scale)); font-weight: 600; letter-spacing: 0.05em;
       background: linear-gradient(120deg, #EAF1F8, #F9ECEF); color: #5E84A6;
       border: 1px solid #CFDEEB; }
     .vol-mini img { width: 16px; height: 16px; border-radius: 50%; display: block; }
@@ -668,7 +676,7 @@
     .msg-self { background: #5E84A6; color: #fff; border-radius: 16px 16px 4px 16px; }
     .msg-other { background: #fff; color: #33475C; border-radius: 16px 16px 16px 4px;
       box-shadow: 0 2px 8px rgba(94,132,166,0.10); }
-    #chatBox .reply-box, #volChatCard .reply-box { font-size: 14.5px; padding: 10px 14px; }
+    #chatBox .reply-box, #volChatCard .reply-box { font-size: calc(14.5px * var(--fs-scale)); padding: 10px 14px; }
 
     #chatBox .reply-form input, #volChatCard .reply-form input { flex: 1; min-width: 0; width: auto; }
     #chatBox .reply-form button, #volChatCard .reply-form button { flex: none; white-space: nowrap; }
@@ -676,13 +684,13 @@
 
     .peer-info { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px;
       background: rgba(255,255,255,0.75); border: 1px solid #E3ECF3; border-radius: 16px; }
-    .peer-reason { font-size: 12.5px; color: #7A8FA3; margin-top: 2px; line-height: 1.5; }
+    .peer-reason { font-size: calc(12.5px * var(--fs-scale)); color: #7A8FA3; margin-top: 2px; line-height: 1.5; }
 
     /* 正在聊天/匹配时：悬浮返回条，盖在底部导航上方，任何页面都能点回对话 */
     .resume-banner.show {
       position: fixed; left: 14px; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom));
       width: auto; z-index: 150; margin: 0; padding: 14px 18px; border-radius: 999px;
-      background: #5E84A6; color: #fff; border: none; font-size: 14.5px; font-weight: 600;
+      background: #5E84A6; color: #fff; border: none; font-size: calc(14.5px * var(--fs-scale)); font-weight: 600;
       box-shadow: 0 10px 26px rgba(94,132,166,0.45);
       animation: resumePulse 2s ease-in-out infinite;
     }
@@ -701,7 +709,7 @@
     .badge-off { opacity: 0.35; filter: grayscale(0.8); }
 
     /* 徽章缩小一号 */
-    .role-badge.founder, .role-badge.volunteer { gap: 4px; padding: 2px 9px 2px 3px; font-size: 11px; }
+    .role-badge.founder, .role-badge.volunteer { gap: 4px; padding: 2px 9px 2px 3px; font-size: calc(11px * var(--fs-scale)); }
     .role-badge.founder img, .role-badge.volunteer img { width: 17px; height: 17px; }
 
     #reportModal label { justify-content: flex-start !important; }
@@ -731,7 +739,7 @@
 /* ===== v29 焕新：深雾蓝夜空 hero + 全站流畅动画 ===== */
 body{background:linear-gradient(165deg,#E9F0F6 0%,#EEF2F7 42%,#F7EDF1 100%)}
 .topbar{background:rgba(244,248,251,.88)}
-.brand{font-size:19px;letter-spacing:.14em}
+.brand{font-size:calc(19px * var(--fs-scale));letter-spacing:.14em}
 .view.active{animation:viewIn29 .5s var(--ease) both}
 @keyframes viewIn29{from{opacity:0;transform:translate3d(0,16px,0) scale(.995)}to{opacity:1;transform:none}}
 .view.active>.card{animation:rise29 .65s var(--ease) both}
@@ -754,18 +762,18 @@ body{background:linear-gradient(165deg,#E9F0F6 0%,#EEF2F7 42%,#F7EDF1 100%)}
 @keyframes ring29{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.09);opacity:1}}
 .star29{position:absolute;width:5px;height:5px;border-radius:50%;background:#F6D9DF;opacity:.85;animation:tw29 3.4s ease-in-out infinite}
 @keyframes tw29{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-7px)}}
-.hero-kicker{font-size:12px;letter-spacing:.32em;color:#C9D8E8;margin:0 0 14px}
-.hero-title{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:clamp(31px,8.6vw,44px);line-height:1.28;font-weight:600;margin:0 0 12px;letter-spacing:.02em}
+.hero-kicker{font-size:calc(12px * var(--fs-scale));letter-spacing:.32em;color:#C9D8E8;margin:0 0 14px}
+.hero-title{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:calc(clamp(31px,8.6vw,44px) * var(--fs-scale));line-height:1.28;font-weight:600;margin:0 0 12px;letter-spacing:.02em}
 .hero-title em{font-style:normal;color:#F3C6CF}
-.hero-sub{font-size:13.5px;line-height:1.8;color:#D7E3EF;margin:0 0 18px;max-width:30em}
+.hero-sub{font-size:calc(13.5px * var(--fs-scale));line-height:1.8;color:#D7E3EF;margin:0 0 18px;max-width:30em}
 .hero29 .breath-bar{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);margin:0 0 14px}
 .hero29 .breath-bar .muted{color:#E4EDF5}
-.hero29 .cta-main{background:#E9B7C1;color:#4A2E38;border:0;box-shadow:0 14px 30px rgba(0,0,0,.22);font-size:16px;padding:17px 18px;border-radius:20px}
+.hero29 .cta-main{background:#E9B7C1;color:#4A2E38;border:0;box-shadow:0 14px 30px rgba(0,0,0,.22);font-size:calc(16px * var(--fs-scale));padding:17px 18px;border-radius:20px}
 .hero29 .cta-sub{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);color:#EFF5FA}
 .hero29 .cta-sub strong{color:#fff}.hero29 .cta-sub span{color:#C9D8E8}
 .hero29 .help-strip{background:transparent;border-color:rgba(243,198,207,.45);color:#F3C6CF}
 .mood29{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.mood-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-size:13.5px;cursor:pointer;transition:all .2s var(--ease)}
+.mood-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-size:calc(13.5px * var(--fs-scale));cursor:pointer;transition:all .2s var(--ease)}
 .mood-chip.on{background:#40597A;color:#fff;border-color:#40597A;transform:scale(1.05)}
 .lamp29{display:flex;align-items:center;gap:14px}
 .lamp-orb{flex:none;width:58px;height:58px;border-radius:50%;border:1px solid rgba(227,174,184,.6);background:radial-gradient(circle at 38% 34%,#FFF6E8,#F3C6CF 62%,#E3AEB8);cursor:pointer;font-size:24px;transition:transform .25s var(--spring),box-shadow .25s}
@@ -795,7 +803,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
 /* 每日一句：首页最上面 */
 .quote30{position:relative;overflow:hidden;text-align:left!important;padding:20px 20px 16px!important;color:#EFF5FA;
  background:radial-gradient(110% 120% at 90% -20%,rgba(243,198,207,.55),transparent 55%),linear-gradient(140deg,#33475C,#40597A 60%,#5E7A9C)!important;border:0!important}
-.quote30 .meta{color:#C9D8E8}.quote30 #dailyQuote{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:19px!important;line-height:1.75!important;color:#fff!important;margin:4px 0 6px!important}
+.quote30 .meta{color:#C9D8E8}.quote30 #dailyQuote{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:calc(19px * var(--fs-scale))!important;line-height:1.75!important;color:#fff!important;margin:4px 0 6px!important}
 .quote30 #dailyQuoteAuthor{color:#C9D8E8!important}
 .quote30 .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#EFF5FA}
 .quote30 .quote-actions{justify-content:flex-start}
@@ -807,9 +815,9 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
  background:radial-gradient(120% 100% at 85% -10%,rgba(243,198,207,.6),transparent 55%),linear-gradient(155deg,#2E4359,#40597A 60%,#6B7FA3);
  box-shadow:0 30px 70px rgba(38,54,72,.45);animation:pop30 .55s var(--spring) both}
 @keyframes pop30{from{opacity:0;transform:translateY(34px) scale(.94)}to{opacity:1;transform:none}}
-.quote-pop .k{font-size:12px;letter-spacing:.35em;color:#C9D8E8;margin:0 0 16px}
-.quote-pop .q{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:23px;line-height:1.7;margin:0 0 10px}
-.quote-pop .a{color:#C9D8E8;font-size:13px;margin:0 0 20px}
+.quote-pop .k{font-size:calc(12px * var(--fs-scale));letter-spacing:.35em;color:#C9D8E8;margin:0 0 16px}
+.quote-pop .q{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:calc(23px * var(--fs-scale));line-height:1.7;margin:0 0 10px}
+.quote-pop .a{color:#C9D8E8;font-size:calc(13px * var(--fs-scale));margin:0 0 20px}
 .quote-pop .row30{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .quote-pop .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}
 .quote-pop .go30{background:#E9B7C1;color:#4A2E38;border:0;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer}
@@ -817,11 +825,11 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
 .warm-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 @media(max-width:430px){.warm-grid{grid-template-columns:1fr}}
 .warm-act{text-align:left;border:1px solid #E7D8DE;background:linear-gradient(160deg,#FFF9FA,#F3F7FB);border-radius:20px;padding:16px;cursor:pointer}
-.warm-act strong{display:block;font-size:15px;color:#33475C;margin-bottom:4px}
-.warm-act span{font-size:12.5px;color:#7A8FA3;line-height:1.6}
+.warm-act strong{display:block;font-size:calc(15px * var(--fs-scale));color:#33475C;margin-bottom:4px}
+.warm-act span{font-size:calc(12.5px * var(--fs-scale));color:#7A8FA3;line-height:1.6}
 .warm-act:active{transform:scale(.97)}
 .feature-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.feature-chips span{background:#EFF4F9;border:1px solid #DCE6EE;color:#46617A;border-radius:999px;padding:7px 12px;font-size:12.5px}
+.feature-chips span{background:#EFF4F9;border:1px solid #DCE6EE;color:#46617A;border-radius:999px;padding:7px 12px;font-size:calc(12.5px * var(--fs-scale))}
 .mood-action{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .mood-action:empty{display:none}
 /* 各页页眉全站统一焕新 */
@@ -841,7 +849,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
 /* 匹配等待重做：去掉粉球，改夜空双星相遇 */
 #matchBox{background:radial-gradient(120% 90% at 85% -10%,rgba(243,198,207,.45),transparent 55%),linear-gradient(155deg,#2E4359,#40597A 60%,#5E7A9C)!important;color:#EFF5FA;border:0!important;padding:34px 22px 28px!important;overflow:hidden;position:relative}
 #matchBox .muted{color:#C9D8E8!important}
-#matchWaitText{color:#fff!important;font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:20px!important}
+#matchWaitText{color:#fff!important;font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:calc(20px * var(--fs-scale))!important}
 #matchBox .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#EFF5FA}
 .match-anim{width:220px;height:150px;margin:4px auto 10px}
 .match-anim .halo{inset:18px 30px;background:radial-gradient(circle,rgba(168,192,214,.35),transparent 70%);filter:blur(22px)}
@@ -856,51 +864,176 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
 .match-line{height:1px;margin:0 44px 18px;background:linear-gradient(90deg,transparent,rgba(243,198,207,.75),rgba(188,210,230,.75),transparent);animation:line30 3.6s ease-in-out infinite}
 @keyframes line30{0%,100%{opacity:.35;transform:scaleX(.75)}50%{opacity:1;transform:scaleX(1)}}
 .wait-steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
-.wait-steps span{font-size:12px;color:#D7E3EF;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;background:rgba(255,255,255,.08)}
+.wait-steps span{font-size:calc(12px * var(--fs-scale));color:#D7E3EF;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;background:rgba(255,255,255,.08)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* ===== v31 简约一屏 · 放射布局（不再长滑动） ===== */
 #v-home{display:none;flex-direction:column;gap:8px;padding-bottom:96px}
 #v-home.active{display:flex}
 .quote31{padding:14px 18px!important;border-radius:22px}
-.quote31 #dailyQuote{font-size:17px!important;margin:2px 0!important}
-.quote31 .quote-actions{margin-top:6px}.quote31 .btn{padding:6px 14px;font-size:12.5px}
+.quote31 #dailyQuote{font-size:calc(17px * var(--fs-scale))!important;margin:2px 0!important}
+.quote31 .quote-actions{margin-top:6px}.quote31 .btn{padding:6px 14px;font-size:calc(12.5px * var(--fs-scale))}
 .title31{text-align:center;padding:2px 0 0}
-.title31 h1{margin:0;font-size:26px;color:#33475C;font-family:"Songti SC","STSong",serif}
+.title31 h1{margin:0;font-size:calc(26px * var(--fs-scale));color:#33475C;font-family:"Songti SC","STSong",serif}
 .title31 h1 em{color:#C98A99;font-style:normal}
-.title31 p{margin:4px 0 0;font-size:12.5px;color:#7A8FA3}
+.title31 p{margin:4px 0 0;font-size:calc(12.5px * var(--fs-scale));color:#7A8FA3}
 .orbit31{display:grid;grid-template-columns:1fr 1.25fr 1fr;grid-template-areas:"hole core calm" "warm core vol";gap:10px;align-items:stretch}
 .core31{grid-area:core;border:0;cursor:pointer;border-radius:50%;width:156px;height:156px;align-self:center;justify-self:center;margin:auto;color:#fff;padding:18px;
  background:radial-gradient(120% 120% at 85% 0%,rgba(243,198,207,.75),transparent 55%),linear-gradient(155deg,#33475C,#5E7A9C);
  box-shadow:0 22px 44px rgba(64,89,122,.35);animation:breathe31 4.5s ease-in-out infinite;transition:transform .2s var(--ease)}
 .core31:active{transform:scale(.95)}
-.core31 strong{display:block;font-size:19px;line-height:1.45}
-.core31 span{display:block;font-size:11.5px;color:#D7E3EF;margin-top:6px;line-height:1.6}
+.core31 strong{display:block;font-size:calc(19px * var(--fs-scale));line-height:1.45}
+.core31 span{display:block;font-size:calc(11.5px * var(--fs-scale));color:#D7E3EF;margin-top:6px;line-height:1.6}
 @keyframes breathe31{0%,100%{box-shadow:0 22px 44px rgba(64,89,122,.30),0 0 0 0 rgba(243,198,207,.35)}50%{box-shadow:0 22px 44px rgba(64,89,122,.38),0 0 0 14px rgba(243,198,207,0)}}
-.sat31{border:1px solid #E1EAF2;background:rgba(255,255,255,.88);border-radius:22px;padding:11px 10px;cursor:pointer;text-align:center;transition:transform .18s var(--ease),box-shadow .18s;animation:rise30 .6s var(--ease) both}
+.sat31{border:1px solid #E1EAF2;background:rgba(255,255,255,.88);border-radius:22px;padding:11px 6px;cursor:pointer;text-align:center;transition:transform .18s var(--ease),box-shadow .18s;animation:rise30 .6s var(--ease) both}
 .sat31:active{transform:scale(.95)}
-.sat31 i{display:block;font-size:22px;font-style:normal;margin-bottom:5px}
-.sat31 strong{display:block;font-size:14px;color:#33475C}
-.sat31 span{display:block;font-size:11px;color:#8AA0B4;margin-top:3px;line-height:1.5}
+.sat31 i{display:flex;justify-content:center;align-items:center;font-style:normal;margin-bottom:5px}
+.sat31 i svg{width:22px;height:22px;display:block}
+.sat-hole i{color:#5E84A6}.sat-calm i{color:#7A9BB8}.sat-warm i{color:#C98A97}.sat-vol i{color:#46617A}
+.sat31 strong{display:block;font-size:calc(14px * var(--fs-scale));color:#33475C;white-space:nowrap}
+.sat31 span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:calc(10.5px * var(--fs-scale));color:#8AA0B4;margin-top:3px;line-height:1.5;text-wrap:balance}
 .sat-hole{grid-area:hole}.sat-calm{grid-area:calm;animation-delay:.06s}.sat-warm{grid-area:warm;animation-delay:.12s}.sat-vol{grid-area:vol;animation-delay:.18s}
 .strip31{background:rgba(255,255,255,.88);border:1px solid #E1EAF2;border-radius:22px;padding:12px 14px}
-.strip31 .mood29{flex-wrap:nowrap;overflow-x:auto;margin:0;padding-bottom:2px;scrollbar-width:none}
-.strip31 .mood29::-webkit-scrollbar{display:none}
+.strip31 .mood29{flex-wrap:wrap;justify-content:center;overflow-x:visible;margin:0;padding-bottom:2px}
 .strip31 .mood-chip{flex:none;padding:7px 14px}
-#moodReply{font-size:13px!important;margin-top:8px!important}
+#moodReply{font-size:calc(13px * var(--fs-scale))!important;margin-top:8px!important}
 #moodReply:empty{display:none}
 .mood-action{margin-top:8px}
 .row31{display:flex;gap:10px}
 .row31>.strip31{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
 .row31 .lamp-orb{width:44px;height:44px;font-size:19px}
-.row31 p{margin:0;font-size:12px;color:#7A8FA3;line-height:1.55}
+.row31 p{margin:0;font-size:calc(12px * var(--fs-scale));color:#7A8FA3;line-height:1.55}
 .latest31{display:flex;align-items:center;gap:8px;width:100%;text-align:left;cursor:pointer}
-.latest31 #homeHoleText{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#46617A}
-.foot31{display:flex;justify-content:center;gap:16px;font-size:12px;color:#8AA0B4}
-.foot31 button{background:none;border:0;color:inherit;cursor:pointer;font-size:12px;padding:4px}
-.chips31{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-.chips31 span{font-size:11px;color:#7A8FA3;border:1px solid #E1EAF2;background:rgba(255,255,255,.7);border-radius:999px;padding:4px 10px}
-@media(max-height:700px){.core31{max-width:150px}.title31 h1{font-size:22px}}
+.latest31 #homeHoleText{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(13px * var(--fs-scale));color:#46617A}
+.foot31{display:flex;justify-content:center;align-items:center;gap:2px;font-size:calc(12px * var(--fs-scale));color:#8AA0B4}
+.foot31 button{background:none;border:0;color:inherit;cursor:pointer;font-size:calc(12px * var(--fs-scale));padding:6px 6px;letter-spacing:.01em}
+.foot31 button:active{opacity:.6}
+.foot-dot{color:#C3D2DE;flex:none}
+@media(max-height:700px){.core31{max-width:150px}.title31 h1{font-size:calc(22px * var(--fs-scale))}}
+
+/* ===== v32 柔光焕新：宋体标题 + 柔边大球 + 干净入口行 + 全站微调 ===== */
+::selection{background:rgba(122,155,184,.28)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid rgba(94,132,166,.55);outline-offset:2px}
+.modal-title{display:flex;align-items:center;gap:7px}
+.modal-title svg,.id-pill svg{width:15px;height:15px;flex:none}
+.id-pill{display:inline-flex;align-items:center;gap:5px}
+.tab{font-weight:500;letter-spacing:.01em}
+.btn{letter-spacing:.01em}
+/* 首页核心大球：去硬边——有机形 + 径向渐隐 + 模糊光晕 halo */
+.core31{position:relative;border-radius:52% 48% 56% 44%/46% 52% 48% 54%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,255,255,.30), transparent 45%),
+    radial-gradient(circle at 74% 78%, rgba(227,174,184,.75) 0%, rgba(227,174,184,.35) 52%, rgba(227,174,184,0) 78%),
+    radial-gradient(circle at 50% 48%, #46617F 0%, #41597A 58%, rgba(65,89,122,.82) 80%, rgba(65,89,122,0) 100%);
+  box-shadow:0 20px 44px rgba(64,89,122,.30)}
+.core31::before{content:"";position:absolute;inset:-16px;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle, rgba(227,174,184,.38) 0%, rgba(168,192,214,.22) 55%, transparent 74%);
+  filter:blur(16px);animation:coreHalo31 5s ease-in-out infinite}
+@keyframes coreHalo31{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+.core31::after{content:"";position:absolute;inset:8px;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle at 30% 24%, rgba(255,255,255,.22), transparent 52%);
+  filter:blur(6px)}
+/* 匹配等待光晕更柔 */
+.match-anim .halo{filter:blur(28px)!important}
+.match-anim .dot{box-shadow:0 0 22px rgba(243,198,207,.85)}
+/* 底部入口行：干净整齐 */
+.latest31{padding:13px 16px;border-radius:18px;transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+@media(hover:hover){.latest31:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(64,89,122,.10)}}
+.latest31 .go-arrow{color:#9FB6C9;flex:none;font-size:calc(14px * var(--fs-scale))}
+/* 树洞纸条卡片更透气 */
+#holeList .card{padding:16px 16px 14px}
+.hole-head{margin-bottom:8px}
+.safe-text{letter-spacing:.01em}
+/* 弹窗标题统一宋体 */
+.modal-card>strong,.modal-card>h3{font-family:var(--font-serif);letter-spacing:.02em}
+/* 底栏文字更挺 */
+.glass-nav button{letter-spacing:.03em}
+@media(prefers-reduced-motion:reduce){.core31::before,.core31::after{animation:none!important;transition:none!important}}
+
+/* ===== v33 全站柔光统一：烟雾蓝/雾粉 · 干净层级 =====
+   说明：带 :where(body:not(.dark)) 前缀的规则只在浅色主题生效，不干扰夜晚模式已有的覆盖。 */
+/* —— 核心大球：实心区保到 90%，边缘向外渐隐；光晕压在球外圈，模糊后无硬边 —— */
+.core31{isolation:isolate;
+  background:
+    radial-gradient(circle at 32% 26%,rgba(255,255,255,.30),transparent 45%),
+    radial-gradient(circle at 74% 78%,rgba(227,174,184,.75) 0%,rgba(227,174,184,.35) 52%,rgba(227,174,184,0) 78%),
+    radial-gradient(circle at 50% 48%,#46617F 0%,#41597A 70%,#3F5879 90%,rgba(63,88,121,.72) 96%,rgba(63,88,121,0) 100%);
+  box-shadow:0 24px 50px -12px rgba(64,89,122,.35)}
+.core31::before{inset:-24px;z-index:-1;
+  background:radial-gradient(circle,rgba(227,174,184,0) 0%,rgba(227,174,184,0) 54%,rgba(227,174,184,.46) 66%,rgba(122,155,184,.28) 78%,rgba(122,155,184,0) 92%);
+  filter:blur(18px);animation:coreHalo31 5.6s ease-in-out infinite}
+/* 呼吸圈改为模糊光晕，不再出现锐利扩散环 */
+@keyframes breathe31{0%,100%{box-shadow:0 22px 46px -10px rgba(64,89,122,.32),0 0 24px 2px rgba(227,174,184,.18)}50%{box-shadow:0 22px 46px -10px rgba(64,89,122,.38),0 0 40px 14px rgba(227,174,184,.08)}}
+/* —— 匹配等待：两颗星改成径向渐隐的柔光星，光晕外扩 —— */
+.match-anim .dot{width:36px;height:36px;filter:blur(1.6px);box-shadow:0 0 30px 6px rgba(243,198,207,.45)}
+.match-anim .d1{left:23px;top:55px;background:radial-gradient(circle at 42% 40%,#fff 0%,#F3C6CF 40%,rgba(243,198,207,0) 100%)}
+.match-anim .d2{right:23px;top:55px;background:radial-gradient(circle at 42% 40%,#fff 0%,#BCD2E6 40%,rgba(188,210,230,0) 100%);box-shadow:0 0 30px 6px rgba(188,210,230,.5)}
+.match-anim .d3,.match-anim .d4{filter:blur(.4px)}
+/* —— 首页底部入口：统一圆角与留白，底部三个入口做成等高柔光胶囊 —— */
+.strip31{border-radius:20px;border-color:rgba(122,155,184,.16);box-shadow:0 8px 22px rgba(64,89,122,.06)}
+:where(body:not(.dark)) .strip31{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(249,251,253,.9))}
+.latest31{padding:12px 16px;transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s}
+.latest31 #homeHoleTime{flex:none}
+.foot31{flex-wrap:wrap;gap:6px;margin-top:2px}
+.foot31 button{padding:7px 13px;border-radius:999px;border:1px solid rgba(122,155,184,.16);background:rgba(255,255,255,.82);color:#5A7186;
+  transition:background .2s,border-color .2s,opacity .15s}
+@media(hover:hover){.foot31 button:hover{background:#fff;border-color:rgba(122,155,184,.32)}}
+.foot-dot{display:none}
+/* —— 按钮 / tabs / 输入框 —— */
+:where(body:not(.dark)) .btn{background:linear-gradient(180deg,#fff,#F8FAFC);border-color:rgba(122,155,184,.24);box-shadow:0 4px 12px rgba(64,89,122,.06)}
+:where(body:not(.dark)) .btn.primary{background:linear-gradient(135deg,#7A9BB8,#5E84A6);border-color:transparent;box-shadow:0 6px 16px rgba(94,132,166,.28)}
+:where(body:not(.dark)) .btn.rose{background:linear-gradient(180deg,#FDF6F8,#FAEEF1);border-color:rgba(227,174,184,.5)}
+:where(body:not(.dark)) .tab{background:linear-gradient(180deg,#fff,#F9FBFD);border-color:rgba(122,155,184,.22)}
+:where(body:not(.dark)) .tab.active{background:linear-gradient(135deg,#7A9BB8,#5E84A6);border-color:transparent;box-shadow:0 6px 16px rgba(94,132,166,.24)}
+/* 设置弹窗：主题/字体选中态统一深雾蓝实底白字，对比度 6.4:1 */
+#settingsModal .btn.primary{background:#46617F;border-color:#46617F;box-shadow:none;color:#fff}
+:where(body:not(.dark)) input,:where(body:not(.dark)) textarea{background:linear-gradient(180deg,#fff,#FAFCFE)}
+input,textarea{border-radius:16px}
+/* —— 树洞纸条 —— */
+:where(body:not(.dark)) #holeList .card{background:linear-gradient(180deg,#fff,rgba(247,250,253,.96));border-color:rgba(122,155,184,.16);
+  box-shadow:0 8px 24px rgba(64,89,122,.06)}
+:where(body:not(.dark)) .reply-box{background:linear-gradient(135deg,rgba(122,155,184,.10),rgba(227,174,184,.10))}
+#holeList .reply-box{border-radius:16px}
+/* —— 传递者风采墙：每位传递者一张柔光卡 —— */
+#volWall .vol-wall-item{padding:13px 14px;margin-top:8px;border:1px solid rgba(122,155,184,.14);border-radius:18px}
+#volWall .vol-wall-item:last-child{padding-bottom:13px}
+:where(body:not(.dark)) #volWall .vol-wall-item{background:linear-gradient(135deg,rgba(122,155,184,.08),rgba(227,174,184,.10))}
+/* —— 安心小站 —— */
+:where(body:not(.dark)) .calm-entry,:where(body:not(.dark)) .quiz-opt{background:linear-gradient(160deg,#fff,#F6F9FC);border-color:rgba(122,155,184,.2);
+  box-shadow:0 6px 16px rgba(64,89,122,.05)}
+.calm-entry,.quiz-opt{border-radius:16px}
+@media(hover:hover){.calm-entry:hover,.quiz-opt:hover{border-color:rgba(122,155,184,.34);box-shadow:0 10px 22px rgba(64,89,122,.09)}}
+:where(body:not(.dark)) .quiz-result-card{background:linear-gradient(135deg,rgba(122,155,184,.08),rgba(227,174,184,.10));border-color:rgba(122,155,184,.2)}
+.quiz-result-card{border-radius:18px}
+:where(body:not(.dark)) .hotline-box{background:linear-gradient(135deg,#FDF5F7,rgba(227,174,184,.2));border-color:rgba(227,174,184,.45)}
+.hotline-box{border-radius:16px}
+.circle{background:radial-gradient(circle at 50% 42%,#fff 0%,rgba(122,155,184,.16) 100%);box-shadow:0 12px 30px rgba(122,155,184,.16)}
+/* —— 我的主页 —— */
+:where(body:not(.dark)) .stat-card{background:linear-gradient(135deg,rgba(122,155,184,.10),rgba(227,174,184,.12));border-color:rgba(122,155,184,.16)}
+:where(body:not(.dark)) .menu-item{background:linear-gradient(180deg,#fff,#F9FBFD);border-color:rgba(122,155,184,.16);box-shadow:0 6px 16px rgba(64,89,122,.05)}
+.menu-item{border-radius:16px}
+@media(hover:hover){.menu-item:hover{border-color:rgba(122,155,184,.32);box-shadow:0 10px 22px rgba(64,89,122,.09)}}
+.notif-item{border-radius:16px}
+:where(body:not(.dark)) .notif-item{background:linear-gradient(180deg,#fff,#FAFCFE);border-color:rgba(122,155,184,.16);box-shadow:0 4px 12px rgba(64,89,122,.04)}
+:where(body:not(.dark)) .notif-item.unread{background:linear-gradient(135deg,rgba(227,174,184,.16),rgba(122,155,184,.08));border-color:rgba(227,174,184,.45)}
+/* —— 设置弹窗与底部弹层 —— */
+:where(body:not(.dark)) .modal-card{background:linear-gradient(180deg,#fff,#FBF7F9);border:1px solid rgba(255,255,255,.95)}
+.modal-card{box-shadow:0 24px 56px rgba(46,67,89,.16)}
+#avatarModal>div,#rateModal>div,#exitModal>div,#tagModal>div,#volProfileModal>div,#reportModal>div,#quizModal>div{box-shadow:0 -16px 48px rgba(46,67,89,.14)}
+/* —— 聊天页 —— */
+:where(body:not(.dark)) .peer-info{background:linear-gradient(120deg,rgba(255,255,255,.92),rgba(251,244,247,.92));border-color:rgba(122,155,184,.2);
+  box-shadow:0 6px 18px rgba(64,89,122,.06)}
+#chatBox .reply-form,#volChatCard .reply-form{border-color:rgba(122,155,184,.2);box-shadow:0 8px 24px rgba(64,89,122,.08)}
+.peer-info,.msg-sys{border-radius:16px}
+/* —— 底栏 —— */
+.glass-nav{box-shadow:inset 0 1px 0 #fff,0 16px 40px rgba(64,89,122,.18),0 0 0 1px rgba(122,155,184,.10)}
+.glass-thumb{background:linear-gradient(180deg,#fff,#F3F7FB);box-shadow:0 4px 14px rgba(122,155,184,.24)}
+.glass-nav button{transition:color .25s,transform .25s var(--ease)}
+/* —— 减少动态：v33 新增的光晕与柔光星一律停住 —— */
+@media(prefers-reduced-motion:reduce){
+  .core31,.core31::before,.core31::after,.match-anim .dot,.match-anim .halo,.match-line{animation:none!important}
+  .strip31,.latest31,.foot31 button,.calm-entry,.quiz-opt,.menu-item,.glass-nav button{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -917,7 +1050,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
     <div class="modal-card">
       <div class="brand-wrap" style="margin-bottom:8px;">
         <span class="brand-dot">余</span>
-        <strong style="font-size:18px;">余温社</strong>
+        <strong style="font-size:calc(18px * var(--fs-scale));">余温社</strong>
       </div>
       <p class="muted" style="margin:0;">用 QQ 邮箱注册，验证码会发到你的 QQ 邮箱。系统会给你一个专属编号（如 YW002），聊天和树洞里只显示编号，依然匿名。</p>
       <div class="tabs" style="margin-top:12px;">
@@ -934,7 +1067,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         <input type="text" id="nickInput" maxlength="16" placeholder="匿名昵称（例如：66）" />
       </div>
       <div id="regTagBox" style="margin-top:12px;">
-        <p class="muted" style="margin:0 0 8px;font-size:12.5px;">选几个你的标签（可跳过，之后在个人页点标签随时改）</p>
+        <p class="muted" style="margin:0 0 8px;font-size:calc(12.5px * var(--fs-scale));">选几个你的标签（可跳过，之后在个人页点标签随时改）</p>
         <div id="regTagPicker"></div>
       </div>
       <label class="agree-row" id="agreeRow">
@@ -949,7 +1082,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
   <!-- 守则信件弹窗 -->
   <div class="modal-mask hidden" id="letterModal">
     <div class="modal-card">
-      <strong id="letterTitle" style="font-size:17px;"></strong>
+      <strong id="letterTitle" style="font-size:calc(17px * var(--fs-scale));"></strong>
       <ol class="letter-list" id="letterItems"></ol>
       <button type="button" class="cta-main" style="margin-top:16px;" onclick="closeLetterModal()">我知道了</button>
     </div>
@@ -957,7 +1090,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
 
   <div class="modal-mask hidden" id="settingsModal" role="dialog" aria-modal="true" aria-label="设置" onclick="if(event.target===this)closeSettings()">
     <div class="modal-card">
-      <strong style="font-size:17px;">⚙️ 设置</strong>
+      <strong class="modal-title" style="font-size:calc(17px * var(--fs-scale));"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6"/></svg>设置</strong>
       <div style="margin:16px 0;text-align:left;">
         <p class="muted" style="margin:0 0 8px;">外观主题</p>
         <div style="display:flex;gap:8px;">
@@ -973,13 +1106,14 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
           <button type="button" class="btn" id="fontM" onclick="setFont('m')">标准</button>
           <button type="button" class="btn" id="fontL" onclick="setFont('l')">大</button>
         </div>
+        <p id="fontPreview" style="margin:10px 2px 0;font-size:calc(17px * var(--fs-scale));line-height:1.7;color:var(--ink);">预览：今晚，也有人醒着陪你 Aa 123</p>
       </div>
       <div style="display:grid;gap:8px;margin-bottom:16px;">
         <button type="button" class="btn" onclick="closeSettings();go(4);setTimeout(()=>openAvatarPicker(),300)">换头像</button>
         <button type="button" class="btn" onclick="closeSettings();go(4);setTimeout(()=>openTagModal(),300)">改标签</button>
         <button type="button" class="btn" onclick="changePassword()">修改密码</button>
         <button type="button" class="btn" onclick="clearChatHistory()">清除本机聊天记录</button>
-        <button type="button" class="btn" onclick="sendFeedback()">💬 意见反馈</button>
+        <button type="button" class="btn" onclick="sendFeedback()">意见反馈</button>
       </div>
       <p class="muted" id="settingsInfo" style="text-align:left;margin:0 0 12px;"></p>
       <button type="button" class="btn rose" style="width:100%;" onclick="logout()">退出登录</button>
@@ -993,36 +1127,35 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         <span class="brand-dot">余</span>
         <span class="brand">余温社</span>
       </div>
-      <span style="display:flex;gap:8px;align-items:center;"><button type="button" class="id-pill" onclick="openSettings()" aria-label="设置">⚙️ 设置</button><button type="button" class="id-pill" id="badge" onclick="go(4)">未登录</button></span>
+      <span style="display:flex;gap:8px;align-items:center;"><button type="button" class="id-pill" onclick="openSettings()" aria-label="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6"/></svg>设置</button><button type="button" class="id-pill" id="badge" onclick="go(4)">未登录</button></span>
     </div>
   </header>
 
   <main class="wrap">
     <!-- 0. 首页 -->
     <section class="view active" id="v-home">
-      <button type="button" class="resume-banner" id="resumeBanner" onclick="resumeUserChat()"><span>💬 正在陪伴对话中 · 点我回去</span><strong>继续 →</strong></button>
+      <button type="button" class="resume-banner" id="resumeBanner" onclick="resumeUserChat()"><span>正在陪伴对话中 · 点我回去</span><strong>继续 →</strong></button>
       <div class="card quote30 quote31" id="dailyQuoteCard">
         <div class="meta"><span>✦ 每日一句</span><span id="tonightDate"></span></div>
-        <p id="dailyQuote"></p><p id="dailyQuoteAuthor" class="muted" style="margin:0;font-size:12px;"></p>
+        <p id="dailyQuote"></p><p id="dailyQuoteAuthor" class="muted" style="margin:0;font-size:calc(12px * var(--fs-scale));"></p>
         <div class="quote-actions"><button type="button" class="btn" onclick="nextQuote29()">换一句</button><button type="button" class="btn" id="quoteFavBtn" onclick="favQuote29()">♡ 收藏</button></div>
       </div>
       <div class="title31"><h1>今晚，也有人<em>醒着陪你</em></h1><p>匿名 · 不评判 · 不催你好起来 &nbsp;·&nbsp; <span id="breathText">吸气 4s</span></p></div>
       <div class="orbit31">
-        <button type="button" class="sat31 sat-hole" onclick="go(1)"><i>🌿</i><strong>匿名树洞</strong><span>放下一句没处说的话</span></button>
+        <button type="button" class="sat31 sat-hole" onclick="go(1)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5C4.5 10.5 10.5 4.5 19.5 4.5c0 9-6 15-15 15z"/><path d="M4.5 19.5C9 15 13.5 10.5 19.5 4.5"/></svg></i><strong>匿名树洞</strong><span>放下没处说的话</span></button>
         <button type="button" class="core31" onclick="startTalkFlow()"><strong>想找人<br>说说 →</strong><span>1v1匿名陪聊45分钟<br>传递者先考核</span></button>
-        <button type="button" class="sat31 sat-calm" onclick="go(3)"><i>🫧</i><strong>安心呼吸</strong><span>白噪音 · 着陆 · 热线12356</span></button>
-        <button type="button" class="sat31 sat-warm" onclick="warmHug30()"><i>🤗</i><strong>传递温暖</strong><span>抱抱一张没被接住的纸条</span></button>
-        <button type="button" class="sat31 sat-vol" onclick="homeVolEntry()"><i>🌙</i><strong id="homeVolTitle">成为传递者</strong><span id="homeVolSub">被接住的人，也能接住别人</span></button>
+        <button type="button" class="sat31 sat-calm" onclick="go(3)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="14.5" r="4.2"/><circle cx="16" cy="8.5" r="2.6"/><circle cx="18.5" cy="15.5" r="1.3"/></svg></i><strong>安心呼吸</strong><span>白噪音 · 热线12356</span></button>
+        <button type="button" class="sat31 sat-warm" onclick="warmHug30()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2C6.7 16.6 3.4 13.1 3.4 9.5c0-2.7 2-4.6 4.3-4.6 1.7 0 3.3 1 4.3 2.6 1-1.6 2.6-2.6 4.3-2.6 2.3 0 4.3 1.9 4.3 4.6 0 3.6-3.3 7.1-8.6 10.7z"/></svg></i><strong>传递温暖</strong><span>给纸条一个抱抱</span></button>
+        <button type="button" class="sat31 sat-vol" onclick="homeVolEntry()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a7.2 7.2 0 0 0 10.7 10.7z"/></svg></i><strong id="homeVolTitle">成为传递者</strong><span id="homeVolSub">被接住，也能接住别人</span></button>
       </div>
-      <div class="chips31"><span>公益先行</span><span>聊天不落库</span><span>不说教</span><span>随时可离开</span></div>
       <div class="strip31">
         <div class="mood29" id="moodChips"></div>
         <p id="moodReply"></p><div class="mood-action" id="moodAction30"></div>
       </div>
-      <div class="foot31"><button type="button" id="lampOrb" onclick="lightLamp()">🕯️ 点小灯</button><button type="button" id="warmDone30" onclick="warmDone30()">🤗 今天传递过温暖了</button><button type="button" id="userLetterBtn" onclick="toggleUserLetter()">✉️ 写给你的信</button></div>
+      <button type="button" class="strip31 latest31" onclick="go(1)"><span id="homeHoleWho" style="display:none"></span><span id="homeHoleText">树洞最新纸条 · 来放下第一句吧</span><span id="homeHoleTime" style="font-size:calc(11px * var(--fs-scale));color:#8AA0B4"></span><span class="go-arrow">→</span></button>
       <span id="lampText" style="display:none"></span><span id="warmTask30" style="display:none"></span>
-      <button type="button" class="strip31 latest31" onclick="go(1)"><span>🌿</span><span id="homeHoleWho" style="display:none"></span><span id="homeHoleText">树洞最新纸条 · 来放下第一句吧</span><span id="homeHoleTime" style="font-size:11px;color:#8AA0B4"></span><span>→</span></button>
-      <div id="userLetterBody" style="display:none" class="strip31"><p style="margin:0;line-height:1.8;font-size:13.5px;color:#46617A">这里是同辈匿名陪伴空间，不是心理咨询与危机干预。陪伴限时、传递者流动，你可以随时离开。聊天默认不保存，举报时保存必要片段。禁止评判说教与曝光隐私。有自伤念头请先打12356 / 110 / 120。你不需要快点好起来，先待一会儿就好。</p></div>
+      <div class="foot31"><button type="button" id="lampOrb" onclick="lightLamp()">点一盏小灯</button><span class="foot-dot">·</span><button type="button" id="warmDone30" onclick="warmDone30()">今天传递过温暖了</button><span class="foot-dot">·</span><button type="button" id="userLetterBtn" onclick="toggleUserLetter()">写给你的信</button></div>
+      <div id="userLetterBody" style="display:none" class="strip31"><p style="margin:0;line-height:1.8;font-size:calc(13.5px * var(--fs-scale));color:#46617A">这里是同辈匿名陪伴空间，不是心理咨询与危机干预。陪伴限时、传递者流动，你可以随时离开。聊天默认不保存，举报时保存必要片段。禁止评判说教与曝光隐私。有自伤念头请先打12356 / 110 / 120。你不需要快点好起来，先待一会儿就好。</p></div>
     </section>
 
     <!-- 1v1 倾诉子视图 -->
@@ -1030,7 +1163,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
       <div class="card" id="talkReasonBox">
         <div class="meta">
           <span>1v1 匿名倾诉</span>
-          <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="go(0)">← 返回首页</button>
+          <button type="button" class="btn" style="padding:4px 10px;font-size:calc(12px * var(--fs-scale));" onclick="go(0)">← 返回首页</button>
         </div>
         <p class="muted" style="margin:0 0 10px;">选一个最贴近此刻的状态（可多选，也可直接匹配）：</p>
         <div class="tabs">
@@ -1053,7 +1186,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
           <span class="core"></span>
           <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="dot d4"></span>
         </div>
-        <div class="match-line"></div><p id="matchWaitText" style="margin:6px 0;font-weight:600;font-size:16px;letter-spacing:0.02em;color:#33475C;">正在轻轻为你匹配余温传递者<span class="match-dots"></span></p>
+        <div class="match-line"></div><p id="matchWaitText" style="margin:6px 0;font-weight:600;font-size:calc(16px * var(--fs-scale));letter-spacing:0.02em;color:#33475C;">正在轻轻为你匹配余温传递者<span class="match-dots"></span></p>
         <p class="muted" style="margin:0 0 12px;">两颗星正在靠近。不催促，也不需要提前想好怎么表达。</p><div class="wait-steps"><span>匿名匹配</span><span>传递者已考核</span><span>陪聊45分钟</span></div>
         <div id="matchWaitTip" style="display:none;margin:0 0 12px;">
           <p class="muted" style="margin:0 0 10px;">传递者暂时都在忙。你可以继续等，也可以先去树洞留一张纸条，有人会回信的。</p>
@@ -1067,9 +1200,9 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
           <span id="peerName">陪伴者</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="timer-badge" id="userChatTimer">00:00 / 45:00</span>
-            <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="minimizeChat()">收起</button>
-            <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="reportPeer()">举报</button>
-            <button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="openExitReasons()">退出对话</button>
+            <button type="button" class="btn" style="padding:4px 10px;font-size:calc(12px * var(--fs-scale));" onclick="minimizeChat()">收起</button>
+            <button type="button" class="btn" style="padding:4px 10px;font-size:calc(12px * var(--fs-scale));" onclick="reportPeer()">举报</button>
+            <button type="button" class="btn rose" style="padding:4px 10px;font-size:calc(12px * var(--fs-scale));" onclick="openExitReasons()">退出对话</button>
           </div>
         </div>
         <div id="peerInfo"></div>
@@ -1118,8 +1251,8 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
       </div>
 
       <div class="card" id="volLetterCard">
-        <div class="meta"><span>✉️ 《写给愿意成为余温传递者的你》</span><span>给传递者的话</span></div>
-        <div id="volLetterBody" style="display:none;margin-top:10px;"><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">谢谢你愿意来。这里不是一份工作，也没有KPI。你带来的不是专业技能，而是一段“有余温的在场”。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">1. 你的位置</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">你是倾听者和陪伴者，不是心理咨询师、治疗师，也不是来“拯救”谁的人。我们不诊断、不治疗、不承诺“会好起来”。你能做的是：听见、不评判、不催促。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">2. 你可以随时暂停</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">状态好、有余力就上线；状态差，随时离岗，不用愧疚，也不用说明理由。但请尽量做一个最低限度的告别，比如：</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">“我需要先照顾一下自己，今天先到这里。你刚才说的我都听到了，谢谢你愿意告诉我。树洞随时在。”</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">如果来不及，系统会补发一条中性结束提示。不要承诺“我会一直在”，诚实比承诺更安全。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">3. 单日上限与储备池</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">请遵守单日接待上限，防止情绪耗竭。你休息时，由储备池中状态在线的人补上；你难受时，也可以成为被接住的人。内部同伴支持不是专业督导，但你可以说“我今天接不住”。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">4. 上岗前</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">需完成基础培训：共情话术、禁语清单、高危信号识别、转接流程、如何结束一段陪伴。通过模拟回应和伦理承诺后，先进入见习期，不直接进一对一。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">5. 红线</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">不评判、不说教、不灌鸡汤、不比较苦难；不诊断、不承诺治愈；不私下加来访者好友；不截图、不外传倾诉内容；不索要姓名、手机号等隐私；不越过危机转接边界。试运行阶段，一对一不接待未成年人。违反红线，即移出传递者池。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">6. 高危情况</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">遇到自伤、轻生等信号，停止陪伴，明确建议对方联系当地心理危机干预热线（如已开通的12356）或110/120，并通知后台值班人员。不要独自硬扛，也不要替对方做决定。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">7. 隐私与记录</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">聊天默认不长期保存；举报或高危时，仅保存必要片段供审核。你看到的内容，留在对话里。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">8. 最后一句</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;">你先是被接住的人，然后才是传递余温的人。撑不住就停，这不是失败。</p></div>
+        <div class="meta"><span>《写给愿意成为余温传递者的你》</span><span>给传递者的话</span></div>
+        <div id="volLetterBody" style="display:none;margin-top:10px;"><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">谢谢你愿意来。这里不是一份工作，也没有KPI。你带来的不是专业技能，而是一段“有余温的在场”。</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">1. 你的位置</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">你是倾听者和陪伴者，不是心理咨询师、治疗师，也不是来“拯救”谁的人。我们不诊断、不治疗、不承诺“会好起来”。你能做的是：听见、不评判、不催促。</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">2. 你可以随时暂停</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">状态好、有余力就上线；状态差，随时离岗，不用愧疚，也不用说明理由。但请尽量做一个最低限度的告别，比如：</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">“我需要先照顾一下自己，今天先到这里。你刚才说的我都听到了，谢谢你愿意告诉我。树洞随时在。”</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">如果来不及，系统会补发一条中性结束提示。不要承诺“我会一直在”，诚实比承诺更安全。</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">3. 单日上限与储备池</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">请遵守单日接待上限，防止情绪耗竭。你休息时，由储备池中状态在线的人补上；你难受时，也可以成为被接住的人。内部同伴支持不是专业督导，但你可以说“我今天接不住”。</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">4. 上岗前</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">需完成基础培训：共情话术、禁语清单、高危信号识别、转接流程、如何结束一段陪伴。通过模拟回应和伦理承诺后，先进入见习期，不直接进一对一。</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">5. 红线</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">不评判、不说教、不灌鸡汤、不比较苦难；不诊断、不承诺治愈；不私下加来访者好友；不截图、不外传倾诉内容；不索要姓名、手机号等隐私；不越过危机转接边界。试运行阶段，一对一不接待未成年人。违反红线，即移出传递者池。</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">6. 高危情况</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">遇到自伤、轻生等信号，停止陪伴，明确建议对方联系当地心理危机干预热线（如已开通的12356）或110/120，并通知后台值班人员。不要独自硬扛，也不要替对方做决定。</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">7. 隐私与记录</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">聊天默认不长期保存；举报或高危时，仅保存必要片段供审核。你看到的内容，留在对话里。</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">8. 最后一句</p><p style="margin:0 0 10px;line-height:1.75;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">你先是被接住的人，然后才是传递余温的人。撑不住就停，这不是失败。</p></div>
         <button type="button" class="btn" id="volLetterBtn" onclick="toggleVolLetter()">展开阅读</button>
       </div>
 
@@ -1142,7 +1275,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
           <span class="role-badge vol">余温传递者</span>
           <span id="deskCapText">今日接待：0 / 3</span>
         </div>
-        <strong id="deskTitle" style="font-size:16px;display:block;margin-bottom:4px;">工作台已就绪</strong>
+        <strong id="deskTitle" style="font-size:calc(16px * var(--fs-scale));display:block;margin-bottom:4px;">工作台已就绪</strong>
         <p class="muted" id="deskSub" style="margin:0 0 12px;"></p>
         <div class="stat-grid" style="margin-bottom:12px;">
           <div class="stat-card"><strong id="volTodayStat">0 / 3</strong><span>今日接待</span></div>
@@ -1156,7 +1289,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
           <span id="volVisitorMeta">来访者</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="timer-badge" id="volChatTimer">00:00 / 45:00</span>
-            <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="minimizeVolChat()">收起</button><button type="button" class="btn rose" style="padding:4px 10px;font-size:12px;" onclick="openVolExitReasons()">结束本次接待</button>
+            <button type="button" class="btn" style="padding:4px 10px;font-size:calc(12px * var(--fs-scale));" onclick="minimizeVolChat()">收起</button><button type="button" class="btn rose" style="padding:4px 10px;font-size:calc(12px * var(--fs-scale));" onclick="openVolExitReasons()">结束本次接待</button>
           </div>
         </div>
         <div id="volPeerInfo"></div>
@@ -1180,12 +1313,12 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         <div class="meta"><span>安心小站</span><span>结果只存本机</span></div>
         <p class="muted" style="margin:0 0 12px;line-height:1.7;">先照顾好此刻的自己。测评是筛查与探索，不是诊断；结果不上传、不展示给他人、不用于匹配。</p>
         <div class="calm-grid">
-          <button type="button" class="calm-entry" onclick="startQuiz('mbti')"><strong>🧭 性格探索</strong><span>48题专业长版 · 荣格四维</span></button>
-          <button type="button" class="calm-entry" onclick="startQuiz('sds')"><strong>🌧 抑郁自评 SDS</strong><span>20题 · 近一周 · 专业版</span></button>
-          <button type="button" class="calm-entry" onclick="startQuiz('sas')"><strong>🌀 焦虑自评 SAS</strong><span>20题 · 近一周 · 专业版</span></button>
-          <button type="button" class="calm-entry" onclick="startQuiz('phq')"><strong>⚡ 快速自查</strong><span>PHQ-9 抑郁 · 9题</span></button>
-          <button type="button" class="calm-entry" onclick="startQuiz('gad')"><strong>⚡ 快速自查</strong><span>GAD-7 焦虑 · 7题</span></button>
-          <button type="button" class="calm-entry" onclick="document.getElementById('calmTools').scrollIntoView({behavior:'smooth'})"><strong>🫧 放松工具</strong><span>呼吸 · 着陆 · 白噪音</span></button>
+          <button type="button" class="calm-entry" onclick="startQuiz('mbti')"><strong>性格探索</strong><span>48题专业长版 · 荣格四维</span></button>
+          <button type="button" class="calm-entry" onclick="startQuiz('sds')"><strong>抑郁自评 SDS</strong><span>20题 · 近一周 · 专业版</span></button>
+          <button type="button" class="calm-entry" onclick="startQuiz('sas')"><strong>焦虑自评 SAS</strong><span>20题 · 近一周 · 专业版</span></button>
+          <button type="button" class="calm-entry" onclick="startQuiz('phq')"><strong>快速自查</strong><span>PHQ-9 抑郁 · 9题</span></button>
+          <button type="button" class="calm-entry" onclick="startQuiz('gad')"><strong>快速自查</strong><span>GAD-7 焦虑 · 7题</span></button>
+          <button type="button" class="calm-entry" onclick="document.getElementById('calmTools').scrollIntoView({behavior:'smooth'})"><strong>放松工具</strong><span>呼吸 · 着陆 · 白噪音</span></button>
         </div>
       </div>
       <div class="card">
@@ -1221,7 +1354,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
       </div>
 
       <div class="card" id="calmTools">
-        <div class="meta"><span>🫧 放松工具</span><span>都在本机运行</span></div>
+        <div class="meta"><span>放松工具</span><span>都在本机运行</span></div>
         <div class="circle" id="calmBreathCircle">准备开始</div>
         <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap;">
           <button type="button" class="btn primary" id="calmBreathBtn" onclick="toggleCalmBreath()">开始 4-4-6 呼吸</button>
@@ -1233,13 +1366,13 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         <button type="button" class="btn" onclick="drawComfort()">抽一张安慰卡片</button>
       </div>
       <div class="card">
-        <div class="meta"><span>📔 情绪日记小记</span><span>只存本机</span></div>
+        <div class="meta"><span>情绪日记小记</span><span>只存本机</span></div>
         <textarea class="calm-textarea" id="diaryText" maxlength="300" placeholder="写一句今天的心情…"></textarea>
         <button type="button" class="btn primary" style="margin-top:10px;" onclick="saveDiary()">记下来</button>
         <div id="diaryList"></div>
       </div>
       <div class="card">
-        <div class="meta"><span>💌 给未来的自己</span><span>只存本机</span></div>
+        <div class="meta"><span>给未来的自己</span><span>只存本机</span></div>
         <div id="futureShow"></div>
         <textarea class="calm-textarea" id="futureText" maxlength="200" placeholder="留一句话给未来的自己…"></textarea>
         <button type="button" class="btn primary" style="margin-top:10px;" onclick="saveFuture()">留给未来的自己</button>
@@ -1271,7 +1404,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         </div>
         <div style="display:flex;align-items:center;gap:14px;">
           <div class="my-avatar" id="myAvatar" role="button" tabindex="0" title="点头像换头像" style="cursor:pointer;" onclick="openAvatarPicker()">🌙</div>
-          <div style="flex:1;min-width:0;"><strong id="profileNick" style="font-size:19px;">未登录</strong><div class="muted" style="font-size:11px;margin-top:2px;">点头像换头像 · 点标签改标签</div><div id="profileTags" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;cursor:pointer;" onclick="openTagModal()"></div></div>
+          <div style="flex:1;min-width:0;"><strong id="profileNick" style="font-size:calc(19px * var(--fs-scale));">未登录</strong><div class="muted" style="font-size:calc(11px * var(--fs-scale));margin-top:2px;">点头像换头像 · 点标签改标签</div><div id="profileTags" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;cursor:pointer;" onclick="openTagModal()"></div></div>
         </div>
         <div class="stat-grid">
           <div class="stat-card"><strong id="statTodayServed">0 / 3</strong><span>今日接待</span></div>
@@ -1292,7 +1425,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         <div id="adminFeedback" style="margin-top:10px;"></div>
       </div>
       <div class="card" id="adminReportCard" style="display:none;border:1px solid #EFD3D9;">
-        <div class="meta"><span>🚨 举报处理</span><span id="adminReportCount"></span></div>
+        <div class="meta"><span>举报处理</span><span id="adminReportCount"></span></div>
         <button type="button" class="btn" onclick="loadAdminReports()">查看举报</button>
         <div id="adminReports" style="margin-top:10px;"></div>
       </div>
@@ -1302,9 +1435,9 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         <div class="meta">
           <span>消息通知</span>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span id="notifUnreadText" style="font-size:12px;color:var(--rose-deep);"></span>
-            <button type="button" class="btn" style="padding:3px 10px;font-size:11.5px;" onclick="markAllNotifsRead()">全部已读</button>
-            <button type="button" class="btn" style="padding:3px 10px;font-size:11.5px;" onclick="clearReadNotifs()">清空已读</button>
+            <span id="notifUnreadText" style="font-size:calc(12px * var(--fs-scale));color:var(--rose-deep);"></span>
+            <button type="button" class="btn" style="padding:3px 10px;font-size:calc(11.5px * var(--fs-scale));" onclick="markAllNotifsRead()">全部已读</button>
+            <button type="button" class="btn" style="padding:3px 10px;font-size:calc(11.5px * var(--fs-scale));" onclick="clearReadNotifs()">清空已读</button>
             <button type="button" class="btn notif-fold-btn" id="notifFoldBtn" aria-expanded="true" onclick="toggleNotifFold()">折叠 ▴</button>
           </div>
         </div>
@@ -1329,33 +1462,33 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
 
   <div id="avatarModal" onclick="if(event.target===this)closeAvatarPicker()" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;max-height:82dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
-      <h3 style="margin:0 0 12px;font-size:17px;">选一个匿名头像</h3>
+      <h3 style="margin:0 0 12px;font-size:calc(17px * var(--fs-scale));">选一个匿名头像</h3>
       <div id="avatarGrid" class="avatar-grid"></div>
       <button type="button" class="cta-main" style="margin-top:16px;" onclick="closeAvatarPicker()">完成</button>
     </div>
   </div>
   <div id="rateModal" onclick="if(event.target===this)closeRate()" style="display:none;position:fixed;inset:0;z-index:310;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
-      <h3 style="margin:0 0 6px;font-size:17px;">这次陪伴，被接住了吗？</h3>
-      <p class="muted" style="margin:0 0 10px;font-size:13px;">匿名评价 <span id="ratePeerName"></span>，对方只会看到评分和评价，看不到是你。</p>
+      <h3 style="margin:0 0 6px;font-size:calc(17px * var(--fs-scale));">这次陪伴，被接住了吗？</h3>
+      <p class="muted" style="margin:0 0 10px;font-size:calc(13px * var(--fs-scale));">匿名评价 <span id="ratePeerName"></span>，对方只会看到评分和评价，看不到是你。</p>
       <div id="rateStars" style="font-size:34px;letter-spacing:6px;cursor:pointer;text-align:center;margin:8px 0;"></div>
-      <textarea id="rateText" maxlength="200" placeholder="写一句感谢的话（可选）" style="width:100%;box-sizing:border-box;min-height:72px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:16px;"></textarea>
+      <textarea id="rateText" maxlength="200" placeholder="写一句感谢的话（可选）" style="width:100%;box-sizing:border-box;min-height:72px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:calc(16px * var(--fs-scale));"></textarea>
       <button type="button" class="cta-main" style="margin-top:14px;" onclick="submitRate()">提交评价</button>
       <button type="button" class="btn" style="width:100%;margin-top:10px;" onclick="closeRate()">跳过</button>
     </div>
   </div>
   <div id="exitModal" onclick="if(event.target===this)closeExitReasons()" style="display:none;position:fixed;inset:0;z-index:320;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
-      <h3 style="margin:0 0 6px;font-size:17px;">想先离开了吗？</h3>
-      <p class="muted" style="margin:0 0 14px;font-size:13px;">选一个理由，对方会收到一句温和的告别。</p>
+      <h3 style="margin:0 0 6px;font-size:calc(17px * var(--fs-scale));">想先离开了吗？</h3>
+      <p class="muted" style="margin:0 0 14px;font-size:calc(13px * var(--fs-scale));">选一个理由，对方会收到一句温和的告别。</p>
       <div id="exitReasons" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
       <button type="button" class="btn" style="width:100%;margin-top:16px;" onclick="closeExitReasons()">再聊一会儿</button>
     </div>
   </div>
   <div id="tagModal" onclick="if(event.target===this)closeTagModal()" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;max-height:82dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
-      <h3 style="margin:0 0 4px;font-size:17px;">我的标签</h3>
-      <p class="muted" style="margin:0 0 12px;font-size:12.5px;">点一下选上，再点一下取消。匹配时优先遇到标签相似的人。</p>
+      <h3 style="margin:0 0 4px;font-size:calc(17px * var(--fs-scale));">我的标签</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:calc(12.5px * var(--fs-scale));">点一下选上，再点一下取消。匹配时优先遇到标签相似的人。</p>
       <div id="tagPicker"></div>
       <button type="button" class="cta-main" style="margin-top:16px;" onclick="closeTagModal()">完成</button>
     </div>
@@ -1368,11 +1501,11 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
   </div>
   <div id="reportModal" onclick="if(event.target===this)closeReportModal()" style="display:none;position:fixed;inset:0;z-index:330;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
-      <h3 style="margin:0 0 6px;font-size:17px;">举报对方</h3>
-      <p class="muted" style="margin:0 0 14px;font-size:13px;">管理员会看到举报理由和最近的聊天记录作为判定证据，不会告诉对方。平时聊天不保存，只有举报时才附上。</p>
+      <h3 style="margin:0 0 6px;font-size:calc(17px * var(--fs-scale));">举报对方</h3>
+      <p class="muted" style="margin:0 0 14px;font-size:calc(13px * var(--fs-scale));">管理员会看到举报理由和最近的聊天记录作为判定证据，不会告诉对方。平时聊天不保存，只有举报时才附上。</p>
       <div id="reportReasons" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
-      <textarea id="reportText" maxlength="200" placeholder="补充说明（可选）" style="width:100%;box-sizing:border-box;min-height:60px;margin-top:12px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:16px;"></textarea>
-      <label style="display:flex;gap:8px;align-items:center;justify-content:flex-start;margin-top:12px;font-size:13.5px;color:#46617A;">
+      <textarea id="reportText" maxlength="200" placeholder="补充说明（可选）" style="width:100%;box-sizing:border-box;min-height:60px;margin-top:12px;border:1px solid #DCE6EE;border-radius:14px;padding:10px 12px;font-size:calc(16px * var(--fs-scale));"></textarea>
+      <label style="display:flex;gap:8px;align-items:center;justify-content:flex-start;margin-top:12px;font-size:calc(13.5px * var(--fs-scale));color:#46617A;">
         <input type="checkbox" id="reportBlock" checked /> 拉黑对方，以后不再匹配到他
       </label>
       <button type="button" class="cta-main" style="margin-top:14px;background:#C47A8A;" onclick="submitReportPeer()">提交举报并退出对话</button>
@@ -1796,7 +1929,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         '<div class="tag-group"><div class="tag-group-title">' + g[0] + (g[0]==='MBTI' ? '（单选）' : '') + '</div><div class="tag-chips">' +
         g[1].map(t => '<button type="button" class="tag-chip' + (myTags.includes(t) ? ' on' : '') + '" onclick="toggleMyTag(\'' + t + '\',\'' + g[0] + '\')">' + t + '</button>').join('') +
         '</div></div>').join('')
-        + '<p class="muted" style="margin:4px 0 0;font-size:12px;">已选 ' + myTags.length + ' 个。余温传递者和倾诉者都会带上自己的标签，匹配时系统优先把标签相似的人配到一起；没有相似的也不会让你干等。</p>';
+        + '<p class="muted" style="margin:4px 0 0;font-size:calc(12px * var(--fs-scale));">已选 ' + myTags.length + ' 个。余温传递者和倾诉者都会带上自己的标签，匹配时系统优先把标签相似的人配到一起；没有相似的也不会让你干等。</p>';
       const wbox = document.getElementById('wantTagPicker');
       if (wbox) {
         const flat = TAG_GROUPS.flatMap(g => g[1]);
@@ -1885,7 +2018,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
       document.getElementById('gateErr').textContent = '';
     }
 
-    function showToast(m){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 16px;border-radius:20px;z-index:9999;font-size:14px';document.body.appendChild(d);}d.textContent=m;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2500);}
+    function showToast(m){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 16px;border-radius:20px;z-index:9999;font-size:calc(14px * var(--fs-scale))';document.body.appendChild(d);}d.textContent=m;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2500);}
     let codeCooldown = 0;
     async function sendVerifyCode() {
       const err = document.getElementById('gateErr');
@@ -1986,7 +2119,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
       const box = document.getElementById('examQuestions');
       box.innerHTML = EXAM_DATA.map((item, idx) => `
         <div style="margin-top:12px;">
-          <div style="font-size:13.5px;font-weight:500;">${esc(item.q)}</div>
+          <div style="font-size:calc(13.5px * var(--fs-scale));font-weight:500;">${esc(item.q)}</div>
           ${item.opts.map(o => `
             <button type="button" class="opt ${picked[idx] === o.k ? 'picked' : ''}" onclick="pickOpt(${idx}, '${o.k}', this)">${esc(o.t)}</button>
           `).join('')}
@@ -2237,11 +2370,20 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
       location.reload();
     }
     if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
-    function setFont(f) { try { localStorage.setItem('yuwen_font', f); } catch(e){} applyFont(); }
+    /* 字体大小设置：支持小/标准/大三档，通过修改 --fs-scale CSS 变量实时缩放全站文字，持久化保存，带设置页预览与选中态 */
+    function setFont(f) { 
+      try { localStorage.setItem('yuwen_font', f); } catch(e){} 
+      applyFont(); 
+    }
     function applyFont() {
       const f = localStorage.getItem('yuwen_font') || 'm';
+      const scale = f === 's' ? '0.88' : f === 'l' ? '1.14' : '1.0';
+      document.documentElement.style.setProperty('--fs-scale', scale);
       document.documentElement.style.fontSize = f === 's' ? '14px' : f === 'l' ? '18px' : '16px';
-      ['S','M','L'].forEach(x => { const b = document.getElementById('font' + x); if (b) b.classList.toggle('primary', f === x.toLowerCase()); });
+      ['S','M','L'].forEach(x => { 
+        const b = document.getElementById('font' + x); 
+        if (b) b.classList.toggle('primary', f === x.toLowerCase());
+      });
     }
     async function changePassword() {
       const oldPw = prompt('输入当前密码'); if (!oldPw) return;
@@ -2476,9 +2618,9 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
       const medal = r ? (r.count >= 100 ? '🏆 余温守护者' : r.count >= 50 ? '☀️ 暖阳' : r.count >= 10 ? '🌅 初光' : '🌱 新芽') : '';
       document.getElementById('volProfileBody').innerHTML =
         '<div style="text-align:center;"><div style="display:flex;justify-content:center;">' + avatarHtml(realCode, d.avatar || avatar) + '</div>' +
-        '<div style="font-size:19px;font-weight:700;margin-top:8px;">' + esc(nick) + '</div>' +
+        '<div style="font-size:calc(19px * var(--fs-scale));font-weight:700;margin-top:8px;">' + esc(nick) + '</div>' +
         '<div style="margin:6px 0;">' + founderMini(realCode) + (r ? '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>' : volMini(vol, realCode)) + ' <span class="hole-code">' + esc(realCode) + '</span></div>' +
-        (r ? '<div style="color:#D9A441;font-weight:700;">★ ' + r.avg + ' · 已陪伴 ' + r.count + ' 次</div><div style="font-size:13px;color:#7A8FA3;margin-top:4px;">' + medal + '</div>' : '') +
+        (r ? '<div style="color:#D9A441;font-weight:700;">★ ' + r.avg + ' · 已陪伴 ' + r.count + ' 次</div><div style="font-size:calc(13px * var(--fs-scale));color:#7A8FA3;margin-top:4px;">' + medal + '</div>' : '') +
         '</div>' +
         '<h4 style="margin:18px 0 8px;color:#46617A;">🌙 他发布的树洞</h4>' +
         ((d.holes || []).length ? d.holes.map(x => '<div class="reply-box" style="margin:0 0 8px;">' + esc(x.text) + '<div class="hole-code" style="margin-top:4px;">' + esc(x.time) + ' · 抱抱 ' + x.hugs + '</div></div>').join('') : '<p class="muted">还没有发布树洞。</p>') +
@@ -2490,10 +2632,10 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
       const medal = v.count >= 100 ? '🏆 余温守护者' : v.count >= 50 ? '☀️ 暖阳' : v.count >= 10 ? '🌅 初光' : '🌱 新芽';
       document.getElementById('volProfileBody').innerHTML =
         '<div style="text-align:center;">' + avatarHtml(v.code, v.avatar) +
-        '<div style="font-size:19px;font-weight:700;margin-top:8px;">' + esc(v.nick) + '</div>' +
+        '<div style="font-size:calc(19px * var(--fs-scale));font-weight:700;margin-top:8px;">' + esc(v.nick) + '</div>' +
         '<div style="margin:6px 0;">' + founderMini(v.code) + '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span> <span class="hole-code">' + esc(v.code) + '</span></div>' +
         '<div style="color:#D9A441;font-weight:700;">★ ' + v.avg + ' · 已陪伴 ' + v.count + ' 次</div>' +
-        '<div style="margin-top:6px;font-size:13px;color:#7A8FA3;">' + medal + '</div></div>' +
+        '<div style="margin-top:6px;font-size:calc(13px * var(--fs-scale));color:#7A8FA3;">' + medal + '</div></div>' +
         '<h4 style="margin:18px 0 8px;color:#46617A;">💌 大家的话</h4>' +
         ((v.comments || []).length ? v.comments.map(c => '<div class="reply-box" style="margin:0 0 8px;"><span class="stars">' + '★'.repeat(c.stars) + '</span> ' + esc(c.text) + ' <span class="hole-code">' + esc(c.time) + ' · 匿名</span></div>').join('') : '<p class="muted">还没有文字评价。</p>');
       const m = document.getElementById('volProfileModal'); m.style.display = 'flex';
@@ -2663,9 +2805,9 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         if (!res.ok) { sessionStorage.removeItem('yuwen_admin_pw'); grid.innerHTML = '<p class="muted" style="grid-column:1/-1;">' + esc(d.error || '失败') + '</p>'; return; }
         const cell = (icon, num, label, color) =>
           '<div style="background:' + color + ';border-radius:16px;padding:14px;">' +
-          '<div style="font-size:20px;">' + icon + '</div>' +
-          '<div style="font-size:26px;font-weight:700;color:#33475C;line-height:1.2;">' + num + '</div>' +
-          '<div style="font-size:12px;color:#7A8FA3;">' + label + '</div></div>';
+          '<div style="font-size:calc(20px * var(--fs-scale));">' + icon + '</div>' +
+          '<div style="font-size:calc(26px * var(--fs-scale));font-weight:700;color:#33475C;line-height:1.2;">' + num + '</div>' +
+          '<div style="font-size:calc(12px * var(--fs-scale));color:#7A8FA3;">' + label + '</div></div>';
         grid.innerHTML =
           cell('🟢', (d.chatting || 0) + (d.waiting || 0), '在线人数（聊天中 ' + (d.chatting || 0) + ' · 排队 ' + (d.waiting || 0) + '）', '#EAF5EE') +
           cell('👥', d.users, '注册用户', '#EAF1F8') +
@@ -2685,7 +2827,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         const d = await res.json();
         if (!res.ok) { sessionStorage.removeItem('yuwen_admin_pw'); box.innerHTML = '<p class="muted">' + esc(d.error || '失败') + '</p>'; return; }
         box.innerHTML = d.users.map(u =>
-          '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EDF2F7;padding:9px 0;font-size:13.5px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EDF2F7;padding:9px 0;font-size:calc(13.5px * var(--fs-scale));">' +
           '<span><strong>' + esc(u.nick || '匿名') + '</strong> <span class="hole-code">' + esc(u.code) + '</span>' + (u.banned ? ' <span style="color:#C47A8A;">已封禁</span>' : '') + '</span>' +
           '<span class="hole-time">' + esc(u.time || '') + '</span></div>').join('');
       } catch (e) { box.innerHTML = '<p class="muted">网络开小差了</p>'; }
@@ -2700,8 +2842,8 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         if (!d.feedback.length) { box.innerHTML = '<p class="muted">暂无反馈。</p>'; return; }
         box.innerHTML = d.feedback.map(f =>
           '<div style="border-top:1px solid #EDF2F7;padding:10px 0;">' +
-          '<div style="font-size:13px;"><strong>' + esc(f.nick || '匿名') + '</strong> <span class="hole-code">' + esc(f.code || '') + '</span> <span class="hole-time">' + esc(f.time || '') + '</span></div>' +
-          '<div style="font-size:13px;margin-top:4px;white-space:pre-wrap;">' + esc(f.text || '') + '</div></div>').join('');
+          '<div style="font-size:calc(13px * var(--fs-scale));"><strong>' + esc(f.nick || '匿名') + '</strong> <span class="hole-code">' + esc(f.code || '') + '</span> <span class="hole-time">' + esc(f.time || '') + '</span></div>' +
+          '<div style="font-size:calc(13px * var(--fs-scale));margin-top:4px;white-space:pre-wrap;">' + esc(f.text || '') + '</div></div>').join('');
       } catch (e) { box.innerHTML = '<p class="muted">网络开小差了</p>'; }
     }
     async function adminUnblock() {
@@ -2725,11 +2867,11 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         if (!d.reports.length) { box.innerHTML = '<p class="muted">暂无举报。</p>'; return; }
         box.innerHTML = d.reports.map(r =>
           '<div style="border-top:1px solid #EDF2F7;padding:10px 0;">' +
-          '<div style="font-size:13px;"><strong>' + esc(r.code || '匿名') + '</strong> 举报 <strong>' + esc(r.peer || '') + ' ' + esc(r.peerCode || '') + '</strong> · ' + esc(r.time || '') + '</div>' +
-          '<div style="font-size:13px;color:#C47A8A;margin:4px 0;">' + esc(r.reason || '') + '</div>' +
-          (r.evidence ? '<div style="font-size:12px;color:#7A8FA3;margin-top:6px;">📋 举报聊天记录（证据）</div><pre style="white-space:pre-wrap;font-size:12px;background:#F6F9FB;border-radius:10px;padding:8px;margin:6px 0;color:#46617A;">' + esc(r.evidence) + '</pre>' : '<p class="muted" style="font-size:12px;">无聊天证据</p>') +
-          (r.peerCode ? '<button type="button" class="btn rose" style="padding:4px 12px;font-size:12px;" onclick="adminBan(\'' + r.peerCode + '\', true)">封号 ' + esc(r.peerCode) + '</button> ' +
-            '<button type="button" class="btn" style="padding:4px 12px;font-size:12px;" onclick="adminBan(\'' + r.peerCode + '\', false)">解封</button>' : '') +
+          '<div style="font-size:calc(13px * var(--fs-scale));"><strong>' + esc(r.code || '匿名') + '</strong> 举报 <strong>' + esc(r.peer || '') + ' ' + esc(r.peerCode || '') + '</strong> · ' + esc(r.time || '') + '</div>' +
+          '<div style="font-size:calc(13px * var(--fs-scale));color:#C47A8A;margin:4px 0;">' + esc(r.reason || '') + '</div>' +
+          (r.evidence ? '<div style="font-size:calc(12px * var(--fs-scale));color:#7A8FA3;margin-top:6px;">📋 举报聊天记录（证据）</div><pre style="white-space:pre-wrap;font-size:calc(12px * var(--fs-scale));background:#F6F9FB;border-radius:10px;padding:8px;margin:6px 0;color:#46617A;">' + esc(r.evidence) + '</pre>' : '<p class="muted" style="font-size:calc(12px * var(--fs-scale));">无聊天证据</p>') +
+          (r.peerCode ? '<button type="button" class="btn rose" style="padding:4px 12px;font-size:calc(12px * var(--fs-scale));" onclick="adminBan(\'' + r.peerCode + '\', true)">封号 ' + esc(r.peerCode) + '</button> ' +
+            '<button type="button" class="btn" style="padding:4px 12px;font-size:calc(12px * var(--fs-scale));" onclick="adminBan(\'' + r.peerCode + '\', false)">解封</button>' : '') +
           '</div>').join('');
       } catch (e) { box.innerHTML = '<p class="muted">网络开小差了</p>'; }
     }
@@ -2829,14 +2971,14 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
               </span>
               <span class="hole-time">${esc(h.time)}</span>
             </div>
-            <p class="safe-text" style="margin:0;font-size:14px;line-height:1.68;">${esc(h.text)}</p>
+            <p class="safe-text" style="margin:0;font-size:calc(14px * var(--fs-scale));line-height:1.68;">${esc(h.text)}</p>
             <div class="row" style="justify-content:space-between;">
               <div class="hug-wrap">
                 <button type="button" class="hug-btn ${hugged ? 'active' : ''}" onclick="hugHole(${h.id}, this)">${hugged ? '已抱抱' : '抱抱'} · <span>${h.hugs}</span></button>
               </div>
               <span style="display:flex;gap:8px;align-items:center;">
-                ${isAdmin() ? `<button type="button" class="btn rose" style="padding:6px 12px;font-size:12px;" onclick="adminDeleteHole(${h.id})">删除</button>` : ''}
-                <button type="button" class="btn" style="padding:6px 12px;font-size:12px;color:#B05A6E;" onclick="reportHole(${h.id})">举报</button>
+                ${isAdmin() ? `<button type="button" class="btn rose" style="padding:6px 12px;font-size:calc(12px * var(--fs-scale));" onclick="adminDeleteHole(${h.id})">删除</button>` : ''}
+                <button type="button" class="btn" style="padding:6px 12px;font-size:calc(12px * var(--fs-scale));color:#B05A6E;" onclick="reportHole(${h.id})">举报</button>
                 <button type="button" class="btn drawer-toggle ${isOpen ? 'open' : ''}" id="toggle-${h.id}" onclick="toggleDrawer(${h.id})"><span>${isOpen ? '收起回信' : '查看回信'} (${replies.length})</span><span class="chev">▾</span></button>
               </span>
             </div>
@@ -2845,9 +2987,9 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
                 <div class="reply-list">
                   ${replies.map(r => `
                     <div class="reply-box">
-                      <div class="reply-head">${avatarHtml(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''), r.avatar, true)}<span class="hole-nick" style="font-size:13px;">${esc(r.author)}</span>${founderMini(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''))}${volMini(r.vol, r.code)}<span class="hole-time">${esc(r.time)}</span></div>
+                      <div class="reply-head">${avatarHtml(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''), r.avatar, true)}<span class="hole-nick" style="font-size:calc(13px * var(--fs-scale));">${esc(r.author)}</span>${founderMini(r.code || (String(r.author).includes('YW001') ? 'YW001' : ''))}${volMini(r.vol, r.code)}<span class="hole-time">${esc(r.time)}</span></div>
                       <div class="safe-text">${esc(r.text)}</div>
-                      <button type="button" class="btn" style="padding:2px 10px;font-size:11px;color:#B05A6E;margin-top:4px;" onclick="reportReply(${h.id}, '${esc(r.code || '')}')">举报这条回信</button>
+                      <button type="button" class="btn" style="padding:2px 10px;font-size:calc(11px * var(--fs-scale));color:#B05A6E;margin-top:4px;" onclick="reportReply(${h.id}, '${esc(r.code || '')}')">举报这条回信</button>
                     </div>
                   `).join('')}
                 </div>
@@ -3313,13 +3455,13 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
       if(s.kind==='mbti'){
         if(i===0) head+='<p class="muted" style="margin:10px 0;line-height:1.7;">基于荣格心理类型理论自编，非官方 MBTI 测评。凭第一感觉选更像你的那个，没有对错。</p>';
         const q=MBTI_Q[i];
-        box.innerHTML=head+'<h3 style="margin:14px 0;font-size:17px;line-height:1.6;">'+esc(q[1])+'</h3>'
+        box.innerHTML=head+'<h3 style="margin:14px 0;font-size:calc(17px * var(--fs-scale));line-height:1.6;">'+esc(q[1])+'</h3>'
           +'<button type="button" class="quiz-opt'+(s.answers[i]===0?' on':'')+'" onclick="answerQuiz(0)">'+esc(q[2])+'</button>'
           +'<button type="button" class="quiz-opt'+(s.answers[i]===1?' on':'')+'" onclick="answerQuiz(1)">'+esc(q[3])+'</button>'+quizNav();
       } else {
         const def=SCALE_DEFS[s.kind];
         if(i===0) head+='<p class="muted" style="margin:10px 0;line-height:1.7;">'+esc(def.sub)+' 这是筛查工具，不是诊断。结果只存本机，不上传。</p>';
-        box.innerHTML=head+'<h3 style="margin:14px 0;font-size:17px;line-height:1.6;">'+(i+1)+'. '+esc(def.items[i])+'</h3>'
+        box.innerHTML=head+'<h3 style="margin:14px 0;font-size:calc(17px * var(--fs-scale));line-height:1.6;">'+(i+1)+'. '+esc(def.items[i])+'</h3>'
           +def.opts.map((o,k)=>'<button type="button" class="quiz-opt'+(s.answers[i]===k?' on':'')+'" onclick="answerQuiz('+k+')">'+esc(o)+'</button>').join('')+quizNav();
       }
     }
@@ -3328,7 +3470,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
       return '<div style="display:flex;gap:10px;margin-top:16px;">'
         +(s.idx>0?'<button type="button" class="btn" style="flex:1;" onclick="quizBack()">上一题</button>':'')
         +'<button type="button" class="btn" style="flex:1;" onclick="closeQuiz()">先退出（已答会保留）</button></div>'
-        +'<p class="muted" style="margin:12px 0 0;font-size:12px;text-align:center;">需要马上有人说话：12356 心理援助热线 · 紧急情况 110 / 120</p>';
+        +'<p class="muted" style="margin:12px 0 0;font-size:calc(12px * var(--fs-scale));text-align:center;">需要马上有人说话：12356 心理援助热线 · 紧急情况 110 / 120</p>';
     }
     function quizBack(){ if(quizState.idx>0){ quizState.idx--; quizSave(); renderQuiz(); } }
     function answerQuiz(v){
@@ -3349,15 +3491,15 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
         const letters={EI:'EI',SN:'SN',TF:'TF',JP:'JP'};
         let code=''; const bars=Object.keys(dims).map(d=>{
           const [a,b]=dims[d]; const pa=Math.round(a/(a+b)*100); const win=a>=b?0:1; code+=letters[d][win];
-          return '<div style="margin:10px 0;"><div style="display:flex;justify-content:space-between;font-size:13px;"><span>'+letters[d][0]+' '+pa+'%</span><span>'+(100-pa)+'% '+letters[d][1]+'</span></div><div class="quiz-bar"><i style="width:'+pa+'%"></i></div></div>';
+          return '<div style="margin:10px 0;"><div style="display:flex;justify-content:space-between;font-size:calc(13px * var(--fs-scale));"><span>'+letters[d][0]+' '+pa+'%</span><span>'+(100-pa)+'% '+letters[d][1]+'</span></div><div class="quiz-bar"><i style="width:'+pa+'%"></i></div></div>';
         }).join('');
         const t=MBTI_TYPES[code]||['','','','',''];
         try{ localStorage.setItem('yuwen_mbti_result', JSON.stringify({code,dims,at:Date.now()})); }catch(e){}
         box.innerHTML='<div class="meta"><span>性格探索结果</span><span>非官方测评</span></div>'
-          +'<div style="text-align:center;margin:16px 0 4px;"><div style="font-size:40px;font-weight:700;letter-spacing:4px;color:#46617A;">'+code+'</div><div style="font-size:16px;color:#8E545E;margin-top:4px;">'+esc(t[0])+'</div></div>'
+          +'<div style="text-align:center;margin:16px 0 4px;"><div style="font-size:calc(40px * var(--fs-scale));font-weight:700;letter-spacing:4px;color:#46617A;">'+code+'</div><div style="font-size:calc(16px * var(--fs-scale));color:#8E545E;margin-top:4px;">'+esc(t[0])+'</div></div>'
           +'<p class="muted" style="text-align:center;margin:6px 0 10px;line-height:1.7;">'+esc(t[1])+'</p>'+bars
           +'<div class="quiz-result-card"><p><strong>优势</strong>　'+esc(t[2])+'</p><p><strong>盲点</strong>　'+esc(t[3])+'</p><p><strong>聊天风格</strong>　'+esc(t[4])+'</p><p><strong>在余温社</strong>　'+esc(t[5])+'</p></div>'
-          +'<p class="muted" style="font-size:12px;line-height:1.7;">类型是倾向不是标签，你比四个字母丰富得多。平局维度说明两种倾向你都沾一点。</p>'
+          +'<p class="muted" style="font-size:calc(12px * var(--fs-scale));line-height:1.7;">类型是倾向不是标签，你比四个字母丰富得多。平局维度说明两种倾向你都沾一点。</p>'
           +'<button type="button" class="cta-main" onclick="setMbtiTag(\''+code+'\')">一键设为我的 MBTI 标签</button>'
           +'<div style="display:flex;gap:10px;margin-top:10px;"><button type="button" class="btn" style="flex:1;" onclick="copyMbtiShare(\''+code+'\')">复制分享文案</button><button type="button" class="btn" style="flex:1;" onclick="retakeQuiz()">重新测一次</button></div>'
           +'<button type="button" class="btn" style="width:100%;margin-top:10px;" onclick="closeQuiz()">完成</button>';
@@ -3372,9 +3514,9 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
       try{ localStorage.setItem('yuwen_scale_'+s.kind, JSON.stringify({score,raw,at:Date.now()})); }catch(e){}
       box.innerHTML='<div class="meta"><span>'+def.title+' · 结果</span><span>筛查非诊断</span></div>'
         +(danger?'<div class="hotline-box" style="border:2px solid #C47A8A;background:#FDF0F2;margin:14px 0;"><strong>先停一下，听我说。</strong><br>你刚才的作答里出现了伤害自己的念头信号。请现在就拨打 <strong>12356</strong> 心理援助热线，或联系身边可信的人；有立即危险请打 <strong>110 / 120</strong>。请尽快到正规医疗机构精神科或心理科评估。你的安全比任何分数都重要。</div>':'')
-        +'<div style="text-align:center;margin:16px 0;"><div style="font-size:40px;font-weight:700;color:#46617A;">'+score+'<span style="font-size:15px;color:#8AA0B4;"> / '+def.max+'</span></div><div style="font-size:16px;color:#8E545E;margin-top:4px;">'+esc(band[1])+'</div></div>'
+        +'<div style="text-align:center;margin:16px 0;"><div style="font-size:calc(40px * var(--fs-scale));font-weight:700;color:#46617A;">'+score+'<span style="font-size:calc(15px * var(--fs-scale));color:#8AA0B4;"> / '+def.max+'</span></div><div style="font-size:calc(16px * var(--fs-scale));color:#8E545E;margin-top:4px;">'+esc(band[1])+'</div></div>'
         +'<p class="muted" style="line-height:1.8;">'+esc(band[2])+'</p>'
-        +'<p class="muted" style="font-size:12.5px;line-height:1.7;">这是筛查参考，不是诊断，分数不能代替专业评估。结果只存在你的手机里，不上传、不展示给他人、不用于匹配。</p>'
+        +'<p class="muted" style="font-size:calc(12.5px * var(--fs-scale));line-height:1.7;">这是筛查参考，不是诊断，分数不能代替专业评估。结果只存在你的手机里，不上传、不展示给他人、不用于匹配。</p>'
         +hotlineBox(high)
         +'<div style="display:flex;gap:10px;margin-top:14px;"><button type="button" class="btn primary" style="flex:1;" onclick="closeQuiz();go(0)">找传递者聊聊</button><button type="button" class="btn" style="flex:1;" onclick="closeQuiz();go(1)">去树洞留句话</button></div>'
         +'<div style="display:flex;gap:10px;margin-top:10px;"><button type="button" class="btn" style="flex:1;" onclick="retakeQuiz()">重新测一次</button><button type="button" class="btn" style="flex:1;" onclick="closeQuiz()">完成</button></div>';
@@ -3436,7 +3578,7 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
     function renderDiary(){
       const box=document.getElementById('diaryList'); if(!box) return;
       let list=[]; try{ list=JSON.parse(localStorage.getItem('yuwen_diary')||'[]'); }catch(e){}
-      box.innerHTML=list.length?list.slice(0,5).map(x=>'<p class="muted" style="margin:8px 0;line-height:1.7;"><span style="font-size:11px;">'+new Date(x.t).toLocaleString('zh-CN')+'</span><br>'+esc(x.v)+'</p>').join(''):'<p class="muted" style="margin:8px 0;">还没有小记。写一句今天的心情，只存在你的手机里。</p>';
+      box.innerHTML=list.length?list.slice(0,5).map(x=>'<p class="muted" style="margin:8px 0;line-height:1.7;"><span style="font-size:calc(11px * var(--fs-scale));">'+new Date(x.t).toLocaleString('zh-CN')+'</span><br>'+esc(x.v)+'</p>').join(''):'<p class="muted" style="margin:8px 0;">还没有小记。写一句今天的心情，只存在你的手机里。</p>';
     }
     function saveFuture(){
       const ta=document.getElementById('futureText'); const v=ta.value.trim(); if(!v) return;
