@@ -1152,6 +1152,63 @@ body.dark .stat-card strong{color:#EFF5FA}
 @media(max-height:700px){.core31{--core:min(138px,34vw)}}
 /* v34 我的页普通角色徽章在深蓝卡上也要看得清（创始人/传递者徽章有自己的底色不动） */
 #v-mine>.card:first-child .role-badge:not(.founder):not(.volunteer){background:rgba(255,255,255,.16);color:#EFF5FA}
+
+/* ===== v35 性能优化（动画不减，只换实现）+ 对比度/遮挡修复 =====
+   病根：18处 backdrop-filter 毛玻璃 + 动画里 filter:blur + box-shadow 呼吸 = 每帧全屏重绘。
+   改法：毛玻璃只留顶栏/底栏，柔边靠径向渐变，呼吸只动 transform/opacity（GPU合成）。 */
+.topbar,.glass-nav{backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%)}
+.cta-main,.cta-sub,.btn,.tab,.menu-item,.card,#matchBox,.match-anim .core,.reply-form,.modal-mask,#quoteModal30,#favQuoteModal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.modal-mask{background:rgba(30,41,51,.62)}
+#quoteModal30,#favQuoteModal{background:rgba(38,54,72,.72)}
+.core31::before,.core31::after,.match-anim .halo,.match-anim .dot,.match-anim .ring{filter:none!important}
+.match-anim .halo{background:radial-gradient(circle,rgba(227,174,184,.40) 0%,rgba(168,192,214,.24) 42%,rgba(168,192,214,.10) 62%,transparent 82%)}
+.core31{animation:none!important;box-shadow:0 24px 50px -12px rgba(64,89,122,.35),0 0 34px 6px rgba(227,174,184,.22)}
+.core31::before{will-change:transform,opacity}
+.orb,.match-anim .dot,.match-anim .halo,.glass-thumb{transform:translate3d(0,0,0)}
+.glass-thumb{will-change:transform}
+#holeList .card,.vol-wall-item{content-visibility:auto;contain-intrinsic-size:320px 240px}
+body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
+/* 对比度：夜晚标题前半句深蓝看不清 */
+body.dark .title31 h1{color:#EFF5FA}
+body.dark .title31 h1 em{color:#F3C6CF}
+body.dark .title31 p{color:#A9BCCF}
+body.dark .sat31,body.dark .strip31{background:rgba(36,52,74,.88);color:#EFF5FA;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+body.dark .sat31 strong{color:#EFF5FA}
+body.dark .sat31 span{color:#A9BCCF}
+body.dark .sat31 i{background:linear-gradient(145deg,#2C405A,#3A3040)}
+body.dark .mood-label{color:#A9BCCF}
+body.dark .mood-chip{background:#24344A;color:#D7E4F0}
+body.dark .mood-chip.on{background:#5E7A9C;color:#fff}
+body.dark .latest31 #homeHoleText{color:#D7E4F0}
+body.dark .foot31,body.dark .foot31 button{color:#A9BCCF}
+body.dark .glass-nav{background:linear-gradient(180deg,rgba(36,52,74,.92),rgba(28,42,60,.88));border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 16px 40px rgba(0,0,0,.4)}
+body.dark .glass-nav button{color:#A9BCCF}
+body.dark .glass-nav button.active{color:#EFF5FA}
+body.dark .glass-thumb{background:rgba(94,122,156,.55)}
+body.dark .menu-item{background:#24344A;color:#EFF5FA;border-color:#33465E}
+/* 对比度：安心页白底小卡被 v34 深底浅字误伤 */
+.calm-entry strong{color:#33475C!important}
+.calm-entry span{color:#64798C!important}
+body.dark .calm-entry strong{color:#EFF5FA!important}
+body.dark .calm-entry span{color:#A9BCCF!important}
+.quiz-opt{color:#33475C}
+body.dark .quiz-opt{color:#EFF5FA}
+/* 遮挡：底栏不盖心情胶囊，滚动到底也留足空 */
+.wrap{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+#v-home{padding-bottom:8px}
+@media(max-height:760px){
+  #v-home{gap:6px}
+  .quote31{padding:10px 16px!important}
+  .quote31 #dailyQuote{font-size:calc(15px * var(--fs-scale))!important}
+  .title31 h1{font-size:calc(21px * var(--fs-scale))}
+  .core31{--core:min(118px,32vw)}
+  .sat31{padding:8px 6px}
+  .sat31 i{width:32px;height:32px;margin-bottom:3px}
+  .strip31{padding:10px 12px}
+  .strip31 .mood29{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:4px}
+  .strip31 .mood-chip{padding:6px 11px;font-size:calc(12.5px * var(--fs-scale))}
+  .mood-label{margin-bottom:6px}
+}
 </style>
 </head>
 <body>
@@ -1944,11 +2001,11 @@ body.dark .stat-card strong{color:#EFF5FA}
     function renderAvatars() {
       const grid = document.getElementById('avatarGrid');
       if (grid) grid.innerHTML =
-        IMG_AVATARS.map(n => '<button type="button" class="avatar-opt' + (myAvatarImg === n ? ' picked' : '') + '" style="overflow:hidden;padding:0;" onclick="pickAvatarImg(\'' + n + '\')" aria-label="头像' + n + '"><img src="avatars/' + n + '.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"></button>').join('')
+        IMG_AVATARS.map(n => '<button type="button" class="avatar-opt' + (myAvatarImg === n ? ' picked' : '') + '" style="overflow:hidden;padding:0;" onclick="pickAvatarImg(\'' + n + '\')" aria-label="头像' + n + '"><img loading="lazy" decoding="async" src="avatars/' + n + '.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"></button>').join('')
         + AVATARS.map((a, i) => '<button type="button" class="avatar-opt' + (!myAvatarImg && i === myAvatarIdx ? ' picked' : '') + '" style="background:' + a[1] + ';" onclick="pickAvatar(' + i + ')" aria-label="头像' + (i+1) + '">' + a[0] + '</button>').join('');
       const mine = document.getElementById('myAvatar');
       if (mine) {
-        if (myAvatarImg) { mine.innerHTML = '<img src="avatars/' + myAvatarImg + '.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">'; mine.style.background = 'transparent'; }
+        if (myAvatarImg) { mine.innerHTML = '<img loading="lazy" decoding="async" src="avatars/' + myAvatarImg + '.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">'; mine.style.background = 'transparent'; }
         else { mine.textContent = AVATARS[myAvatarIdx][0]; mine.style.background = AVATARS[myAvatarIdx][1]; }
       }
     }
@@ -2677,7 +2734,7 @@ body.dark .stat-card strong{color:#EFF5FA}
           if (pi) pi.innerHTML = '<div class="peer-info">' + avatarHtml(m.peerCode, m.peerAvatar) +
             '<div><div class="hole-who"><span class="hole-nick">' + esc(m.peerNick || '余温传递者') + '</span>' +
             founderMini(m.peerCode) + (m.peerRole === 'volunteer'
-              ? '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>' : '') +
+              ? '<span class="vol-mini"><img loading="lazy" decoding="async" src="avatars/volunteer.png" alt="">余温传递者</span>' : '') +
             '<span class="hole-code">' + esc(m.peerCode || '') + '</span></div>' +
             '<div class="peer-reason">陪你走过这 45 分钟，慢慢说，不用急。</div>' +
             '<div class="peer-reason" id="peerRating" style="color:#D9A441;font-weight:600;"></div></div></div>';
@@ -2778,7 +2835,7 @@ body.dark .stat-card strong{color:#EFF5FA}
       document.getElementById('volProfileBody').innerHTML =
         '<div style="text-align:center;"><div style="display:flex;justify-content:center;">' + avatarHtml(realCode, d.avatar || avatar) + '</div>' +
         '<div style="font-size:calc(19px * var(--fs-scale));font-weight:700;margin-top:8px;">' + esc(nick) + '</div>' +
-        '<div style="margin:6px 0;">' + founderMini(realCode) + (r ? '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>' : volMini(vol, realCode)) + ' <span class="hole-code">' + esc(realCode) + '</span></div>' +
+        '<div style="margin:6px 0;">' + founderMini(realCode) + (r ? '<span class="vol-mini"><img loading="lazy" decoding="async" src="avatars/volunteer.png" alt="">余温传递者</span>' : volMini(vol, realCode)) + ' <span class="hole-code">' + esc(realCode) + '</span></div>' +
         (r ? '<div style="color:#D9A441;font-weight:700;">★ ' + r.avg + ' · 已陪伴 ' + r.count + ' 次</div><div style="font-size:calc(13px * var(--fs-scale));color:#7A8FA3;margin-top:4px;">' + medal + '</div>' : '') +
         '</div>' +
         '<h4 style="margin:18px 0 8px;color:#46617A;">🌙 他发布的树洞</h4>' +
@@ -2792,7 +2849,7 @@ body.dark .stat-card strong{color:#EFF5FA}
       document.getElementById('volProfileBody').innerHTML =
         '<div style="text-align:center;">' + avatarHtml(v.code, v.avatar) +
         '<div style="font-size:calc(19px * var(--fs-scale));font-weight:700;margin-top:8px;">' + esc(v.nick) + '</div>' +
-        '<div style="margin:6px 0;">' + founderMini(v.code) + '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span> <span class="hole-code">' + esc(v.code) + '</span></div>' +
+        '<div style="margin:6px 0;">' + founderMini(v.code) + '<span class="vol-mini"><img loading="lazy" decoding="async" src="avatars/volunteer.png" alt="">余温传递者</span> <span class="hole-code">' + esc(v.code) + '</span></div>' +
         '<div style="color:#D9A441;font-weight:700;">★ ' + v.avg + ' · 已陪伴 ' + v.count + ' 次</div>' +
         '<div style="margin-top:6px;font-size:calc(13px * var(--fs-scale));color:#7A8FA3;">' + medal + '</div></div>' +
         '<h4 style="margin:18px 0 8px;color:#46617A;">💌 大家的话</h4>' +
@@ -2812,7 +2869,7 @@ body.dark .stat-card strong{color:#EFF5FA}
           '<div class="vol-wall-item" style="cursor:pointer;" onclick="openHoleProfile(\'' + v.code + '\',\'' + esc(v.nick) + '\',\'' + (v.avatar || '') + '\',1)"><div class="hole-head" style="margin-bottom:6px;">' +
           avatarHtml(v.code, v.avatar) +
           '<span class="hole-who"><span class="hole-nick">' + esc(v.nick) + '</span>' +
-          '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>' +
+          '<span class="vol-mini"><img loading="lazy" decoding="async" src="avatars/volunteer.png" alt="">余温传递者</span>' +
           '<span class="hole-code">' + esc(v.code) + '</span></span>' +
           '<span class="hole-time"><span class="stars">' + '★'.repeat(Math.round(v.avg)) + '</span> ' + v.avg + ' · ' + v.count + ' 次陪伴</span></div>' +
           (v.comments || []).map(c => '<div class="reply-box" style="margin:6px 0 0;"><span class="stars">' + '★'.repeat(c.stars) + '</span> ' + esc(c.text) + ' <span class="hole-code">' + esc(c.time) + ' · 匿名</span></div>').join('') +
@@ -3083,18 +3140,18 @@ body.dark .stat-card strong{color:#EFF5FA}
       if (!av && (code === 'YW001' || code === 'YW0001')) av = 'xiaoguai';
       if (!av && (code === 'YW002' || code === 'YW7165')) av = 'cat';
       const cls = 'hole-ava' + (small ? ' small' : '');
-      if (av && /^[a-z-]+$/.test(av)) return '<span class="' + cls + '"><img src="avatars/' + av + '.png" alt=""></span>';
+      if (av && /^[a-z-]+$/.test(av)) return '<span class="' + cls + '"><img loading="lazy" decoding="async" src="avatars/' + av + '.png" alt=""></span>';
       return '<span class="' + cls + '">' + esc(av || '🌙') + '</span>';
     }
     function volMini(vol, code) {
       if (!vol) return '';
       if (code === 'YW001' || code === 'YW002' || code === 'YW0001' || code === 'YW7165') return '';
-      return '<span class="vol-mini"><img src="avatars/volunteer.png" alt="">余温传递者</span>';
+      return '<span class="vol-mini"><img loading="lazy" decoding="async" src="avatars/volunteer.png" alt="">余温传递者</span>';
     }
     function founderMini(code) {
       if (code && code === userCode && !badgePref.founder) return '';
       return (code === 'YW001' || code === 'YW002' || code === 'YW0001' || code === 'YW7165')
-        ? '<span class="founder-mini"><img src="avatars/founder.png" alt="">创始人</span>' : '';
+        ? '<span class="founder-mini"><img loading="lazy" decoding="async" src="avatars/founder.png" alt="">创始人</span>' : '';
     }
     function renderHoles() {
       const box = document.getElementById('holeList');
@@ -3465,8 +3522,8 @@ body.dark .stat-card strong{color:#EFF5FA}
       badge.classList.toggle('founder', isFounder);
       badge.classList.toggle('volunteer', !isFounder && volState.isVolunteer);
       const parts = [];
-      if (isFounder) parts.push('<span class="role-badge founder' + (badgePref.founder ? '' : ' badge-off') + '" style="cursor:pointer;" title="点我' + (badgePref.founder ? '摘下' : '戴上') + '" onclick="toggleBadge(\'founder\')"><img src="avatars/founder.png" alt="">创始人 · 管理员</span>');
-      if (volState.isVolunteer || isFounder) parts.push('<span class="role-badge volunteer' + (badgePref.vol ? '' : ' badge-off') + '" style="cursor:pointer;" title="点我' + (badgePref.vol ? '摘下' : '戴上') + '" onclick="toggleBadge(\'vol\')"><img src="avatars/volunteer.png" alt="">余温传递者</span>');
+      if (isFounder) parts.push('<span class="role-badge founder' + (badgePref.founder ? '' : ' badge-off') + '" style="cursor:pointer;" title="点我' + (badgePref.founder ? '摘下' : '戴上') + '" onclick="toggleBadge(\'founder\')"><img loading="lazy" decoding="async" src="avatars/founder.png" alt="">创始人 · 管理员</span>');
+      if (volState.isVolunteer || isFounder) parts.push('<span class="role-badge volunteer' + (badgePref.vol ? '' : ' badge-off') + '" style="cursor:pointer;" title="点我' + (badgePref.vol ? '摘下' : '戴上') + '" onclick="toggleBadge(\'vol\')"><img loading="lazy" decoding="async" src="avatars/volunteer.png" alt="">余温传递者</span>');
       badge.classList.remove('founder','volunteer');
       badge.innerHTML = parts.length ? parts.join('') : '普通成员';
       const adminCard = document.getElementById('adminCard');
@@ -3886,6 +3943,10 @@ body.dark .stat-card strong{color:#EFF5FA}
  if(hi&&hc){var upd=function(){hc.textContent=hi.value.length+' / 500'};
   hi.addEventListener('input',upd);upd();}
 })();
+</script>
+<script>
+/* v35：页面不可见时暂停动画，省电省性能 */
+document.addEventListener('visibilitychange',function(){document.body.classList.toggle('paused',document.hidden);});
 </script>
 </body>
 </html>
