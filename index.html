@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>余温社 · 匿名情绪互助</title>
+  <meta name="description" content="余温社：1v1匿名情绪互助，传递者先考核，陪聊45分钟。匿名、不评判、不催你好起来。" />
+  <meta name="theme-color" content="#33475C" />
   <style>
     :root {
       --bg: #F5F8FA;
@@ -821,6 +823,20 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
 .quote-pop .row30{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .quote-pop .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}
 .quote-pop .go30{background:#E9B7C1;color:#4A2E38;border:0;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer}
+.quote-pop .flink30{background:none;border:0;padding:0;margin-top:14px;color:#C9D8E8;cursor:pointer;font-size:calc(12.5px * var(--fs-scale));text-decoration:underline dotted;text-underline-offset:3px}
+.quote-pop .flink30:hover{color:#fff}
+/* 收藏列表弹窗 */
+#favQuoteModal{position:fixed;inset:0;z-index:420;background:rgba(38,54,72,.52);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+#favQuoteModal.show{display:flex;animation:modalFade .3s ease both}
+.fav-pop{max-height:82dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fav-pop .cnt{color:#C9D8E8;font-size:calc(12px * var(--fs-scale));margin:0 0 16px}
+.fav-item{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.fav-item .fav-txt{flex:1;min-width:0}
+.fav-item .fq{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:calc(14.5px * var(--fs-scale));line-height:1.65;margin:0;color:#fff}
+.fav-item .fa{color:#C9D8E8;font-size:calc(12px * var(--fs-scale));margin:4px 0 0}
+.fav-del{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#EFF5FA;border-radius:999px;padding:7px 13px;cursor:pointer;font-size:calc(12px * var(--fs-scale));white-space:nowrap}
+.fav-del:active{transform:scale(.95)}
+.fav-empty{color:#C9D8E8;font-size:calc(13px * var(--fs-scale));line-height:1.7;margin:4px 0 0}
 /* 公益特色 */
 .warm-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 @media(max-width:430px){.warm-grid{grid-template-columns:1fr}}
@@ -1034,6 +1050,85 @@ input,textarea{border-radius:16px}
   .core31,.core31::before,.core31::after,.match-anim .dot,.match-anim .halo,.match-line{animation:none!important}
   .strip31,.latest31,.foot31 button,.calm-entry,.quiz-opt,.menu-item,.glass-nav button{transition:none!important}
 }
+
+/* v33 匹配球呼吸光晕加强：光晕更大更亮更模糊，一收一放肉眼可见；球体只做 box-shadow 呼吸（不碰 transform，保住 :active 按压反馈） */
+.core31{animation:breathe31 3.9s ease-in-out infinite}
+.core31::before{inset:-40px;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,rgba(227,174,184,.52) 0%,rgba(227,174,184,.40) 44%,rgba(168,192,214,.30) 66%,rgba(122,155,184,.20) 80%,rgba(122,155,184,0) 100%);
+  filter:blur(24px);will-change:transform,opacity;animation:coreHalo33 3.9s ease-in-out infinite}
+@keyframes coreHalo33{0%,100%{opacity:.45;transform:scale(.94)}50%{opacity:1;transform:scale(1.16)}}
+@keyframes breathe31{0%,100%{box-shadow:0 22px 46px -10px rgba(64,89,122,.30),0 0 18px 2px rgba(227,174,184,.12),0 0 36px 8px rgba(122,155,184,.10)}
+  50%{box-shadow:0 22px 50px -8px rgba(64,89,122,.42),0 0 32px 10px rgba(227,174,184,.38),0 0 60px 22px rgba(122,155,184,.24)}}
+/* 减少动态：新动画 coreHalo33 / 重定义的 breathe31 一并停住 */
+@media(prefers-reduced-motion:reduce){.core31,.core31::before,.core31::after{animation:none!important}}
+
+/* ===== v33 小乖加入：参考 Headspace/Calm/Airbnb —— 一屏一个主行动、呼吸感、标签是标签不是按钮 ===== */
+/* 匹配等待文案固定高度：省略号占固定宽度，文案长短/点数变化都不再上下跳 */
+#matchWaitText{min-height:3.1em;line-height:1.55;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.match-dots{display:inline-block;width:1.5em;min-width:1.5em;text-align:left;white-space:nowrap;overflow:hidden;vertical-align:bottom}
+/* 标签小胶囊：未选中=浅底细边灰字，选中=实底白字+✓，一眼分清；不再像大按钮 */
+.tag-chips{gap:6px}
+.tag-chip{padding:4px 10px 4px 7px;font-size:calc(12px * var(--fs-scale));line-height:1.5;background:#F2F6FA;border:1px solid #D8E3ED;color:#7A8FA3;box-shadow:none;font-weight:400;transition:background .18s,color .18s,border-color .18s}
+.tag-chip::before{content:"✓";display:inline-block;width:1em;margin-right:1px;opacity:0;font-weight:700}
+.tag-chip.on{background:#46617F;border-color:#46617F;color:#fff;font-weight:600}
+.tag-chip.on::before{opacity:1}
+.tag-chip.want.on{background:#B97A89;border-color:#B97A89}
+.tag-group-title{font-size:calc(11px * var(--fs-scale));color:#9DB2C4;margin-bottom:5px}
+.tag-group{margin-bottom:9px}
+/* 状态小标签同理：小胶囊，选中实底+✓ */
+#talkReasonBox .tabs{gap:6px;margin-bottom:10px}
+#talkReasonBox .tab{padding:5px 12px 5px 9px;font-size:calc(12.5px * var(--fs-scale));border-radius:999px;background:#F2F6FA;border:1px solid #D8E3ED;color:#7A8FA3;box-shadow:none}
+#talkReasonBox .tab::before{content:"✓";display:inline-block;width:1em;margin-right:1px;opacity:0;font-weight:700}
+#talkReasonBox .tab.active{background:#46617F;border-color:#46617F;color:#fff;font-weight:600;box-shadow:none}
+#talkReasonBox .tab.active::before{opacity:1}
+/* 匹配筛选折叠：默认收起，匹配按钮优先（Airbnb：一个主行动先出现，筛选按需展开） */
+.want-fold{margin-top:12px;border-top:1px solid #E7EEF4;padding-top:10px}
+.want-fold-head{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 2px;cursor:pointer;text-align:left;color:#5A7186;font-size:calc(13px * var(--fs-scale))}
+.want-fold-head .wf-title{font-weight:600;color:#46617A}
+.want-fold-head .wf-sum{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9DB2C4;font-size:calc(12px * var(--fs-scale))}
+.want-fold-head .wf-arrow{flex:none;color:#9DB2C4;transition:transform .25s var(--ease)}
+.want-fold.open .wf-arrow{transform:rotate(180deg)}
+.want-fold-body{display:none;padding-top:8px}
+.want-fold.open .want-fold-body{display:block;animation:rise30 .35s var(--ease) both}
+#beginMatchRow{margin-top:14px}
+#beginMatchRow .btn.primary{width:100%;padding:15px 18px;font-size:calc(16px * var(--fs-scale));border-radius:16px;font-weight:700}
+/* 首页一屏呼吸感：短屏收紧间距，大球仍是视觉中心（Headspace 呼吸球 + Calm 留白） */
+@media(max-height:760px){
+  .quote31{padding:11px 16px!important}
+  .title31 h1{font-size:calc(23px * var(--fs-scale))}
+  .core31{width:138px;height:138px}
+  .orbit31{gap:8px}
+  #v-home{gap:7px}
+}
+.quote-actions .btn{padding:6px 13px;font-size:calc(12.5px * var(--fs-scale))}
+.hole-count{text-align:right;color:#9DB2C4;font-size:calc(11.5px * var(--fs-scale));margin:4px 2px 0}
+
+/* ===== v33 主页明显优化 + 按钮去生硬描边：柔边靠底色与柔影分层，不靠硬线框 =====
+   参考 Headspace 圆润无尖角 / Calm 留白慢动画 / Airbnb 一屏一个主行动、次级控件退后 */
+.btn,.tab,.cta-sub{border-color:transparent!important;box-shadow:0 3px 12px rgba(64,89,122,.07)}
+:where(body:not(.dark)) .btn{background:rgba(255,255,255,.92)}
+.btn.primary{border-color:transparent!important;box-shadow:0 10px 24px rgba(94,132,166,.30)}
+.btn.rose{border-color:transparent!important;background:#FAEEF1}
+.quote30 .btn,.quote-pop .btn,#matchBox .btn{border-color:transparent!important;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.mood-chip{border-color:transparent!important;background:#EEF3F8;color:#5A7186;box-shadow:none}
+.mood-chip.on{background:#40597A;color:#fff;border-color:transparent!important}
+.tag-chip{border-color:transparent!important}
+.tag-chip.on{border-color:transparent!important}
+#talkReasonBox .tab{border-color:transparent!important}
+#talkReasonBox .tab.active{border-color:transparent!important}
+input,textarea{border-color:rgba(122,155,184,.14)!important;box-shadow:inset 0 1px 4px rgba(64,89,122,.05)}
+.foot31 button{border-color:transparent!important;box-shadow:0 3px 12px rgba(64,89,122,.07)}
+/* 主页：大球不再压住四周入口文字，卫星卡更圆更柔，图标有柔底 */
+.orbit31{grid-template-columns:1fr 1.32fr 1fr;gap:9px}
+.core31{width:min(148px,35vw);height:min(148px,35vw)}
+.sat31{border-color:transparent!important;border-radius:26px;background:rgba(255,255,255,.82);box-shadow:0 8px 24px rgba(64,89,122,.07);padding:13px 7px}
+.sat31 i{width:38px;height:38px;margin:0 auto 6px;border-radius:50%;background:linear-gradient(145deg,#EEF3F8,#FAEEF1)}
+.strip31{border-color:transparent!important;border-radius:24px;box-shadow:0 8px 24px rgba(64,89,122,.06)}
+.quote31{border-radius:28px!important;box-shadow:0 18px 40px rgba(51,71,92,.28)}
+.title31{padding:6px 0 2px}
+.mood-label{margin:0 0 9px;text-align:center;color:#8AA0B4;font-size:calc(12px * var(--fs-scale));letter-spacing:.14em}
+.latest31{border-color:transparent!important}
+.glass-nav{border-color:transparent!important}
 </style>
 </head>
 <body>
@@ -1138,7 +1233,7 @@ input,textarea{border-radius:16px}
       <div class="card quote30 quote31" id="dailyQuoteCard">
         <div class="meta"><span>✦ 每日一句</span><span id="tonightDate"></span></div>
         <p id="dailyQuote"></p><p id="dailyQuoteAuthor" class="muted" style="margin:0;font-size:calc(12px * var(--fs-scale));"></p>
-        <div class="quote-actions"><button type="button" class="btn" onclick="nextQuote29()">换一句</button><button type="button" class="btn" id="quoteFavBtn" onclick="favQuote29()">♡ 收藏</button></div>
+        <div class="quote-actions"><button type="button" class="btn" onclick="nextQuote29()">换一句</button><button type="button" class="btn" id="quoteFavBtn" onclick="favQuote29()">♡ 收藏</button><button type="button" class="btn" id="favQuoteEntryBtn" onclick="openFavQuotes30()">我的收藏</button></div>
       </div>
       <div class="title31"><h1>今晚，也有人<em>醒着陪你</em></h1><p>匿名 · 不评判 · 不催你好起来 &nbsp;·&nbsp; <span id="breathText">吸气 4s</span></p></div>
       <div class="orbit31">
@@ -1149,12 +1244,12 @@ input,textarea{border-radius:16px}
         <button type="button" class="sat31 sat-vol" onclick="homeVolEntry()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a7.2 7.2 0 0 0 10.7 10.7z"/></svg></i><strong id="homeVolTitle">成为传递者</strong><span id="homeVolSub">被接住，也能接住别人</span></button>
       </div>
       <div class="strip31">
+        <p class="mood-label">今 晚 的 你</p>
         <div class="mood29" id="moodChips"></div>
         <p id="moodReply"></p><div class="mood-action" id="moodAction30"></div>
       </div>
       <button type="button" class="strip31 latest31" onclick="go(1)"><span id="homeHoleWho" style="display:none"></span><span id="homeHoleText">树洞最新纸条 · 来放下第一句吧</span><span id="homeHoleTime" style="font-size:calc(11px * var(--fs-scale));color:#8AA0B4"></span><span class="go-arrow">→</span></button>
-      <span id="lampText" style="display:none"></span><span id="warmTask30" style="display:none"></span>
-      <div class="foot31"><button type="button" id="lampOrb" onclick="lightLamp()">点一盏小灯</button><span class="foot-dot">·</span><button type="button" id="warmDone30" onclick="warmDone30()">今天传递过温暖了</button><span class="foot-dot">·</span><button type="button" id="userLetterBtn" onclick="toggleUserLetter()">写给你的信</button></div>
+      <div class="foot31"><button type="button" id="userLetterBtn" onclick="toggleUserLetter()">写给你的信</button></div>
       <div id="userLetterBody" style="display:none" class="strip31"><p style="margin:0;line-height:1.8;font-size:calc(13.5px * var(--fs-scale));color:#46617A">这里是同辈匿名陪伴空间，不是心理咨询与危机干预。陪伴限时、传递者流动，你可以随时离开。聊天默认不保存，举报时保存必要片段。禁止评判说教与曝光隐私。有自伤念头请先打12356 / 110 / 120。你不需要快点好起来，先待一会儿就好。</p></div>
     </section>
 
@@ -1173,10 +1268,19 @@ input,textarea{border-radius:16px}
           <button type="button" class="tab" onclick="toggleReason(this)">睡不着</button>
         </div>
         <div class="feature-chips" style="margin:0 0 10px;"><span style="cursor:pointer" onclick="fillOpen30(this)">不知道怎么开口，就说：我今天有点难受</span><span style="cursor:pointer" onclick="fillOpen30(this)">陪我待一会儿就好，不用给建议</span><span style="cursor:pointer" onclick="fillOpen30(this)">我想慢慢说，你慢慢听</span></div><input type="text" id="reasonInput" maxlength="120" placeholder="补充一句（可选，最多 120 字）" />
-        <p class="muted" style="margin:12px 0 8px;">希望对方是什么样的人（可选，选了优先匹配相似标签）：</p>
-        <div id="wantTagPicker"></div>
-        <div class="row">
+        <div class="row" id="beginMatchRow">
           <button type="button" class="btn primary" onclick="beginMatch()">开始匹配同辈陪伴</button>
+        </div>
+        <div class="want-fold" id="wantFold">
+          <button type="button" class="want-fold-head" id="wantFoldHead" aria-expanded="false" onclick="toggleWantFold33()">
+            <span class="wf-title">筛选希望对方的标签</span>
+            <span class="wf-sum" id="wantFoldSummary">可选，选了优先匹配相似标签</span>
+            <span class="wf-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="want-fold-body">
+            <p class="muted" style="margin:0 0 8px;font-size:calc(12.5px * var(--fs-scale));">希望对方是什么样的人（最多选 8 个，再点一次取消）：</p>
+            <div id="wantTagPicker"></div>
+          </div>
         </div>
       </div>
 
@@ -1222,6 +1326,7 @@ input,textarea{border-radius:16px}
       <div class="card">
         <div class="meta"><span>匿名投递</span><span>最多 500 字</span></div>
         <textarea id="holeInput" rows="3" maxlength="500" placeholder="把今天没处放的情绪写下来，不用修饰。"></textarea>
+        <p class="hole-count" id="holeCount">0 / 500</p>
         <div class="row" style="justify-content:flex-end;">
           <button type="button" class="btn primary" onclick="addHole()">投递到树洞</button>
         </div>
@@ -1524,11 +1629,21 @@ input,textarea{border-radius:16px}
       <p class="q" id="quotePopText"></p>
       <p class="a" id="quotePopAuthor"></p>
       <div class="row30">
-        <button type="button" class="btn" onclick="nextQuote29();syncQuotePop30()">换一句</button>
-        <button type="button" class="btn" onclick="favQuote29()">♡ 收藏</button>
+        <button type="button" class="btn" onclick="nextQuote29()">换一句</button>
+        <button type="button" class="btn" id="quotePopFavBtn" onclick="favQuote29()">♡ 收藏</button>
         <button type="button" class="go30" onclick="closeQuote30();startTalkFlow()">找人说说 →</button>
         <button type="button" class="btn" onclick="closeQuote30()">先待一会儿</button>
       </div>
+      <button type="button" class="flink30" id="quotePopFavEntry" onclick="openFavQuotes30()">我的收藏</button>
+    </div>
+  </div>
+  <div id="favQuoteModal" role="dialog" aria-modal="true" aria-label="我的收藏" onclick="if(event.target===this)closeFavQuotes30()">
+    <div class="quote-pop fav-pop">
+      <p class="k">我 的 收 藏</p>
+      <p class="cnt" id="favQuoteCount"></p>
+      <div id="favQuoteList"></div>
+      <p class="fav-empty" id="favQuoteEmpty" style="display:none;">还没有收藏，看到喜欢的句子点♡收藏</p>
+      <button type="button" class="btn" style="margin-top:14px;" onclick="closeFavQuotes30()">关闭</button>
     </div>
   </div>
   <!-- iOS 液态玻璃 5 槽位底栏 -->
@@ -1899,11 +2014,30 @@ input,textarea{border-radius:16px}
       ['人生最大的幸福，是发现自己爱的人正好也爱着自己。','张爱玲'],
       ['于千万人之中遇见你所要遇见的人，于千万年之中，时间无涯的荒野里，没有早一步，也没有晚一步。','张爱玲'],
       ['岁月极美，在于它必然的流逝。春花、秋月、夏日、冬雪。','三毛'],
+      ['横眉冷对千夫指，俯首甘为孺子牛。','鲁迅'],
+      ['路漫漫其修远兮，吾将上下而求索。','屈原'],
+      ['老骥伏枥，志在千里。','曹操'],
+      ['会当凌绝顶，一览众山小。','杜甫'],
+      ['欲穷千里目，更上一层楼。','王之涣'],
+      ['沉舟侧畔千帆过，病树前头万木春。','刘禹锡'],
+      ['不识庐山真面目，只缘身在此山中。','苏轼'],
+      ['问渠那得清如许？为有源头活水来。','朱熹'],
+      ['劝君更尽一杯酒，西出阳关无故人。','王维'],
+      ['洛阳亲友如相问，一片冰心在玉壶。','王昌龄'],
+      ['曾经沧海难为水，除却巫山不是云。','元稹'],
+      ['春蚕到死丝方尽，蜡炬成灰泪始干。','李商隐'],
+      ['落红不是无情物，化作春泥更护花。','龚自珍'],
+      ['天行健，君子以自强不息。','《周易》'],
+      ['满招损，谦受益。','《尚书》'],
+      ['世界以痛吻我，要我报之以歌。','泰戈尔'],
+      ['岁月不饶人，我亦未曾饶过岁月。','木心'],
     ];
+    window.YW_QUOTES = DAILY_QUOTES;
     function renderDailyQuote() {
       const now = new Date();
       const day = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
       const q = DAILY_QUOTES[day % DAILY_QUOTES.length];
+      window.YW_CUR_QUOTE = { t: q[0], a: q[1] };
       const el = document.getElementById('dailyQuote');
       const au = document.getElementById('dailyQuoteAuthor');
       if (el) el.textContent = '“' + q[0] + '”';
@@ -1922,19 +2056,21 @@ input,textarea{border-radius:16px}
       const rbox = document.getElementById('regTagPicker');
       if (rbox) rbox.innerHTML = TAG_GROUPS.map(g =>
         '<div class="tag-group"><div class="tag-group-title">' + g[0] + (g[0]==='MBTI' ? '（单选）' : '') + '</div><div class="tag-chips">' +
-        g[1].map(t => '<button type="button" class="tag-chip' + (myTags.includes(t) ? ' on' : '') + '" onclick="toggleMyTag(\'' + t + '\',\'' + g[0] + '\')">' + t + '</button>').join('') +
+        g[1].map(t => '<button type="button" class="tag-chip' + (myTags.includes(t) ? ' on' : '') + '" aria-pressed="' + (myTags.includes(t) ? 'true' : 'false') + '" onclick="toggleMyTag(\'' + t + '\',\'' + g[0] + '\')">' + t + '</button>').join('') +
         '</div></div>').join('');
       const box = document.getElementById('tagPicker'); if (!box) return;
       box.innerHTML = TAG_GROUPS.map(g =>
         '<div class="tag-group"><div class="tag-group-title">' + g[0] + (g[0]==='MBTI' ? '（单选）' : '') + '</div><div class="tag-chips">' +
-        g[1].map(t => '<button type="button" class="tag-chip' + (myTags.includes(t) ? ' on' : '') + '" onclick="toggleMyTag(\'' + t + '\',\'' + g[0] + '\')">' + t + '</button>').join('') +
+        g[1].map(t => '<button type="button" class="tag-chip' + (myTags.includes(t) ? ' on' : '') + '" aria-pressed="' + (myTags.includes(t) ? 'true' : 'false') + '" onclick="toggleMyTag(\'' + t + '\',\'' + g[0] + '\')">' + t + '</button>').join('') +
         '</div></div>').join('')
         + '<p class="muted" style="margin:4px 0 0;font-size:calc(12px * var(--fs-scale));">已选 ' + myTags.length + ' 个。余温传递者和倾诉者都会带上自己的标签，匹配时系统优先把标签相似的人配到一起；没有相似的也不会让你干等。</p>';
       const wbox = document.getElementById('wantTagPicker');
       if (wbox) {
         const flat = TAG_GROUPS.flatMap(g => g[1]);
         wbox.innerHTML = '<div class="tag-chips">' + flat.map(t =>
-          '<button type="button" class="tag-chip want' + (wantTags.includes(t) ? ' on' : '') + '" onclick="toggleWantTag(\'' + t + '\')">' + t + '</button>').join('') + '</div>';
+          '<button type="button" class="tag-chip want' + (wantTags.includes(t) ? ' on' : '') + '" aria-pressed="' + (wantTags.includes(t) ? 'true' : 'false') + '" onclick="toggleWantTag(\'' + t + '\')">' + t + '</button>').join('') + '</div>';
+        const wfSum = document.getElementById('wantFoldSummary');
+        if (wfSum) wfSum.textContent = wantTags.length ? ('已选 ' + wantTags.length + ' 个：' + wantTags.join('、')) : '可选，选了优先匹配相似标签';
       }
     }
     function toggleMyTag(t, group) {
@@ -3606,23 +3742,81 @@ input,textarea{border-radius:16px}
   b.onclick=function(){box.querySelectorAll('.mood-chip').forEach(function(x){x.classList.remove('on')});b.classList.add('on');reply.textContent=m[1];
    try{localStorage.setItem('yuwen_tonight29',JSON.stringify({d:today,m:m[0]}))}catch(e){}};
   box.appendChild(b)});
- var lamp=0; try{lamp=parseInt(localStorage.getItem('yuwen_lamp29')||'0',10)||0}catch(e){}
- function showLamp(){document.getElementById('lampText').textContent=lamp?('你已经为自己点过 '+lamp+' 次小灯。今晚这盏，也算数。'):'难受的时候点一下，提醒自己：今晚先撑到这里。'}
- showLamp();
- window.lightLamp=function(){lamp++;try{localStorage.setItem('yuwen_lamp29',String(lamp))}catch(e){}
-  var o=document.getElementById('lampOrb');o.classList.remove('lit');void o.offsetWidth;o.classList.add('lit');showLamp();
-  if(navigator.vibrate)navigator.vibrate(18)};
- var quotes=[['慢慢来，比较快。','余温社'],['你不需要快点好起来，先在这里待一会儿就好。','余温社'],['夜再长，也有人醒着。','余温社'],['把今天过完，就是了不起。','余温社'],['没处说的话，也值得被听见。','余温社'],['先呼吸，再决定下一步。','余温社']], qi=-1;
- window.nextQuote29=function(){qi=(qi+1+Math.floor(Math.random()*3))%quotes.length;
+ var FKEY='yuwen_quote_favs29';
+ function normT(s){return String(s||'').replace(/^[“”'"]+|[“”'"]+$/g,'').trim()}
+ function authorOf(t){var Q=window.YW_QUOTES||[];
+  for(var j=0;j<Q.length;j++)if(Q[j][0]===t)return Q[j][1];
+  return ''}
+ function curQuote(){
+  if(window.YW_CUR_QUOTE&&window.YW_CUR_QUOTE.t)return window.YW_CUR_QUOTE;
   var el=document.getElementById('dailyQuote'),au=document.getElementById('dailyQuoteAuthor');
+  var t=el?normT(el.textContent):'';
+  if(!t)return null;
+  return {t:t,a:au?au.textContent.replace(/^——\s*/,'').trim():''}}
+ function favs(){var arr;
+  try{arr=JSON.parse(localStorage.getItem(FKEY)||'[]')}catch(e){arr=[]}
+  if(!Array.isArray(arr))arr=[];
+  var out=[],old=false;
+  for(var i=0;i<arr.length;i++){var x=arr[i];
+   if(typeof x==='string'){old=true;var t=normT(x);
+    if(t)out.push({t:t,a:authorOf(t),ts:0})}
+   else if(x&&x.t){var t2=normT(x.t);
+    if(t2)out.push({t:t2,a:x.a?String(x.a):'',ts:Number(x.ts)||0})}}
+  if(old){try{localStorage.setItem(FKEY,JSON.stringify(out.slice(0,50)))}catch(e){}}
+  return out}
+ function saveFavs(f){try{localStorage.setItem(FKEY,JSON.stringify(f.slice(0,50)))}catch(e){}}
+ function hasFav(t){var f=favs();
+  for(var i=0;i<f.length;i++)if(f[i].t===t)return true;
+  return false}
+ function updFavCount(){var n=favs().length;
+  var h=document.getElementById('favQuoteEntryBtn'),p=document.getElementById('quotePopFavEntry');
+  if(h)h.textContent='我的收藏('+n+')';
+  if(p)p.textContent='我的收藏('+n+')'}
+ function updFav(){var c=curQuote(),on=c?hasFav(c.t):false;
+  var txt=on?'♥ 已收藏':'♡ 收藏';
+  var b1=document.getElementById('quoteFavBtn'),b2=document.getElementById('quotePopFavBtn');
+  if(b1)b1.textContent=txt;
+  if(b2)b2.textContent=txt;
+  updFavCount()}
+ window.ywUpdFav30=updFav;
+ window.nextQuote29=function(){var Q=window.YW_QUOTES||[];
+  if(!Q.length)return;
+  var c=curQuote(),pick=Q[Math.floor(Math.random()*Q.length)],n=0;
+  while(c&&pick[0]===c.t&&n++<20)pick=Q[Math.floor(Math.random()*Q.length)];
+  window.YW_CUR_QUOTE={t:pick[0],a:pick[1]};
+  var el=document.getElementById('dailyQuote'),au=document.getElementById('dailyQuoteAuthor');
+  var pt=document.getElementById('quotePopText'),pa=document.getElementById('quotePopAuthor');
   el.style.transition='opacity .25s';el.style.opacity=0;
-  setTimeout(function(){el.textContent=quotes[qi][0];au.textContent='— '+quotes[qi][1];el.style.opacity=1;updFav()},260)};
- function favs(){try{return JSON.parse(localStorage.getItem('yuwen_quote_favs29')||'[]')}catch(e){return[]}}
- function updFav(){var t=document.getElementById('dailyQuote').textContent;
-  document.getElementById('quoteFavBtn').textContent=favs().indexOf(t)>=0?'♥ 已收藏':'♡ 收藏这句'}
- window.favQuote29=function(){var t=document.getElementById('dailyQuote').textContent;if(!t)return;
-  var f=favs(),i=f.indexOf(t); if(i>=0)f.splice(i,1);else f.unshift(t);
-  try{localStorage.setItem('yuwen_quote_favs29',JSON.stringify(f.slice(0,50)))}catch(e){} updFav()};
+  setTimeout(function(){
+   el.textContent='“'+pick[0]+'”';au.textContent='—— '+pick[1];el.style.opacity=1;
+   if(pt){pt.textContent='“'+pick[0]+'”';pa.textContent='—— '+pick[1]}
+   updFav()},260)};
+ window.favQuote29=function(){var c=curQuote();if(!c)return;
+  var f=favs(),i=-1;
+  for(var k=0;k<f.length;k++)if(f[k].t===c.t){i=k;break}
+  if(i>=0){f.splice(i,1);showToast('已取消收藏')}
+  else{f.unshift({t:c.t,a:c.a,ts:Date.now()});showToast('已收藏，去『我的收藏』里看')}
+  saveFavs(f);updFav();renderFavList()};
+ function renderFavList(){var list=document.getElementById('favQuoteList');
+  if(!list)return;
+  var f=favs(),empty=document.getElementById('favQuoteEmpty'),cnt=document.getElementById('favQuoteCount');
+  while(list.firstChild)list.removeChild(list.firstChild);
+  if(cnt)cnt.textContent=f.length?('共 '+f.length+' 句'):'';
+  if(empty)empty.style.display=f.length?'none':'block';
+  f.forEach(function(x){
+   var item=document.createElement('div');item.className='fav-item';
+   var txt=document.createElement('div');txt.className='fav-txt';
+   var q=document.createElement('p');q.className='fq';q.textContent='“'+x.t+'”';
+   txt.appendChild(q);
+   if(x.a){var a=document.createElement('p');a.className='fa';a.textContent='—— '+x.a;txt.appendChild(a)}
+   var del=document.createElement('button');del.type='button';del.className='fav-del';del.textContent='删除';
+   del.onclick=function(){var f2=favs().filter(function(y){return y.t!==x.t});
+    saveFavs(f2);updFav();renderFavList()};
+   item.appendChild(txt);item.appendChild(del);
+   list.appendChild(item)})}
+ window.openFavQuotes30=function(){renderFavList();
+  document.getElementById('favQuoteModal').classList.add('show')};
+ window.closeFavQuotes30=function(){document.getElementById('favQuoteModal').classList.remove('show')};
  setTimeout(updFav,600);
 })();
 </script>
@@ -3632,7 +3826,8 @@ input,textarea{border-radius:16px}
  window.syncQuotePop30=function(){
   var q=document.getElementById('dailyQuote'),a=document.getElementById('dailyQuoteAuthor');
   if(q)document.getElementById('quotePopText').textContent=q.textContent;
-  if(a)document.getElementById('quotePopAuthor').textContent=a.textContent;};
+  if(a)document.getElementById('quotePopAuthor').textContent=a.textContent;
+  if(window.ywUpdFav30)window.ywUpdFav30();};
  window.closeQuote30=function(){document.getElementById('quoteModal30').classList.remove('show')};
  var shown=false,tries=0;
  var iv=setInterval(function(){tries++;
@@ -3655,16 +3850,18 @@ input,textarea{border-radius:16px}
  window.warmHug30=function(){go(1);setTimeout(function(){var t=document.querySelector('#holeFilterTabs [data-tag="unanswered"]');if(t)filterHole('unanswered',t)},80)};
  window.warmWrite30=function(){go(1);setTimeout(function(){var i=document.getElementById('holeInput');if(i){i.focus();i.placeholder='写一句温暖的话，留给今晚难受的陌生人…'}},120)};
  window.fillOpen30=function(el){var i=document.getElementById('reasonInput');if(i){i.value=el.textContent.replace(/^不知道怎么开口，就说：/,'');i.focus()}};
- var tasks=['给树洞里还没被接住的纸条一个抱抱','在树洞留一句温暖的话','把每日一句收藏起来，难受时翻出来看','想想自己被接住的时刻，谢谢那个人','状态还不错的话，去了解成为传递者'];
- var day=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);
- var today=new Date().toISOString().slice(0,10),done=false,count=0;
- try{var w=JSON.parse(localStorage.getItem('yuwen_warm30')||'{}');done=w.d===today;count=w.c||0}catch(e){}
- function showWarm(){document.getElementById('warmTask30').textContent='今日温暖任务：'+tasks[day%tasks.length]+(count?' · 你已传递温暖 '+count+' 天':'');
-  document.getElementById('warmDone30').textContent=done?'今天已传递温暖 ✓ 明天见':'今天传递过温暖了 ✓';}
- showWarm();
- window.warmDone30=function(){if(done)return;done=true;count++;
-  try{localStorage.setItem('yuwen_warm30',JSON.stringify({d:today,c:count}))}catch(e){}
-  showWarm();if(navigator.vibrate)navigator.vibrate(20)};
+})();
+</script>
+<script>
+(function(){
+ window.toggleWantFold33=function(){
+  var f=document.getElementById('wantFold');if(!f)return;
+  var open=f.classList.toggle('open');
+  var h=document.getElementById('wantFoldHead');
+  if(h)h.setAttribute('aria-expanded',open?'true':'false');};
+ var hi=document.getElementById('holeInput'),hc=document.getElementById('holeCount');
+ if(hi&&hc){var upd=function(){hc.textContent=hi.value.length+' / 500'};
+  hi.addEventListener('input',upd);upd();}
 })();
 </script>
 </body>
