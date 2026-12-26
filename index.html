@@ -858,6 +858,49 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
 .wait-steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
 .wait-steps span{font-size:12px;color:#D7E3EF;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;background:rgba(255,255,255,.08)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ===== v31 简约一屏 · 放射布局（不再长滑动） ===== */
+#v-home{display:none;flex-direction:column;gap:8px;padding-bottom:96px}
+#v-home.active{display:flex}
+.quote31{padding:14px 18px!important;border-radius:22px}
+.quote31 #dailyQuote{font-size:17px!important;margin:2px 0!important}
+.quote31 .quote-actions{margin-top:6px}.quote31 .btn{padding:6px 14px;font-size:12.5px}
+.title31{text-align:center;padding:2px 0 0}
+.title31 h1{margin:0;font-size:26px;color:#33475C;font-family:"Songti SC","STSong",serif}
+.title31 h1 em{color:#C98A99;font-style:normal}
+.title31 p{margin:4px 0 0;font-size:12.5px;color:#7A8FA3}
+.orbit31{display:grid;grid-template-columns:1fr 1.25fr 1fr;grid-template-areas:"hole core calm" "warm core vol";gap:10px;align-items:stretch}
+.core31{grid-area:core;border:0;cursor:pointer;border-radius:50%;width:156px;height:156px;align-self:center;justify-self:center;margin:auto;color:#fff;padding:18px;
+ background:radial-gradient(120% 120% at 85% 0%,rgba(243,198,207,.75),transparent 55%),linear-gradient(155deg,#33475C,#5E7A9C);
+ box-shadow:0 22px 44px rgba(64,89,122,.35);animation:breathe31 4.5s ease-in-out infinite;transition:transform .2s var(--ease)}
+.core31:active{transform:scale(.95)}
+.core31 strong{display:block;font-size:19px;line-height:1.45}
+.core31 span{display:block;font-size:11.5px;color:#D7E3EF;margin-top:6px;line-height:1.6}
+@keyframes breathe31{0%,100%{box-shadow:0 22px 44px rgba(64,89,122,.30),0 0 0 0 rgba(243,198,207,.35)}50%{box-shadow:0 22px 44px rgba(64,89,122,.38),0 0 0 14px rgba(243,198,207,0)}}
+.sat31{border:1px solid #E1EAF2;background:rgba(255,255,255,.88);border-radius:22px;padding:11px 10px;cursor:pointer;text-align:center;transition:transform .18s var(--ease),box-shadow .18s;animation:rise30 .6s var(--ease) both}
+.sat31:active{transform:scale(.95)}
+.sat31 i{display:block;font-size:22px;font-style:normal;margin-bottom:5px}
+.sat31 strong{display:block;font-size:14px;color:#33475C}
+.sat31 span{display:block;font-size:11px;color:#8AA0B4;margin-top:3px;line-height:1.5}
+.sat-hole{grid-area:hole}.sat-calm{grid-area:calm;animation-delay:.06s}.sat-warm{grid-area:warm;animation-delay:.12s}.sat-vol{grid-area:vol;animation-delay:.18s}
+.strip31{background:rgba(255,255,255,.88);border:1px solid #E1EAF2;border-radius:22px;padding:12px 14px}
+.strip31 .mood29{flex-wrap:nowrap;overflow-x:auto;margin:0;padding-bottom:2px;scrollbar-width:none}
+.strip31 .mood29::-webkit-scrollbar{display:none}
+.strip31 .mood-chip{flex:none;padding:7px 14px}
+#moodReply{font-size:13px!important;margin-top:8px!important}
+#moodReply:empty{display:none}
+.mood-action{margin-top:8px}
+.row31{display:flex;gap:10px}
+.row31>.strip31{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.row31 .lamp-orb{width:44px;height:44px;font-size:19px}
+.row31 p{margin:0;font-size:12px;color:#7A8FA3;line-height:1.55}
+.latest31{display:flex;align-items:center;gap:8px;width:100%;text-align:left;cursor:pointer}
+.latest31 #homeHoleText{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#46617A}
+.foot31{display:flex;justify-content:center;gap:16px;font-size:12px;color:#8AA0B4}
+.foot31 button{background:none;border:0;color:inherit;cursor:pointer;font-size:12px;padding:4px}
+.chips31{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.chips31 span{font-size:11px;color:#7A8FA3;border:1px solid #E1EAF2;background:rgba(255,255,255,.7);border-radius:999px;padding:4px 10px}
+@media(max-height:700px){.core31{max-width:150px}.title31 h1{font-size:22px}}
 </style>
 </head>
 <body>
@@ -957,73 +1000,29 @@ input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shado
   <main class="wrap">
     <!-- 0. 首页 -->
     <section class="view active" id="v-home">
-      <button type="button" class="resume-banner" id="resumeBanner" onclick="resumeUserChat()">
-        <span>💬 正在陪伴对话中 · 点我回去</span>
-        <strong>继续 →</strong>
-      </button>
-
-      <div class="card quote30" id="dailyQuoteCard">
-        <div class="meta" style="justify-content:center;"><span>✦ 每日一句 · 先读一句再开始</span></div>
-        <p id="dailyQuote" style="margin:6px 0 8px;font-size:16px;line-height:1.8;color:#33475C;"></p>
-        <p id="dailyQuoteAuthor" class="muted" style="margin:0;font-size:12px;"></p><div class="quote-actions"><button type="button" class="btn" onclick="nextQuote29()">换一句</button><button type="button" class="btn" id="quoteFavBtn" onclick="favQuote29()">♡ 收藏这句</button></div>
+      <button type="button" class="resume-banner" id="resumeBanner" onclick="resumeUserChat()"><span>💬 正在陪伴对话中 · 点我回去</span><strong>继续 →</strong></button>
+      <div class="card quote30 quote31" id="dailyQuoteCard">
+        <div class="meta"><span>✦ 每日一句</span><span id="tonightDate"></span></div>
+        <p id="dailyQuote"></p><p id="dailyQuoteAuthor" class="muted" style="margin:0;font-size:12px;"></p>
+        <div class="quote-actions"><button type="button" class="btn" onclick="nextQuote29()">换一句</button><button type="button" class="btn" id="quoteFavBtn" onclick="favQuote29()">♡ 收藏</button></div>
       </div>
-      
-      <div class="hero29">
-        <span class="star29" style="top:26px;right:64px"></span><span class="star29" style="top:64px;right:130px;animation-delay:.8s"></span><span class="star29" style="top:110px;right:38px;animation-delay:1.6s"></span><span class="star29" style="top:44px;left:46%;animation-delay:2.2s"></span>
-        <p class="hero-kicker">余 温 社 · ANONYMOUS</p>
-        <h1 class="hero-title">今晚，也有人<br><em>醒着陪你。</em></h1>
-        <p class="hero-sub">不强行治愈，不灌鸡汤，不承诺变好。匿名说说，或者先安静待一会儿——这里不催你。</p>
-        <div class="breath-bar">
-          <span class="muted" style="margin:0;">先和呼吸待一会儿</span>
-          <span class="breath-tag" id="breathText">吸气 4s</span>
-        </div>
-        <button type="button" class="cta-main" onclick="startTalkFlow()">想找人说说 →</button>
-        <div class="cta-grid">
-          <button type="button" class="cta-sub" onclick="go(1)"><strong>匿名树洞</strong><span>放下一句没处说的话</span></button>
-          <button type="button" class="cta-sub" onclick="homeVolEntry()"><strong id="homeVolTitle">成为余温传递者</strong><span id="homeVolSub">考核通过后接单陪伴</span></button>
-        </div>
-        <button type="button" class="help-strip" onclick="go(3)"><span>需要专业支持或热线？查看安心页</span><span>12356 →</span></button>
+      <div class="title31"><h1>今晚，也有人<em>醒着陪你</em></h1><p>匿名 · 不评判 · 不催你好起来 &nbsp;·&nbsp; <span id="breathText">吸气 4s</span></p></div>
+      <div class="orbit31">
+        <button type="button" class="sat31 sat-hole" onclick="go(1)"><i>🌿</i><strong>匿名树洞</strong><span>放下一句没处说的话</span></button>
+        <button type="button" class="core31" onclick="startTalkFlow()"><strong>想找人<br>说说 →</strong><span>1v1匿名陪聊45分钟<br>传递者先考核</span></button>
+        <button type="button" class="sat31 sat-calm" onclick="go(3)"><i>🫧</i><strong>安心呼吸</strong><span>白噪音 · 着陆 · 热线12356</span></button>
+        <button type="button" class="sat31 sat-warm" onclick="warmHug30()"><i>🤗</i><strong>传递温暖</strong><span>抱抱一张没被接住的纸条</span></button>
+        <button type="button" class="sat31 sat-vol" onclick="homeVolEntry()"><i>🌙</i><strong id="homeVolTitle">成为传递者</strong><span id="homeVolSub">被接住的人，也能接住别人</span></button>
       </div>
-
-      <div class="card" id="tonightCard">
-        <div class="meta"><span>🌙 今晚的你 · 选状态，帮你选入口</span><span id="tonightDate"></span></div>
-        <p class="muted" style="margin:0;">这不是打卡。选一个状态，小乖就按你今晚的力气推荐入口：累了去安心、委屈找人说、还不错就去传递温暖。只存本机，不上传、不用于匹配。</p>
+      <div class="chips31"><span>公益先行</span><span>聊天不落库</span><span>不说教</span><span>随时可离开</span></div>
+      <div class="strip31">
         <div class="mood29" id="moodChips"></div>
-        <div class="mood-action" id="moodAction30"></div><p id="moodReply" style="margin:0;font-size:14px;line-height:1.75;color:#40597A;"></p>
-        <div class="lamp29" style="margin-top:16px;border-top:1px solid var(--line);padding-top:16px;">
-          <button type="button" class="lamp-orb" id="lampOrb" onclick="lightLamp()" aria-label="点一盏余温小灯">🕯️</button>
-          <div><strong style="font-size:14.5px;">点一盏余温小灯</strong><p class="muted" style="margin:3px 0 0;" id="lampText">难受的时候点一下，提醒自己：今晚先撑到这里。</p></div>
-        </div>
+        <p id="moodReply"></p><div class="mood-action" id="moodAction30"></div>
       </div>
-
-      
-            <div class="card" id="warm30">
-        <div class="meta"><span>🕯️ 公益 · 传递温暖</span><span>余温社特色</span></div>
-        <p class="muted" style="margin:0 0 12px;line-height:1.75;">余温社先公益：被接住的人，也可以成为接住别人的人。不用钱，花一分钟就能传递一次温暖。</p>
-        <div class="warm-grid">
-          <button type="button" class="warm-act" onclick="warmHug30()"><strong>🤗 抱抱一张纸条</strong><span>去树洞找还没被接住的人，给他一个抱抱</span></button>
-          <button type="button" class="warm-act" onclick="warmWrite30()"><strong>💌 写一句温暖</strong><span>留一句没处说的话，也留给陌生人力量</span></button>
-          <button type="button" class="warm-act" onclick="go(2)"><strong>🌙 成为传递者</strong><span>通过考核后，陪一个难受的人45分钟</span></button>
-        </div>
-        <div class="feature-chips"><span>1v1匿名陪聊45分钟</span><span>传递者先考核</span><span>不评判不说教</span><span>聊天不落库</span><span>公益先行</span></div>
-        <p class="muted" id="warmTask30" style="margin:14px 0 10px;"></p>
-        <button type="button" class="btn" id="warmDone30" onclick="warmDone30()">今天传递过温暖了 ✓</button>
-      </div>
-      <div class="card" id="userLetterCard">
-        <div class="meta"><span>✉️ 《写给来到余温社的你》</span><span>来之前先看看</span></div>
-        <p class="muted" style="margin:0 0 10px;">欢迎你。你可以慢慢读，也可以随时离开。</p>
-        <div id="userLetterBody" style="display:none;"><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">欢迎你。你可以慢慢读，也可以随时离开。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">1. 我们是什么</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">这里是一个匿名情绪陪伴空间。有余温的同伴陪你走一小段，听你说，不评判、不催促、不逼你“快点好起来”。你也可以在树洞留言，异步地被看见。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">2. 我们不是什么</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">我们不是心理咨询、不是治疗、不是危机干预机构。不能诊断，不能替代专业帮助，也不能保证随时有人在线、每次都是同一个人。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">3. 陪伴是限时的</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">余温传递者是流动的。他/她可能因为自己的状态需要离开，可能没有预告。这不是你的错，也不代表你不值得被陪伴。我们不承诺“我会一直在”，但树洞会一直在。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">4. 你可以随时终止</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">任何不舒服、不想继续说的时候，都可以直接离开，不需要解释。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">5. 匿名与隐私</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">我们不收集姓名、手机号等隐私。前台匿名，但后台保留最小风控标识用于防骚扰和举报处理。聊天默认不长期保存；举报或高危时，会保存必要片段供审核。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">6. 这里的规则</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">禁止评判、说教、比较苦难；树洞禁止抬杠、指责、人身攻击、曝光他人隐私或未经核实地指控他人。违规内容会被隐藏。请保护自己，也不要伤害别人。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">7. 如果你现在有危险</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">如果你有自伤、轻生等念头，或处于立即危险中，请先联系当地心理危机干预热线（如已开通的12356）、110或120，或告诉身边可信的人。平台不能保证即时救援，你的安全优先。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">8. 关于未成年人</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">试运行阶段，一对一陪伴暂仅面向18岁及以上。如果你未满18岁，请先告诉可信的成年人，或使用树洞前让监护人知情。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">9. 如果你反复需要陪伴</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">如果你发现自己只依赖某一位余温传递者，或频繁陷入“获得—失去”的循环，可以试试树洞、自助资源，或专业心理支持。一对一不该成为唯一的支柱。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">10. 最后一句</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">你不需要快点好起来。先在这里待一会儿就好。</p></div>
-        <button type="button" class="btn" id="userLetterBtn" onclick="toggleUserLetter()">展开阅读</button>
-      </div>
-
-<div class="card" id="homeLatestHole">
-        <div class="meta"><span>树洞 · 最新纸条</span><span id="homeHoleTime"></span></div>
-        <div class="hole-head" id="homeHoleWho" style="margin-bottom:8px;"></div>
-        <p class="safe-text" id="homeHoleText" style="margin:0;font-size:14px;line-height:1.68;">树洞里还没有纸条，来放下第一句没处说的话吧。</p>
-        <div class="row" style="justify-content:flex-end;">
-          <button type="button" class="btn" onclick="go(1)">去树洞看看</button>
-        </div>
-      </div>
+      <div class="foot31"><button type="button" id="lampOrb" onclick="lightLamp()">🕯️ 点小灯</button><button type="button" id="warmDone30" onclick="warmDone30()">🤗 今天传递过温暖了</button><button type="button" id="userLetterBtn" onclick="toggleUserLetter()">✉️ 写给你的信</button></div>
+      <span id="lampText" style="display:none"></span><span id="warmTask30" style="display:none"></span>
+      <button type="button" class="strip31 latest31" onclick="go(1)"><span>🌿</span><span id="homeHoleWho" style="display:none"></span><span id="homeHoleText">树洞最新纸条 · 来放下第一句吧</span><span id="homeHoleTime" style="font-size:11px;color:#8AA0B4"></span><span>→</span></button>
+      <div id="userLetterBody" style="display:none" class="strip31"><p style="margin:0;line-height:1.8;font-size:13.5px;color:#46617A">这里是同辈匿名陪伴空间，不是心理咨询与危机干预。陪伴限时、传递者流动，你可以随时离开。聊天默认不保存，举报时保存必要片段。禁止评判说教与曝光隐私。有自伤念头请先打12356 / 110 / 120。你不需要快点好起来，先待一会儿就好。</p></div>
     </section>
 
     <!-- 1v1 倾诉子视图 -->
