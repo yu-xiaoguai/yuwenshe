@@ -772,6 +772,92 @@ body{background:linear-gradient(165deg,#E9F0F6 0%,#EEF2F7 42%,#F7EDF1 100%)}
 .lamp-orb.lit{box-shadow:0 0 0 10px rgba(243,198,207,.28),0 0 42px rgba(243,198,207,.85);transform:scale(1.08)}
 .quote-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ===== v30 全站焕新：公益·传递温暖·陪聊 + 流畅动画 + 匹配等待重做 ===== */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.2,.9,.25,1.12)}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(165deg,#E6EEF5,#F2F0F3 55%,#F8ECEF)}
+.topbar{backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);box-shadow:0 6px 24px rgba(64,89,122,.08)}
+.brand-dot{background:linear-gradient(145deg,#40597A,#7A9BB8);color:#fff;box-shadow:0 8px 20px rgba(64,89,122,.35)}
+.view.active{animation:view30 .55s var(--ease) both}
+@keyframes view30{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+.view.active>*{animation:rise30 .7s var(--ease) both}
+.view.active>*:nth-child(2){animation-delay:.05s}.view.active>*:nth-child(3){animation-delay:.1s}
+.view.active>*:nth-child(4){animation-delay:.15s}.view.active>*:nth-child(5){animation-delay:.2s}
+.view.active>*:nth-child(n+6){animation-delay:.25s}
+@keyframes rise30{from{opacity:0;transform:translate3d(0,24px,0) scale(.99)}to{opacity:1;transform:none}}
+.card{border-radius:26px;box-shadow:0 14px 34px rgba(64,89,122,.09);transition:transform .25s var(--ease),box-shadow .25s}
+@media(hover:hover){.card:hover{transform:translateY(-2px);box-shadow:0 20px 42px rgba(64,89,122,.13)}}
+.btn,.tab,.cta-main,.cta-sub,.calm-entry,.menu-item,.mood-chip{transition:transform .18s var(--ease),background .18s,box-shadow .18s,opacity .18s}
+.btn:active,.tab:active,.cta-main:active,.cta-sub:active,.calm-entry:active,.menu-item:active{transform:scale(.96)}
+input,textarea{transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{outline:none;border-color:#7A9BB8!important;box-shadow:0 0 0 4px rgba(122,155,184,.18)}
+/* 每日一句：首页最上面 */
+.quote30{position:relative;overflow:hidden;text-align:left!important;padding:20px 20px 16px!important;color:#EFF5FA;
+ background:radial-gradient(110% 120% at 90% -20%,rgba(243,198,207,.55),transparent 55%),linear-gradient(140deg,#33475C,#40597A 60%,#5E7A9C)!important;border:0!important}
+.quote30 .meta{color:#C9D8E8}.quote30 #dailyQuote{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:19px!important;line-height:1.75!important;color:#fff!important;margin:4px 0 6px!important}
+.quote30 #dailyQuoteAuthor{color:#C9D8E8!important}
+.quote30 .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#EFF5FA}
+.quote30 .quote-actions{justify-content:flex-start}
+.quote30:before{content:"✦";position:absolute;right:18px;top:12px;color:#F3C6CF;animation:tw29 3s ease-in-out infinite}
+/* 进入弹窗 */
+#quoteModal30{position:fixed;inset:0;z-index:400;background:rgba(38,54,72,.52);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+#quoteModal30.show{display:flex;animation:modalFade .3s ease both}
+.quote-pop{width:100%;max-width:420px;border-radius:30px;padding:30px 24px 22px;color:#EFF5FA;text-align:center;
+ background:radial-gradient(120% 100% at 85% -10%,rgba(243,198,207,.6),transparent 55%),linear-gradient(155deg,#2E4359,#40597A 60%,#6B7FA3);
+ box-shadow:0 30px 70px rgba(38,54,72,.45);animation:pop30 .55s var(--spring) both}
+@keyframes pop30{from{opacity:0;transform:translateY(34px) scale(.94)}to{opacity:1;transform:none}}
+.quote-pop .k{font-size:12px;letter-spacing:.35em;color:#C9D8E8;margin:0 0 16px}
+.quote-pop .q{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:23px;line-height:1.7;margin:0 0 10px}
+.quote-pop .a{color:#C9D8E8;font-size:13px;margin:0 0 20px}
+.quote-pop .row30{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.quote-pop .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}
+.quote-pop .go30{background:#E9B7C1;color:#4A2E38;border:0;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer}
+/* 公益特色 */
+.warm-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:430px){.warm-grid{grid-template-columns:1fr}}
+.warm-act{text-align:left;border:1px solid #E7D8DE;background:linear-gradient(160deg,#FFF9FA,#F3F7FB);border-radius:20px;padding:16px;cursor:pointer}
+.warm-act strong{display:block;font-size:15px;color:#33475C;margin-bottom:4px}
+.warm-act span{font-size:12.5px;color:#7A8FA3;line-height:1.6}
+.warm-act:active{transform:scale(.97)}
+.feature-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.feature-chips span{background:#EFF4F9;border:1px solid #DCE6EE;color:#46617A;border-radius:999px;padding:7px 12px;font-size:12.5px}
+.mood-action{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mood-action:empty{display:none}
+/* 各页页眉全站统一焕新 */
+#v-hole>.card:first-child,#volIntroCard,.calm-hero,#v-mine>.card:first-child{
+ background:radial-gradient(110% 130% at 90% -30%,rgba(243,198,207,.5),transparent 55%),linear-gradient(140deg,#40597A,#5E7A9C)!important;color:#EFF5FA;border:0!important}
+#v-hole>.card:first-child .meta,#volIntroCard .meta,.calm-hero .meta,#v-mine>.card:first-child .meta{color:#C9D8E8}
+#volIntroCard .muted,.calm-hero .muted{color:#D7E3EF}
+#v-mine>.card:first-child .muted{color:#C9D8E8}
+#v-mine>.card:first-child .stat-card{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff}
+#v-mine>.card:first-child .stat-card span{color:#C9D8E8}
+.hole-card,.vol-wall-item{animation:rise30 .6s var(--ease) both}
+.msg-self,.msg-peer,.reply-box{animation:msg30 .45s var(--spring) both}
+@keyframes msg30{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.glass-nav{box-shadow:0 18px 44px rgba(64,89,122,.22);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+.glass-nav button{transition:color .25s,transform .25s var(--ease)}
+.glass-nav button.active{transform:translateY(-2px)}
+/* 匹配等待重做：去掉粉球，改夜空双星相遇 */
+#matchBox{background:radial-gradient(120% 90% at 85% -10%,rgba(243,198,207,.45),transparent 55%),linear-gradient(155deg,#2E4359,#40597A 60%,#5E7A9C)!important;color:#EFF5FA;border:0!important;padding:34px 22px 28px!important;overflow:hidden;position:relative}
+#matchBox .muted{color:#C9D8E8!important}
+#matchWaitText{color:#fff!important;font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:20px!important}
+#matchBox .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#EFF5FA}
+.match-anim{width:220px;height:150px;margin:4px auto 10px}
+.match-anim .halo{inset:18px 30px;background:radial-gradient(circle,rgba(168,192,214,.35),transparent 70%);filter:blur(22px)}
+.match-anim .core,.match-anim .ring{display:none!important}
+.match-anim .dot{width:14px;height:14px;filter:none;opacity:1;box-shadow:0 0 18px rgba(243,198,207,.9)}
+.match-anim .d1{left:34px;top:66px;background:#F3C6CF;animation:meetL 3.6s var(--ease) infinite}
+.match-anim .d2{right:34px;top:66px;background:#BCD2E6;box-shadow:0 0 18px rgba(188,210,230,.95);animation:meetR 3.6s var(--ease) infinite}
+.match-anim .d3{left:104px;top:18px;width:6px;height:6px;background:#fff;animation:tw29 2.6s ease-in-out infinite}
+.match-anim .d4{right:70px;bottom:20px;width:6px;height:6px;background:#F6D9DF;animation:tw29 3.2s ease-in-out infinite}
+@keyframes meetL{0%,100%{transform:translate(0,0)}50%{transform:translate(62px,-8px)}}
+@keyframes meetR{0%,100%{transform:translate(0,0)}50%{transform:translate(-62px,8px)}}
+.match-line{height:1px;margin:0 44px 18px;background:linear-gradient(90deg,transparent,rgba(243,198,207,.75),rgba(188,210,230,.75),transparent);animation:line30 3.6s ease-in-out infinite}
+@keyframes line30{0%,100%{opacity:.35;transform:scaleX(.75)}50%{opacity:1;transform:scaleX(1)}}
+.wait-steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.wait-steps span{font-size:12px;color:#D7E3EF;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;background:rgba(255,255,255,.08)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -876,6 +962,12 @@ body{background:linear-gradient(165deg,#E9F0F6 0%,#EEF2F7 42%,#F7EDF1 100%)}
         <strong>继续 →</strong>
       </button>
 
+      <div class="card quote30" id="dailyQuoteCard">
+        <div class="meta" style="justify-content:center;"><span>✦ 每日一句 · 先读一句再开始</span></div>
+        <p id="dailyQuote" style="margin:6px 0 8px;font-size:16px;line-height:1.8;color:#33475C;"></p>
+        <p id="dailyQuoteAuthor" class="muted" style="margin:0;font-size:12px;"></p><div class="quote-actions"><button type="button" class="btn" onclick="nextQuote29()">换一句</button><button type="button" class="btn" id="quoteFavBtn" onclick="favQuote29()">♡ 收藏这句</button></div>
+      </div>
+      
       <div class="hero29">
         <span class="star29" style="top:26px;right:64px"></span><span class="star29" style="top:64px;right:130px;animation-delay:.8s"></span><span class="star29" style="top:110px;right:38px;animation-delay:1.6s"></span><span class="star29" style="top:44px;left:46%;animation-delay:2.2s"></span>
         <p class="hero-kicker">余 温 社 · ANONYMOUS</p>
@@ -894,10 +986,10 @@ body{background:linear-gradient(165deg,#E9F0F6 0%,#EEF2F7 42%,#F7EDF1 100%)}
       </div>
 
       <div class="card" id="tonightCard">
-        <div class="meta"><span>🌙 今晚的你</span><span id="tonightDate"></span></div>
-        <p class="muted" style="margin:0;">此刻最贴近哪一种？只存在你的手机里，不上传。</p>
+        <div class="meta"><span>🌙 今晚的你 · 选状态，帮你选入口</span><span id="tonightDate"></span></div>
+        <p class="muted" style="margin:0;">这不是打卡。选一个状态，小乖就按你今晚的力气推荐入口：累了去安心、委屈找人说、还不错就去传递温暖。只存本机，不上传、不用于匹配。</p>
         <div class="mood29" id="moodChips"></div>
-        <p id="moodReply" style="margin:0;font-size:14px;line-height:1.75;color:#40597A;"></p>
+        <div class="mood-action" id="moodAction30"></div><p id="moodReply" style="margin:0;font-size:14px;line-height:1.75;color:#40597A;"></p>
         <div class="lamp29" style="margin-top:16px;border-top:1px solid var(--line);padding-top:16px;">
           <button type="button" class="lamp-orb" id="lampOrb" onclick="lightLamp()" aria-label="点一盏余温小灯">🕯️</button>
           <div><strong style="font-size:14.5px;">点一盏余温小灯</strong><p class="muted" style="margin:3px 0 0;" id="lampText">难受的时候点一下，提醒自己：今晚先撑到这里。</p></div>
@@ -905,19 +997,26 @@ body{background:linear-gradient(165deg,#E9F0F6 0%,#EEF2F7 42%,#F7EDF1 100%)}
       </div>
 
       
-            <div class="card" id="userLetterCard">
+            <div class="card" id="warm30">
+        <div class="meta"><span>🕯️ 公益 · 传递温暖</span><span>余温社特色</span></div>
+        <p class="muted" style="margin:0 0 12px;line-height:1.75;">余温社先公益：被接住的人，也可以成为接住别人的人。不用钱，花一分钟就能传递一次温暖。</p>
+        <div class="warm-grid">
+          <button type="button" class="warm-act" onclick="warmHug30()"><strong>🤗 抱抱一张纸条</strong><span>去树洞找还没被接住的人，给他一个抱抱</span></button>
+          <button type="button" class="warm-act" onclick="warmWrite30()"><strong>💌 写一句温暖</strong><span>留一句没处说的话，也留给陌生人力量</span></button>
+          <button type="button" class="warm-act" onclick="go(2)"><strong>🌙 成为传递者</strong><span>通过考核后，陪一个难受的人45分钟</span></button>
+        </div>
+        <div class="feature-chips"><span>1v1匿名陪聊45分钟</span><span>传递者先考核</span><span>不评判不说教</span><span>聊天不落库</span><span>公益先行</span></div>
+        <p class="muted" id="warmTask30" style="margin:14px 0 10px;"></p>
+        <button type="button" class="btn" id="warmDone30" onclick="warmDone30()">今天传递过温暖了 ✓</button>
+      </div>
+      <div class="card" id="userLetterCard">
         <div class="meta"><span>✉️ 《写给来到余温社的你》</span><span>来之前先看看</span></div>
         <p class="muted" style="margin:0 0 10px;">欢迎你。你可以慢慢读，也可以随时离开。</p>
         <div id="userLetterBody" style="display:none;"><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">欢迎你。你可以慢慢读，也可以随时离开。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">1. 我们是什么</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">这里是一个匿名情绪陪伴空间。有余温的同伴陪你走一小段，听你说，不评判、不催促、不逼你“快点好起来”。你也可以在树洞留言，异步地被看见。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">2. 我们不是什么</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">我们不是心理咨询、不是治疗、不是危机干预机构。不能诊断，不能替代专业帮助，也不能保证随时有人在线、每次都是同一个人。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">3. 陪伴是限时的</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">余温传递者是流动的。他/她可能因为自己的状态需要离开，可能没有预告。这不是你的错，也不代表你不值得被陪伴。我们不承诺“我会一直在”，但树洞会一直在。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">4. 你可以随时终止</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">任何不舒服、不想继续说的时候，都可以直接离开，不需要解释。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">5. 匿名与隐私</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">我们不收集姓名、手机号等隐私。前台匿名，但后台保留最小风控标识用于防骚扰和举报处理。聊天默认不长期保存；举报或高危时，会保存必要片段供审核。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">6. 这里的规则</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">禁止评判、说教、比较苦难；树洞禁止抬杠、指责、人身攻击、曝光他人隐私或未经核实地指控他人。违规内容会被隐藏。请保护自己，也不要伤害别人。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">7. 如果你现在有危险</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">如果你有自伤、轻生等念头，或处于立即危险中，请先联系当地心理危机干预热线（如已开通的12356）、110或120，或告诉身边可信的人。平台不能保证即时救援，你的安全优先。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">8. 关于未成年人</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">试运行阶段，一对一陪伴暂仅面向18岁及以上。如果你未满18岁，请先告诉可信的成年人，或使用树洞前让监护人知情。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">9. 如果你反复需要陪伴</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">如果你发现自己只依赖某一位余温传递者，或频繁陷入“获得—失去”的循环，可以试试树洞、自助资源，或专业心理支持。一对一不该成为唯一的支柱。</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">10. 最后一句</p><p style="margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#46617A;text-align:left;">你不需要快点好起来。先在这里待一会儿就好。</p></div>
         <button type="button" class="btn" id="userLetterBtn" onclick="toggleUserLetter()">展开阅读</button>
       </div>
 
-<div class="card" id="dailyQuoteCard" style="text-align:center;padding:22px 20px;">
-        <div class="meta" style="justify-content:center;"><span>今日一句</span></div>
-        <p id="dailyQuote" style="margin:6px 0 8px;font-size:16px;line-height:1.8;color:#33475C;"></p>
-        <p id="dailyQuoteAuthor" class="muted" style="margin:0;font-size:12px;"></p><div class="quote-actions"><button type="button" class="btn" onclick="nextQuote29()">换一句</button><button type="button" class="btn" id="quoteFavBtn" onclick="favQuote29()">♡ 收藏这句</button></div>
-      </div>
-      <div class="card" id="homeLatestHole">
+<div class="card" id="homeLatestHole">
         <div class="meta"><span>树洞 · 最新纸条</span><span id="homeHoleTime"></span></div>
         <div class="hole-head" id="homeHoleWho" style="margin-bottom:8px;"></div>
         <p class="safe-text" id="homeHoleText" style="margin:0;font-size:14px;line-height:1.68;">树洞里还没有纸条，来放下第一句没处说的话吧。</p>
@@ -941,7 +1040,7 @@ body{background:linear-gradient(165deg,#E9F0F6 0%,#EEF2F7 42%,#F7EDF1 100%)}
           <button type="button" class="tab" onclick="toggleReason(this)">委屈</button>
           <button type="button" class="tab" onclick="toggleReason(this)">睡不着</button>
         </div>
-        <input type="text" id="reasonInput" maxlength="120" placeholder="补充一句（可选，最多 120 字）" />
+        <div class="feature-chips" style="margin:0 0 10px;"><span style="cursor:pointer" onclick="fillOpen30(this)">不知道怎么开口，就说：我今天有点难受</span><span style="cursor:pointer" onclick="fillOpen30(this)">陪我待一会儿就好，不用给建议</span><span style="cursor:pointer" onclick="fillOpen30(this)">我想慢慢说，你慢慢听</span></div><input type="text" id="reasonInput" maxlength="120" placeholder="补充一句（可选，最多 120 字）" />
         <p class="muted" style="margin:12px 0 8px;">希望对方是什么样的人（可选，选了优先匹配相似标签）：</p>
         <div id="wantTagPicker"></div>
         <div class="row">
@@ -955,8 +1054,8 @@ body{background:linear-gradient(165deg,#E9F0F6 0%,#EEF2F7 42%,#F7EDF1 100%)}
           <span class="core"></span>
           <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="dot d4"></span>
         </div>
-        <p id="matchWaitText" style="margin:6px 0;font-weight:600;font-size:16px;letter-spacing:0.02em;color:#33475C;">正在轻轻为你匹配余温传递者<span class="match-dots"></span></p>
-        <p class="muted" style="margin:0 0 12px;">不催促，也不需要提前想好怎么表达。</p>
+        <div class="match-line"></div><p id="matchWaitText" style="margin:6px 0;font-weight:600;font-size:16px;letter-spacing:0.02em;color:#33475C;">正在轻轻为你匹配余温传递者<span class="match-dots"></span></p>
+        <p class="muted" style="margin:0 0 12px;">两颗星正在靠近。不催促，也不需要提前想好怎么表达。</p><div class="wait-steps"><span>匿名匹配</span><span>传递者已考核</span><span>陪聊45分钟</span></div>
         <div id="matchWaitTip" style="display:none;margin:0 0 12px;">
           <p class="muted" style="margin:0 0 10px;">传递者暂时都在忙。你可以继续等，也可以先去树洞留一张纸条，有人会回信的。</p>
           <button type="button" class="btn" onclick="cancelMatch();go(1);">去树洞留纸条</button>
@@ -1285,6 +1384,19 @@ body{background:linear-gradient(165deg,#E9F0F6 0%,#EEF2F7 42%,#F7EDF1 100%)}
   <div id="quizModal" role="dialog" aria-modal="true" aria-label="安心小站测评" onclick="if(event.target===this)closeQuiz()" style="display:none;position:fixed;inset:0;z-index:360;background:rgba(51,71,92,0.45);align-items:flex-end;justify-content:center;">
     <div style="background:#fff;width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));">
       <div id="quizBody"></div>
+    </div>
+  </div>
+  <div id="quoteModal30" role="dialog" aria-modal="true" aria-label="每日一句" onclick="if(event.target===this)closeQuote30()">
+    <div class="quote-pop">
+      <p class="k">每 日 一 句</p>
+      <p class="q" id="quotePopText"></p>
+      <p class="a" id="quotePopAuthor"></p>
+      <div class="row30">
+        <button type="button" class="btn" onclick="nextQuote29();syncQuotePop30()">换一句</button>
+        <button type="button" class="btn" onclick="favQuote29()">♡ 收藏</button>
+        <button type="button" class="go30" onclick="closeQuote30();startTalkFlow()">找人说说 →</button>
+        <button type="button" class="btn" onclick="closeQuote30()">先待一会儿</button>
+      </div>
     </div>
   </div>
   <!-- iOS 液态玻璃 5 槽位底栏 -->
@@ -3371,6 +3483,47 @@ body{background:linear-gradient(165deg,#E9F0F6 0%,#EEF2F7 42%,#F7EDF1 100%)}
   var f=favs(),i=f.indexOf(t); if(i>=0)f.splice(i,1);else f.unshift(t);
   try{localStorage.setItem('yuwen_quote_favs29',JSON.stringify(f.slice(0,50)))}catch(e){} updFav()};
  setTimeout(updFav,600);
+})();
+</script>
+
+<script>
+(function(){
+ window.syncQuotePop30=function(){
+  var q=document.getElementById('dailyQuote'),a=document.getElementById('dailyQuoteAuthor');
+  if(q)document.getElementById('quotePopText').textContent=q.textContent;
+  if(a)document.getElementById('quotePopAuthor').textContent=a.textContent;};
+ window.closeQuote30=function(){document.getElementById('quoteModal30').classList.remove('show')};
+ var shown=false,tries=0;
+ var iv=setInterval(function(){tries++;
+  var gate=document.getElementById('gate');
+  var q=document.getElementById('dailyQuote');
+  if(!shown&&gate&&gate.classList.contains('hidden')&&q&&q.textContent.trim()){
+   shown=true;clearInterval(iv);syncQuotePop30();
+   setTimeout(function(){document.getElementById('quoteModal30').classList.add('show')},450);}
+  if(tries>120)clearInterval(iv);},500);
+ // 今晚的你 -> 推荐入口
+ var acts={'很累':[['去安心呼吸','go(3)'],['去树洞放一句','go(1)']],
+  '委屈':[['找传递者说说','startTalkFlow()'],['先写进树洞','go(1)']],
+  '睡不着':[['安心白噪音','go(3)'],['找人陪聊','startTalkFlow()']],
+  '想安静':[['树洞安静待着','go(1)'],['着陆练习','go(3)']],
+  '还不错':[['去抱抱别人','warmHug30()'],['成为传递者','go(2)']]};
+ document.getElementById('moodChips').addEventListener('click',function(e){
+  var m=e.target.textContent.trim(),box=document.getElementById('moodAction30');
+  if(!acts[m])return;
+  box.innerHTML=acts[m].map(function(x){return '<button type="button" class="btn primary" onclick="'+x[1]+'">'+x[0]+' →</button>'}).join('');});
+ window.warmHug30=function(){go(1);setTimeout(function(){var t=document.querySelector('#holeFilterTabs [data-tag="unanswered"]');if(t)filterHole('unanswered',t)},80)};
+ window.warmWrite30=function(){go(1);setTimeout(function(){var i=document.getElementById('holeInput');if(i){i.focus();i.placeholder='写一句温暖的话，留给今晚难受的陌生人…'}},120)};
+ window.fillOpen30=function(el){var i=document.getElementById('reasonInput');if(i){i.value=el.textContent.replace(/^不知道怎么开口，就说：/,'');i.focus()}};
+ var tasks=['给树洞里还没被接住的纸条一个抱抱','在树洞留一句温暖的话','把每日一句收藏起来，难受时翻出来看','想想自己被接住的时刻，谢谢那个人','状态还不错的话，去了解成为传递者'];
+ var day=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);
+ var today=new Date().toISOString().slice(0,10),done=false,count=0;
+ try{var w=JSON.parse(localStorage.getItem('yuwen_warm30')||'{}');done=w.d===today;count=w.c||0}catch(e){}
+ function showWarm(){document.getElementById('warmTask30').textContent='今日温暖任务：'+tasks[day%tasks.length]+(count?' · 你已传递温暖 '+count+' 天':'');
+  document.getElementById('warmDone30').textContent=done?'今天已传递温暖 ✓ 明天见':'今天传递过温暖了 ✓';}
+ showWarm();
+ window.warmDone30=function(){if(done)return;done=true;count++;
+  try{localStorage.setItem('yuwen_warm30',JSON.stringify({d:today,c:count}))}catch(e){}
+  showWarm();if(navigator.vibrate)navigator.vibrate(20)};
 })();
 </script>
 </body>
