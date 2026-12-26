@@ -1129,6 +1129,29 @@ input,textarea{border-color:rgba(122,155,184,.14)!important;box-shadow:inset 0 1
 .mood-label{margin:0 0 9px;text-align:center;color:#8AA0B4;font-size:calc(12px * var(--fs-scale));letter-spacing:.14em}
 .latest31{border-color:transparent!important}
 .glass-nav{border-color:transparent!important}
+/* ===== v34 字体与深底配色修复 ===== */
+:root{--font-sans:"PingFang SC","HarmonyOS Sans SC","MiSans","OPPO Sans","Noto Sans SC","Microsoft YaHei",-apple-system,sans-serif;--font-serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif}
+body{letter-spacing:0.01em}
+.brand,.title31 h1,.modal-card>strong{font-family:var(--font-serif);letter-spacing:.04em}
+#v-mine>.card:first-child #profileNick{color:#FFF9F5}
+#v-mine>.card:first-child .meta{color:#D7E3EF}
+#v-mine>.card:first-child .muted{color:#C9D8E8}
+#v-mine>.card:first-child .stat-card{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+#v-mine>.card:first-child .stat-card strong{color:#FFFFFF;font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;font-variant-numeric:tabular-nums;letter-spacing:.02em;font-size:calc(22px * var(--fs-scale))}
+#v-mine>.card:first-child .stat-card span{color:#D7E3EF}
+#v-hole>.card:first-child,#volIntroCard,.calm-hero,#matchBox,.quote30,.core31{color:#EFF5FA}
+#v-hole>.card:first-child strong,#v-hole>.card:first-child h1,#v-hole>.card:first-child h2,#v-hole>.card:first-child h3,#volIntroCard strong,#volIntroCard h1,#volIntroCard h2,#volIntroCard h3,.calm-hero strong,.calm-hero h1,.calm-hero h2,.calm-hero h3,#matchBox strong,#matchBox h1,#matchBox h2,#matchBox h3,.quote30 strong,.quote30 h1,.quote30 h2,.quote30 h3,.core31 strong,.core31 h1,.core31 h2,.core31 h3{color:#EFF5FA}
+#v-hole>.card:first-child .meta,#volIntroCard .meta,.calm-hero .meta,#matchBox .meta,.quote30 .meta,.core31 .meta{color:#D7E3EF}
+#v-hole>.card:first-child .muted,#volIntroCard .muted,.calm-hero .muted,#matchBox .muted,.quote30 .muted,.core31 .muted,#v-hole>.card:first-child span,#volIntroCard span,.calm-hero span,#matchBox span,.quote30 span,.core31 span{color:#C9D8E8}
+body.dark .stat-card strong{color:#EFF5FA}
+/* v34 匹配球适配：球径随屏宽，字号必须跟球径成比例，否则窄屏/大字号设置下文字撑出球体。
+   --core 为球径；字号=球径比例×字号缩放(封顶1.06，防大字号溢出)；内边距按球径留弦宽。 */
+.core31{--core:min(148px,36vw);width:var(--core);height:var(--core);padding:calc(var(--core)*.13);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.core31 strong{font-size:calc(var(--core)*.118*min(var(--fs-scale),1.06));line-height:1.35;letter-spacing:.02em;max-width:100%}
+.core31 span{font-size:max(9px,calc(var(--core)*.07*min(var(--fs-scale),1.06)));line-height:1.55;letter-spacing:0;color:#D7E3EF;margin-top:calc(var(--core)*.04);max-width:100%}
+@media(max-height:700px){.core31{--core:min(138px,34vw)}}
+/* v34 我的页普通角色徽章在深蓝卡上也要看得清（创始人/传递者徽章有自己的底色不动） */
+#v-mine>.card:first-child .role-badge:not(.founder):not(.volunteer){background:rgba(255,255,255,.16);color:#EFF5FA}
 </style>
 </head>
 <body>
